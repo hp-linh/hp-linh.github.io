@@ -961,6 +961,57 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
   box.scrollTop = box.scrollHeight;
 }
 
+const messagesContainer = document.getElementById('messages');
+let messageLongPressTimer = null;
+let messageLongPressTarget = null;
+let messageLongPressOrigin = null;
+
+function cancelMessageLongPress() {
+  clearTimeout(messageLongPressTimer);
+  messageLongPressTimer = null;
+  messageLongPressTarget = null;
+  messageLongPressOrigin = null;
+}
+
+messagesContainer.addEventListener('pointerdown',event => {
+  const message = event.target.closest('.message');
+  if (!message) return;
+  document.querySelectorAll('.message.reaction-picker-open').forEach(openMessage => {
+    if (openMessage !== message) openMessage.classList.remove('reaction-picker-open');
+  });
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  if (event.target.closest('.message-reaction')) return;
+  if (event.target.closest('.message-reply-button')) {
+    message.classList.remove('reaction-picker-open');
+    return;
+  }
+  cancelMessageLongPress();
+  messageLongPressTarget = message;
+  messageLongPressOrigin = { x:event.clientX,y:event.clientY };
+  messageLongPressTimer = setTimeout(() => {
+    if (messageLongPressTarget?.isConnected) messageLongPressTarget.classList.add('reaction-picker-open');
+    cancelMessageLongPress();
+  },500);
+});
+
+document.addEventListener('pointermove',event => {
+  if (!messageLongPressTimer || !messageLongPressOrigin) return;
+  if (Math.hypot(event.clientX - messageLongPressOrigin.x,event.clientY - messageLongPressOrigin.y) > 12) {
+    cancelMessageLongPress();
+  }
+});
+document.addEventListener('pointerup',cancelMessageLongPress);
+document.addEventListener('pointercancel',cancelMessageLongPress);
+document.addEventListener('pointerdown',event => {
+  if (event.target.closest('.message')) return;
+  document.querySelectorAll('.message.reaction-picker-open').forEach(message => {
+    message.classList.remove('reaction-picker-open');
+  });
+});
+messagesContainer.addEventListener('contextmenu',event => {
+  if (event.target.closest('.message')) event.preventDefault();
+});
+
 async function reactToMessage(messageId,emoji) {
   if (!currentRoomCode || !currentUser) return;
   const reactionRef = ref(database, `rooms/${currentRoomCode}/messages/${messageId}/reactions/${emoji}/${currentUser.uid}`);

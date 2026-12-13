@@ -122,13 +122,11 @@
     .message-quote-name { color:var(--text); font-weight:700; }
     .own-message .message-quote { border-left:0; border-right:2px solid var(--accent); text-align:right; }
     .message-reactions { display:flex; flex-wrap:nowrap; gap:5px; margin-top:0; max-height:0; opacity:0; overflow:hidden; transition:.18s ease; }
-    .message:hover .message-reactions,.message:focus-within .message-reactions,.message-reactions.has-visible-reaction { margin-top:6px; max-height:58px; opacity:1; }
+    .message-reactions.has-visible-reaction { margin-top:6px; max-height:58px; opacity:1; }
     .message-reactions .message-reaction { display:none; }
     .message-reactions.has-visible-reaction .message-reaction[data-visible="true"] { display:inline-flex; }
-    .message:hover .message-reactions,
-    .message:focus-within .message-reactions { display:grid; grid-template-columns:repeat(6,30px); flex-wrap:unset; max-width:205px; }
-    .message:hover .message-reactions .message-reaction,
-    .message:focus-within .message-reactions .message-reaction { display:inline-flex; }
+    .message.reaction-picker-open .message-reactions { display:grid; grid-template-columns:repeat(6,30px); flex-wrap:unset; max-width:205px; margin-top:6px; max-height:58px; opacity:1; }
+    .message.reaction-picker-open .message-reactions .message-reaction { display:inline-flex; }
     .message-reaction { height:24px; min-width:30px; border:1px solid var(--line); border-radius:12px; background:#1b1d27; color:#d8dae3; padding:0 7px; font-size:12px; align-items:center; justify-content:center; }
     .message-reaction:hover { background:#252833; }
     .message-reaction[data-active="true"] { border-color:rgba(85,214,160,.55); background:rgba(85,214,160,.12); color:#fff; }
@@ -255,7 +253,7 @@
     html[data-event="birthday"] { --event-background:radial-gradient(circle at 16% 18%,rgba(255,172,54,.36),transparent 25rem),radial-gradient(circle at 84% 80%,rgba(153,81,255,.4),transparent 30rem),linear-gradient(135deg,#2e1742,#15102a 55%,#401b3b); --seasonal-icon-one:"🎂"; --seasonal-icon-two:"🎈"; --seasonal-icon-three:"🎁"; --seasonal-icon-four:"🎉"; }
     .seasonal-decorations { position:fixed; z-index:1; inset:0; overflow:hidden; pointer-events:none; display:none; }
     html[data-event] .seasonal-decorations { display:block; }
-    .seasonal-decoration { position:absolute; display:grid; place-items:center; width:64px; height:64px; font-size:clamp(38px,4.2vw,62px); line-height:1; opacity:.82; filter:drop-shadow(0 5px 12px rgba(0,0,0,.4)); animation:seasonalFloat 5s ease-in-out infinite; }
+    .seasonal-decoration { position:absolute; z-index:1; display:grid; place-items:center; width:64px; height:64px; font-size:clamp(38px,4.2vw,62px); line-height:1; opacity:.4; filter:drop-shadow(0 5px 12px rgba(0,0,0,.25)); animation:seasonalFloat 5s ease-in-out infinite; }
     .seasonal-decoration:nth-child(1)::before { content:var(--seasonal-icon-one); }
     .seasonal-decoration:nth-child(2)::before { content:var(--seasonal-icon-two); }
     .seasonal-decoration:nth-child(3)::before { content:var(--seasonal-icon-three); }
@@ -265,11 +263,11 @@
     .seasonal-decoration:nth-child(3) { top:82px; right:338px; animation-delay:-1.25s; }
     .seasonal-decoration:nth-child(4) { bottom:16px; right:338px; animation-delay:-3.75s; }
     @keyframes seasonalFloat { 0%,100% { transform:translateY(0) rotate(-5deg); } 50% { transform:translateY(-8px) rotate(5deg); } }
-    .seasonal-snowfall { position:absolute; z-index:8; inset:0; display:none; pointer-events:none; opacity:.62; background-image:radial-gradient(circle,rgba(255,255,255,.9) 1.2px,transparent 2px),radial-gradient(circle,rgba(225,243,255,.8) 1.7px,transparent 2.5px),radial-gradient(circle,rgba(255,255,255,.68) 1px,transparent 1.8px); background-size:120px 170px,190px 230px,80px 130px; background-position:0 -170px,35px -230px,-20px -130px; animation:snowfall 10s linear infinite; }
+    .seasonal-snowfall { position:absolute; z-index:0; inset:0; display:none; pointer-events:none; opacity:.42; background-image:radial-gradient(circle,rgba(255,255,255,.9) 1.2px,transparent 2px),radial-gradient(circle,rgba(225,243,255,.8) 1.7px,transparent 2.5px),radial-gradient(circle,rgba(255,255,255,.68) 1px,transparent 1.8px); background-size:120px 170px,190px 230px,80px 130px; background-position:0 -170px,35px -230px,-20px -130px; animation:snowfall 10s linear infinite; }
     html[data-event="christmas"] .seasonal-snowfall { display:block; }
     @keyframes snowfall { to { background-position:45px 420px,-30px 520px,25px 360px; } }
     @media (prefers-reduced-motion:reduce) { .seasonal-decoration,.seasonal-snowfall { animation:none; } }
-    @media (max-width:820px) { .seasonal-decoration { width:42px; height:42px; font-size:34px; opacity:.65; } .seasonal-decoration:nth-child(2) { top:82px; right:8px; bottom:auto; left:auto; } .seasonal-decoration:nth-child(3),.seasonal-decoration:nth-child(4) { display:none; } }
+    @media (max-width:820px) { .seasonal-decoration { width:42px; height:42px; font-size:34px; opacity:.32; } .seasonal-decoration:nth-child(2) { top:82px; right:8px; bottom:auto; left:auto; } .seasonal-decoration:nth-child(3),.seasonal-decoration:nth-child(4) { display:none; } }
     @media (hover:none) { .fullscreen-toggle,.lights-toggle { opacity:1; pointer-events:auto; } }
     html[data-theme="light"] .sidebar,html[data-theme="light"] .lobby-shell,html[data-theme="light"] .auth-card,html[data-theme="light"] .pending-card,html[data-theme="light"] .admin-card,html[data-theme="light"] .modal,html[data-theme="light"] .lobby-panel,html[data-theme="light"] .room-item,html[data-theme="light"] .chat-input-wrap,html[data-theme="light"] .reaction-picker,html[data-theme="light"] .chat-emoji-picker { background:var(--panel); }
     html[data-theme="light"] .btn,html[data-theme="light"] .copy-code,html[data-theme="light"] .reaction,html[data-theme="light"] .reaction-picker-button,html[data-theme="light"] .message-reaction { background:var(--panel2); color:var(--text); }
@@ -284,7 +282,7 @@
   </style>
 </head>
 <body>
-  <div class="seasonal-decorations" aria-hidden="true"><span class="seasonal-decoration"></span><span class="seasonal-decoration"></span><span class="seasonal-decoration"></span><span class="seasonal-decoration"></span></div>
+  <div class="seasonal-decorations" aria-hidden="true"><span class="seasonal-decoration"></span><span class="seasonal-decoration"></span><span class="seasonal-decoration"></span><span class="seasonal-decoration"></span><div class="seasonal-snowfall"></div></div>
   <div id="auth-view" class="gate">
     <div class="auth-card">
       <h1>Rạp Đêm</h1>
@@ -342,7 +340,6 @@
         <div class="online-users" id="online-users" aria-label="Người đang online"></div>
         <div class="video-wrap" id="video-wrap">
           <div id="player"></div>
-          <div class="seasonal-snowfall" aria-hidden="true"></div>
           <video id="hls-video" controls controlslist="nofullscreen" playsinline></video>
           <div class="playback-notice" id="playback-notice"></div>
           <button id="lights-toggle" class="lights-toggle" type="button" title="Tắt đèn" aria-label="Tắt đèn" aria-pressed="false">💡</button>
