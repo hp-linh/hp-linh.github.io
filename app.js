@@ -55,7 +55,6 @@ let currentMedia = null;
 let isApplyingRemote = false;
 let syncTimer = null;
 let activityTimer = null;
-let timeTimer = null;
 let playlists = {};
 let activePlaylistId = '';
 let activePlaylistIndex = -1;
@@ -1087,6 +1086,7 @@ function broadcastSync(action = 'seek') {
     time = video.currentTime || 0;
     playing = !video.paused;
   }
+  if (action === 'play' || action === 'pause') showPlaybackActivity(currentProfile.displayName,action);
   writeState({ mediaType:currentMedia.type,time,playing,action,actorName:currentProfile.displayName });
 }
 
@@ -1113,40 +1113,14 @@ function applySync(message) {
   setTimeout(() => isApplyingRemote = false,400);
 }
 
-function showPlaybackActivity(name,action,time) {
+function showPlaybackActivity(name,action) {
   if (action !== 'play' && action !== 'pause') return;
   clearTimeout(activityTimer);
-  clearTimeout(timeTimer);
   const notice = document.getElementById('playback-notice');
   const actionText = action === 'play' ? 'đã phát' : 'đã tạm dừng';
   notice.textContent = `${name || 'Người xem'} ${actionText}`;
   notice.classList.add('show');
-  document.getElementById('time-notice').classList.remove('show');
-  activityTimer = setTimeout(() => {
-    notice.classList.remove('show');
-    showTimeNotice(time);
-  },3000);
-}
-
-function showTimeNotice(time) {
-  clearTimeout(timeTimer);
-  const notice = document.getElementById('time-notice');
-  let duration = 0;
-  if (currentMedia?.type === 'youtube' && window.ytPlayer?.getDuration) duration = window.ytPlayer.getDuration() || 0;
-  else duration = document.getElementById('hls-video').duration || 0;
-  notice.textContent = duration > 0 ? `${formatTime(time)} / ${formatTime(duration)}` : formatTime(time);
-  notice.classList.remove('show');
-  void notice.offsetWidth;
-  notice.classList.add('show');
-  timeTimer = setTimeout(() => notice.classList.remove('show'),3000);
-}
-
-function formatTime(seconds) {
-  const value = Math.max(0,Math.floor(seconds || 0));
-  const hours = Math.floor(value / 3600);
-  const minutes = Math.floor((value % 3600) / 60);
-  const secs = value % 60;
-  return hours > 0 ? `${hours}:${String(minutes).padStart(2,'0')}:${String(secs).padStart(2,'0')}` : `${minutes}:${String(secs).padStart(2,'0')}`;
+  activityTimer = setTimeout(() => notice.classList.remove('show'),3000);
 }
 
 if (window.YT?.Player && !window.ytPlayer) window.onYouTubeIframeAPIReady();
