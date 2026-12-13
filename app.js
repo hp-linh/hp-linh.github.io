@@ -409,7 +409,9 @@ function enterRoom(code) {
       return;
     }
     document.getElementById('room-name').textContent = currentRoomMeta.name;
+    const canRenameRoom = currentProfile.role === 'admin' || (currentProfile.role !== 'moderator' && currentRoomMeta.creatorUid === currentUser.uid);
     const canDeleteRoom = currentProfile.role === 'admin' || (currentProfile.role !== 'moderator' && currentRoomMeta.creatorUid === currentUser.uid);
+    document.getElementById('rename-room-button').hidden = !canRenameRoom;
     document.getElementById('delete-room-button').hidden = !canDeleteRoom;
   }));
 
@@ -481,6 +483,44 @@ document.getElementById('delete-room-button').onclick = async () => {
   if (!confirm('Xoá phòng này? Tin nhắn và video sẽ bị xoá.')) return;
   await remove(ref(database, `rooms/${currentRoomCode}`));
   leaveRoom();
+};
+
+const renameRoomModal = document.getElementById('rename-room-modal');
+
+function closeRenameRoomModal() {
+  renameRoomModal.classList.remove('open');
+}
+
+document.getElementById('rename-room-button').onclick = () => {
+  if (!currentRoomMeta) return;
+  const canRenameRoom = currentProfile.role === 'admin' || (currentProfile.role !== 'moderator' && currentRoomMeta.creatorUid === currentUser.uid);
+  if (!canRenameRoom) return toast('Bạn không có quyền sửa tên phòng.');
+  document.getElementById('rename-room-name').value = currentRoomMeta.name || '';
+  renameRoomModal.classList.add('open');
+  document.getElementById('rename-room-name').focus();
+};
+
+document.getElementById('rename-room-close').onclick = closeRenameRoomModal;
+document.getElementById('rename-room-cancel').onclick = closeRenameRoomModal;
+renameRoomModal.onclick = event => {
+  if (event.target === renameRoomModal) closeRenameRoomModal();
+};
+
+document.getElementById('rename-room-form').onsubmit = async event => {
+  event.preventDefault();
+  if (!currentRoomCode || !currentRoomMeta) return;
+  const canRenameRoom = currentProfile.role === 'admin' || (currentProfile.role !== 'moderator' && currentRoomMeta.creatorUid === currentUser.uid);
+  if (!canRenameRoom) return toast('Bạn không có quyền sửa tên phòng.');
+  const name = document.getElementById('rename-room-name').value.trim();
+  if (!name) return toast('Vui lòng nhập tên phòng.');
+  try {
+    await update(ref(database, `rooms/${currentRoomCode}/meta`), { name });
+    closeRenameRoomModal();
+    toast('Đã đổi tên phòng');
+  } catch (error) {
+    console.error(error);
+    toast('Không thể đổi tên phòng.');
+  }
 };
 
 document.getElementById('room-logout').onclick = async () => {
