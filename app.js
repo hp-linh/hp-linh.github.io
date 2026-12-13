@@ -615,8 +615,12 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
     return `<button class="message-reaction" data-message="${messageId}" data-emoji="${emoji}" data-active="${active}" data-visible="${count > 0}">${emoji}${count ? ` ${count}` : ''}</button>`;
   }).join('');
   const vipBadge = vip ? '<span class="vip-badge" title="VIP">★</span>' : '';
+  const quoteAuthorIsSame = replyTo && (
+    (replyTo.uid && uid && replyTo.uid === uid) ||
+    (!replyTo.uid && replyTo.name === name)
+  );
   const quote = replyTo
-    ? `<div class="message-quote"><span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span><div>${escapeHtml(replyTo.text || '')}</div></div>`
+    ? `<div class="message-quote">${quoteAuthorIsSame ? '' : `<span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span>`}<div>${escapeHtml(replyTo.text || '')}</div></div>`
     : '';
   row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span><span class="message-time">${escapeHtml(time || '')}</span><button class="message-reply-button" type="button" title="Trả lời tin nhắn">↩</button></div>${quote}<div class="message-text">${safeText}</div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
   box.appendChild(row);
@@ -628,7 +632,7 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
     button.onclick = () => reactToMessage(button.dataset.message,button.dataset.emoji);
   });
   row.querySelector('.message-reply-button').onclick = () => {
-    setReplyDraft({ messageId,name,text });
+    setReplyDraft({ messageId,name,text,uid });
   };
   box.scrollTop = box.scrollHeight;
 }
@@ -661,7 +665,7 @@ async function sendChat() {
   const now = new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
   const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
   const message = { name:currentProfile.displayName,text,time:now,color:hashColor(currentProfile.displayName),createdAt:serverTimestamp(),uid:currentUser.uid,vip:!!currentProfile.vip };
-  if (replyDraft) message.replyTo = { messageId:replyDraft.messageId,name:replyDraft.name,text:replyDraft.text };
+  if (replyDraft) message.replyTo = { messageId:replyDraft.messageId,name:replyDraft.name,text:replyDraft.text,uid:replyDraft.uid };
   try {
     await set(messageRef,message);
     input.value = '';
