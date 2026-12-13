@@ -62,6 +62,8 @@ let activePlaylistIndex = -1;
 let playlistAutoPlay = false;
 let playlistShuffle = false;
 let historyItems = [];
+let roomMemberNames = {};
+let replyDraft = null;
 
 const authView = document.getElementById('auth-view');
 const pendingView = document.getElementById('pending-view');
@@ -424,6 +426,9 @@ function enterRoom(code) {
   cleanupRoom();
   currentRoomCode = code;
   currentMedia = null;
+  roomMemberNames = {};
+  replyDraft = null;
+  document.getElementById('reply-preview').hidden = true;
   playlists = {};
   activePlaylistId = '';
   activePlaylistIndex = -1;
@@ -484,11 +489,13 @@ function enterRoom(code) {
 
 function renderOnlineMembers(snapshot) {
   const onlineUsers = document.getElementById('online-users');
+  roomMemberNames = {};
   document.getElementById('member-count').textContent = snapshot.size;
   onlineUsers.innerHTML = '';
   snapshot.forEach(child => {
     const member = child.val();
     const name = member.name || 'Người xem';
+    roomMemberNames[child.key] = name;
     const card = document.createElement('div');
     card.className = 'online-user';
     card.innerHTML = `<div class="online-avatar">${escapeHtml(name.trim()[0]?.toUpperCase() || 'U')}</div><div class="online-name">${escapeHtml(name)}</div>`;
@@ -509,6 +516,8 @@ function leaveRoom() {
   currentRoomCode = null;
   currentRoomMeta = null;
   currentMedia = null;
+  replyDraft = null;
+  document.getElementById('reply-preview').hidden = true;
   history.replaceState({},'',location.pathname);
   showLobby();
 }
@@ -586,15 +595,16 @@ function renderMessages(snapshot) {
   box.innerHTML = '<div class="system-message">Tin nhắn được lưu trong phòng</div>';
   snapshot.forEach(child => {
     const message = child.val();
-    addChat(message.name,message.text,message.time,message.color,child.key,message.reactions,message.vip);
+    addChat(message.name,message.text,message.time,message.color,child.key,message.reactions,message.vip,message.uid,message.replyTo);
   });
   box.scrollTop = box.scrollHeight;
 }
 
-function addChat(name,text,time,color,messageId,reactions = {},vip = false) {
+function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid = '',replyTo = null) {
   const box = document.getElementById('messages');
   const row = document.createElement('div');
   row.className = 'message';
+  if (uid && uid === currentUser.uid) row.classList.add('own-message');
   const safeName = escapeHtml(name || 'Người xem');
   const safeText = escapeHtml(text || '');
   const allowedEmojis = currentProfile.vip ? allReactionEmojis : basicReactionEmojis;
@@ -603,14 +613,24 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false) {
     const count = reactions?.[emoji] ? Object.keys(reactions[emoji]).length : 0;
     const active = !!reactions?.[emoji]?.[currentUser.uid];
     if (count > 0) hasVisibleReaction = true;
-    return `<button class="message-reaction" data-message="${messageId}" data-emoji="${emoji}" data-active="${active}" data-visible="${count > 0}" title="React ${emoji}">${emoji}${count ? ` ${count}` : ''}</button>`;
+    return `<button class="message-reaction" data-message="${messageId}" data-emoji="${emoji}" data-active="${active}" data-visible="${count > 0}">${emoji}${count ? ` ${count}` : ''}</button>`;
   }).join('');
   const vipBadge = vip ? '<span class="vip-badge" title="VIP">★</span>' : '';
-  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span><span class="message-time">${time || ''}</span></div><div class="message-text">${safeText}</div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
+  const quote = replyTo
+    ? `<div class="message-quote"><span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span><div>${escapeHtml(replyTo.text || '')}</div></div>`
+    : '';
+  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span><span class="message-time">${escapeHtml(time || '')}</span><button class="message-reply-button" type="button" title="Trả lời tin nhắn">↩</button></div>${quote}<div class="message-text">${safeText}</div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
   box.appendChild(row);
   row.querySelectorAll('.message-reaction').forEach(button => {
+    const reactors = Object.entries(reactions?.[button.dataset.emoji] || {}).map(([reactorId,reactorName]) =>
+      typeof reactorName === 'string' ? reactorName : roomMemberNames[reactorId] || 'Người xem (tên chưa lưu)'
+    );
+    button.title = reactors.length ? `Thả bởi: ${[...new Set(reactors)].join(', ')}` : `React ${button.dataset.emoji}`;
     button.onclick = () => reactToMessage(button.dataset.message,button.dataset.emoji);
   });
+  row.querySelector('.message-reply-button').onclick = () => {
+    setReplyDraft({ messageId,name,text });
+  };
   box.scrollTop = box.scrollHeight;
 }
 
@@ -619,17 +639,38 @@ async function reactToMessage(messageId,emoji) {
   const reactionRef = ref(database, `rooms/${currentRoomCode}/messages/${messageId}/reactions/${emoji}/${currentUser.uid}`);
   const existing = await get(reactionRef);
   if (existing.exists()) await remove(reactionRef);
-  else await set(reactionRef,true);
+  else await set(reactionRef,currentProfile.displayName || 'Người xem');
 }
 
-function sendChat() {
+function setReplyDraft(message) {
+  replyDraft = message;
+  const preview = document.getElementById('reply-preview');
+  preview.hidden = !message;
+  if (message) {
+    document.getElementById('reply-preview-name').textContent = message.name || 'Người xem';
+    document.getElementById('reply-preview-text').textContent = message.text || '';
+    document.getElementById('chat-input').focus();
+  }
+}
+
+document.getElementById('reply-preview-close').onclick = () => setReplyDraft(null);
+
+async function sendChat() {
   const input = document.getElementById('chat-input');
   const text = input.value.trim();
   if (!text || !currentRoomCode) return;
   const now = new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
   const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
-  set(messageRef,{ name:currentProfile.displayName,text,time:now,color:hashColor(currentProfile.displayName),createdAt:serverTimestamp(),uid:currentUser.uid,vip:!!currentProfile.vip });
-  input.value = '';
+  const message = { name:currentProfile.displayName,text,time:now,color:hashColor(currentProfile.displayName),createdAt:serverTimestamp(),uid:currentUser.uid,vip:!!currentProfile.vip };
+  if (replyDraft) message.replyTo = { messageId:replyDraft.messageId,name:replyDraft.name,text:replyDraft.text };
+  try {
+    await set(messageRef,message);
+    input.value = '';
+    setReplyDraft(null);
+  } catch (error) {
+    console.error(error);
+    toast('Không gửi được tin nhắn.');
+  }
 }
 
 document.getElementById('send-btn').onclick = sendChat;
