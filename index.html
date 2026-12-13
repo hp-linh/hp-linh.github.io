@@ -84,8 +84,14 @@
     .message-name { font-size:12px; font-weight:700; }
     .message-time { font-size:10px; color:#777a87; }
     .message-text { margin-top:3px; color:#d5d6de; font-size:13px; line-height:1.45; word-break:break-word; }
-    .message-reactions { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
-    .message-reaction { display:inline-flex; }
+    .message-reactions { display:flex; flex-wrap:nowrap; gap:5px; margin-top:0; max-height:0; opacity:0; overflow:hidden; transition:.18s ease; }
+    .message:hover .message-reactions,.message:focus-within .message-reactions,.message-reactions.has-visible-reaction { margin-top:6px; max-height:58px; opacity:1; }
+    .message-reactions .message-reaction { display:none; }
+    .message-reactions.has-visible-reaction .message-reaction[data-visible="true"] { display:inline-flex; }
+    .message:hover .message-reactions,
+    .message:focus-within .message-reactions { display:grid; grid-template-columns:repeat(6,30px); flex-wrap:unset; max-width:205px; }
+    .message:hover .message-reactions .message-reaction,
+    .message:focus-within .message-reactions .message-reaction { display:inline-flex; }
     .message-reaction { height:24px; min-width:30px; border:1px solid var(--line); border-radius:12px; background:#1b1d27; color:#d8dae3; padding:0 7px; font-size:12px; align-items:center; justify-content:center; }
     .message-reaction:hover { background:#252833; }
     .message-reaction[data-active="true"] { border-color:rgba(85,214,160,.55); background:rgba(85,214,160,.12); color:#fff; }
@@ -154,9 +160,13 @@
     .auth-tabs button { height:38px; border:0; border-radius:8px; background:transparent; color:var(--muted); }
     .auth-tabs button.active { background:#22252f; color:white; }
     .auth-form { display:grid; gap:12px; }
+    .auth-form-footer { display:flex; justify-content:flex-end; margin-top:-4px; }
+    .auth-link { border:0; background:transparent; color:var(--muted); padding:2px 0; font-size:13px; text-decoration:underline; text-underline-offset:3px; }
+    .auth-link:hover { color:var(--text); }
     .auth-form input { height:46px; border:1px solid var(--line); border-radius:9px; background:#0d0f15; color:white; padding:0 12px; outline:0; }
     .auth-form input:focus { border-color:rgba(255,77,103,.55); }
     .auth-error { min-height:18px; color:#ff8698; font-size:13px; }
+    .auth-error.success { color:var(--green); }
     .pending-card { width:min(520px,100%); text-align:center; padding:34px; border:1px solid var(--line); border-radius:16px; background:#11131b; }
     .pending-card h2 { margin:0 0 8px; font-family:"Manrope"; }
     .pending-card p { color:var(--muted); margin:0 0 20px; }
@@ -208,6 +218,7 @@
         <input id="login-email" type="email" placeholder="Email" autocomplete="email" required>
         <input id="login-password" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
         <button class="btn primary" type="submit">Đăng nhập</button>
+        <div class="auth-form-footer"><button id="forgot-password-button" class="auth-link" type="button">Quên mật khẩu?</button></div>
       </form>
       <form id="signup-form" class="auth-form" hidden>
         <input id="signup-name" maxlength="24" placeholder="Tên hiển thị" autocomplete="name" required>

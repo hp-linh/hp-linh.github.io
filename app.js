@@ -3,6 +3,7 @@ import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
@@ -135,6 +136,12 @@ function showRoom() {
 
 function setAuthError(message) {
   authError.textContent = message;
+  authError.classList.remove('success');
+}
+
+function setAuthSuccess(message) {
+  authError.textContent = message;
+  authError.classList.add('success');
 }
 
 function setAuthMode(mode) {
@@ -149,6 +156,26 @@ function setAuthMode(mode) {
 document.querySelectorAll('[data-auth-mode]').forEach(button => {
   button.onclick = () => setAuthMode(button.dataset.authMode);
 });
+
+document.getElementById('forgot-password-button').onclick = async () => {
+  const emailInput = document.getElementById('login-email');
+  const email = emailInput.value.trim();
+  if (!email || !emailInput.validity.valid) {
+    setAuthError('Vui lòng nhập email hợp lệ để đặt lại mật khẩu.');
+    emailInput.focus();
+    return;
+  }
+  try {
+    await sendPasswordResetEmail(auth,email);
+    setAuthSuccess('Nếu email này đã đăng ký, hướng dẫn đặt lại mật khẩu sẽ được gửi đến hộp thư.');
+  } catch (error) {
+    console.error(error);
+    const message = error.code === 'auth/invalid-email'
+      ? 'Email không hợp lệ.'
+      : 'Không thể gửi email đặt lại mật khẩu. Vui lòng thử lại.';
+    setAuthError(message);
+  }
+};
 
 document.getElementById('login-form').onsubmit = async event => {
   event.preventDefault();
