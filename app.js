@@ -44,6 +44,7 @@ let currentProfile = null;
 let currentRoomCode = null;
 let currentRoomMeta = null;
 let accountDeleted = false;
+let seasonalRefreshTimer = null;
 const tabId = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2);
 let profileUnsubscribe = null;
 let roomHistoryUnsubscribe = null;
@@ -113,6 +114,94 @@ function applyChatFont(font,save = true) {
 
 chatFontSelect.addEventListener('change',() => applyChatFont(chatFontSelect.value));
 applyChatFont(localStorage.getItem('rap-dem-chat-font') || 'default',false);
+
+const annualSeasonalEvents = [
+  { id:'christmas',month:12,day:25,leadDays:30 },
+  { id:'halloween',month:10,day:31,leadDays:30 },
+  { id:'valentine',month:2,day:14,leadDays:7 },
+  { id:'womens-day',month:3,day:8,leadDays:7 },
+  { id:'vietnamese-womens-day',month:10,day:20,leadDays:7 }
+];
+
+function getDaysUntil(date,today) {
+  return Math.round((date.getTime() - today.getTime()) / 86400000);
+}
+
+function nextAnnualDate(month,day,today) {
+  let date = new Date(today.getFullYear(),month - 1,day);
+  if (date < today) date = new Date(today.getFullYear() + 1,month - 1,day);
+  return date;
+}
+
+function getLunarNewYearDate(year) {
+  try {
+    const formatter = new Intl.DateTimeFormat('en-u-ca-chinese-nu-latn', {
+      month:'numeric',
+      day:'numeric',
+      timeZone:'Asia/Ho_Chi_Minh'
+    });
+    for (let day = 20; day <= 50; day++) {
+      const candidate = new Date(Date.UTC(year,0,day,12));
+      const parts = formatter.formatToParts(candidate);
+      const month = parts.find(part => part.type === 'month')?.value;
+      const lunarDay = parts.find(part => part.type === 'day')?.value;
+      if (month === '1' && lunarDay === '1') return new Date(year,0,day);
+    }
+    console.error(`Không tìm thấy ngày Tết âm lịch cho năm ${year}.`);
+  } catch (error) {
+    console.error('Không thể tính ngày Tết âm lịch.',error);
+  }
+  return null;
+}
+
+function updateSeasonalBackground() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const candidates = [];
+  annualSeasonalEvents.forEach(event => {
+    const date = nextAnnualDate(event.month,event.day,today);
+    const daysUntil = getDaysUntil(date,today);
+    if (daysUntil <= event.leadDays) candidates.push({ id:event.id,daysUntil });
+  });
+
+  let lunarNewYear = getLunarNewYearDate(today.getFullYear());
+  if (lunarNewYear && lunarNewYear < today) lunarNewYear = getLunarNewYearDate(today.getFullYear() + 1);
+  if (lunarNewYear) {
+    const daysUntil = getDaysUntil(lunarNewYear,today);
+    if (daysUntil <= 30) candidates.push({ id:'tet',daysUntil });
+  }
+
+  const birthday = /^(\d{2})-(\d{2})$/.exec(currentProfile?.birthday || '');
+  if (birthday) {
+    const month = Number(birthday[1]);
+    const day = Number(birthday[2]);
+    const validationDate = new Date(2000,month - 1,day);
+    if (validationDate.getMonth() === month - 1 && validationDate.getDate() === day) {
+      const date = nextAnnualDate(month,day,today);
+      const daysUntil = getDaysUntil(date,today);
+      if (daysUntil <= 7) candidates.push({ id:'birthday',daysUntil,priority:1 });
+    }
+  }
+
+  candidates.sort((left,right) => (right.priority || 0) - (left.priority || 0) || left.daysUntil - right.daysUntil);
+  if (candidates.length) document.documentElement.dataset.event = candidates[0].id;
+  else delete document.documentElement.dataset.event;
+}
+
+function scheduleSeasonalBackgroundRefresh() {
+  clearTimeout(seasonalRefreshTimer);
+  const now = new Date();
+  const nextDay = new Date(now.getFullYear(),now.getMonth(),now.getDate() + 1,0,0,100);
+  seasonalRefreshTimer = setTimeout(() => {
+    updateSeasonalBackground();
+    scheduleSeasonalBackgroundRefresh();
+  },nextDay.getTime() - now.getTime());
+}
+
+scheduleSeasonalBackgroundRefresh();
+document.addEventListener('visibilitychange',() => {
+  if (!document.hidden) updateSeasonalBackground();
+});
 
 function updateChatNotificationButton() {
   const supported = 'Notification' in window;
@@ -306,6 +395,7 @@ onAuthStateChanged(auth, user => {
   currentUser = user;
   if (!user) {
     currentProfile = null;
+    updateSeasonalBackground();
     showAuth(accountDeleted ? 'Tài khoản này đã bị xoá.' : '');
     return;
   }
@@ -318,6 +408,7 @@ onAuthStateChanged(auth, user => {
       return;
     }
     currentProfile = profile;
+    updateSeasonalBackground();
     if (profile.accountStatus === 'suspended') {
       showSuspended();
       return;
@@ -685,6 +776,48 @@ document.getElementById('rename-room-form').onsubmit = async event => {
     console.error(error);
     toast('Không thể đổi tên phòng.');
   }
+};
+
+const birthdayModal = document.getElementById('birthday-modal');
+const birthdayInput = document.getElementById('birthday-date');
+
+function openBirthdayModal() {
+  const birthday = /^(\d{2})-(\d{2})$/.exec(currentProfile?.birthday || '');
+  birthdayInput.value = birthday ? `2000-${birthday[0]}-${birthday[1]}` : '';
+  birthdayModal.classList.add('open');
+  birthdayInput.focus();
+}
+
+function closeBirthdayModal() {
+  birthdayModal.classList.remove('open');
+}
+
+async function saveBirthday(dateValue) {
+  if (!currentUser) return;
+  const birthday = dateValue ? dateValue.slice(5) : null;
+  try {
+    await set(ref(database,`users/${currentUser.uid}/birthday`),birthday);
+    currentProfile = { ...currentProfile,birthday };
+    updateSeasonalBackground();
+    closeBirthdayModal();
+    toast(birthday ? 'Đã lưu ngày sinh.' : 'Đã xoá ngày sinh.');
+  } catch (error) {
+    console.error(error);
+    toast('Không thể lưu ngày sinh.');
+  }
+}
+
+document.getElementById('birthday-button-lobby').onclick = openBirthdayModal;
+document.getElementById('birthday-button-room').onclick = openBirthdayModal;
+document.getElementById('birthday-close').onclick = closeBirthdayModal;
+document.getElementById('birthday-cancel').onclick = closeBirthdayModal;
+document.getElementById('birthday-clear').onclick = () => saveBirthday('');
+birthdayModal.onclick = event => {
+  if (event.target === birthdayModal) closeBirthdayModal();
+};
+document.getElementById('birthday-form').onsubmit = event => {
+  event.preventDefault();
+  saveBirthday(birthdayInput.value);
 };
 
 document.getElementById('room-logout').onclick = async () => {
