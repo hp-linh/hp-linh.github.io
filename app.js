@@ -841,6 +841,7 @@ function renderMessages(snapshot) {
   const box = document.getElementById('messages');
   box.innerHTML = '<div class="system-message">Tin nhắn được lưu trong phòng</div>';
   const isInitial = !messagesInitialized;
+  let previousMessage = null;
   snapshot.forEach(child => {
     const message = child.val();
     if (!isInitial && !knownMessageIds.has(child.key)) {
@@ -848,10 +849,29 @@ function renderMessages(snapshot) {
       notifyNewMessage(message,child.key);
     }
     knownMessageIds.add(child.key);
-    addChat(message.name,message.text,message.time,message.color,child.key,message.reactions,message.vip,message.uid,message.replyTo);
+    const grouped = messagesAreGrouped(previousMessage,message);
+    const showTime = !grouped || previousMessage.time !== message.time;
+    addChat(message.name,message.text,message.time,message.color,child.key,message.reactions,message.vip,message.uid,message.replyTo,grouped,showTime);
+    previousMessage = message;
   });
   messagesInitialized = true;
   box.scrollTop = box.scrollHeight;
+}
+
+function messagesAreGrouped(previous,message) {
+  if (!previous) return false;
+  const sameSender = previous.uid && message.uid
+    ? previous.uid === message.uid
+    : !previous.uid && !message.uid && previous.name === message.name;
+  if (!sameSender) return false;
+
+  const previousTime = Number(previous.createdAt);
+  const messageTime = Number(message.createdAt);
+  if (previousTime > 0 && messageTime > 0) {
+    const elapsed = messageTime - previousTime;
+    return elapsed >= 0 && elapsed <= 5 * 60 * 1000;
+  }
+  return previous.time === message.time;
 }
 
 function notifyNewMessage(message,messageId) {
@@ -898,10 +918,14 @@ function showFullscreenMessage(message) {
   setTimeout(() => card.remove(),3000);
 }
 
-function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid = '',replyTo = null) {
+function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid = '',replyTo = null,grouped = false,showTime = true) {
   const box = document.getElementById('messages');
   const row = document.createElement('div');
   row.className = 'message';
+  if (grouped) {
+    row.classList.add('grouped-message');
+    if (showTime) row.classList.add('grouped-message-with-time');
+  }
   if (uid && uid === currentUser.uid) row.classList.add('own-message');
   const safeName = escapeHtml(name || 'Người xem');
   const safeText = escapeHtml(text || '');
@@ -921,7 +945,8 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
   const quote = replyTo
     ? `<div class="message-quote">${quoteAuthorIsSame ? '' : `<span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span>`}<div>${escapeHtml(replyTo.text || '')}</div></div>`
     : '';
-  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span><span class="message-time">${escapeHtml(time || '')}</span><button class="message-reply-button" type="button" title="Trả lời tin nhắn">↩</button></div>${quote}<div class="message-text">${safeText}</div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
+  const timeMarkup = showTime ? `<span class="message-time">${escapeHtml(time || '')}</span>` : '';
+  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}<button class="message-reply-button" type="button" title="Trả lời tin nhắn">↩</button></div>${quote}<div class="message-text">${safeText}</div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
   box.appendChild(row);
   row.querySelectorAll('.message-reaction').forEach(button => {
     const reactors = Object.entries(reactions?.[button.dataset.emoji] || {}).map(([reactorId,reactorName]) =>
@@ -1057,11 +1082,13 @@ const fullscreenToggle = document.getElementById('fullscreen-toggle');
 const lightsDimmer = document.getElementById('lights-dimmer');
 const lightsToggle = document.getElementById('lights-toggle');
 const roomSidebar = document.querySelector('.sidebar');
+const roomHeader = document.querySelector('.room-head');
 
 function setLightsOff(isOff) {
   lightsDimmer.hidden = !isOff;
   videoWrap.classList.toggle('lights-focus',isOff);
   roomSidebar.classList.toggle('lights-focus',isOff);
+  roomHeader.classList.toggle('lights-dim',isOff);
   lightsToggle.textContent = isOff ? '☀' : '💡';
   lightsToggle.title = isOff ? 'Bật đèn' : 'Tắt đèn';
   lightsToggle.setAttribute('aria-label',lightsToggle.title);
