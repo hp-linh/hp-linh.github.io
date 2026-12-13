@@ -35,13 +35,17 @@ const auth = getAuth(app);
 const database = getDatabase(app);
 
 const colors = ['#7c6cf2','#e85d75','#3fa7d6','#4caf82','#b66bc3','#d49a45','#4a90a4','#dc7b50'];
+const basicReactionEmojis = ['❤️','😂','😮','👏'];
+const allReactionEmojis = ['❤️','😂','😮','👏','🔥','🎉','👍','👎','😍','🤔','😢','🤯'];
 let currentUser = null;
 let currentProfile = null;
 let currentRoomCode = null;
 let currentRoomMeta = null;
+let accountDeleted = false;
 const tabId = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2);
 let profileUnsubscribe = null;
 let roomsUnsubscribe = null;
+let adminUsersUnsubscribe = null;
 let roomListeners = [];
 let pendingJoinCode = null;
 let autoJoinAttempted = false;
@@ -51,6 +55,7 @@ let localControl = false;
 
 const authView = document.getElementById('auth-view');
 const pendingView = document.getElementById('pending-view');
+const suspendedView = document.getElementById('suspended-view');
 const lobbyView = document.getElementById('lobby-view');
 const roomView = document.getElementById('room-view');
 const authError = document.getElementById('auth-error');
@@ -62,6 +67,7 @@ const joinPasswordModal = document.getElementById('join-password-modal');
 function showView(view) {
   authView.hidden = view !== 'auth';
   pendingView.hidden = view !== 'pending';
+  suspendedView.hidden = view !== 'suspended';
   lobbyView.hidden = view !== 'lobby';
   roomView.hidden = view !== 'room';
 }
@@ -71,12 +77,20 @@ function showAuth(error = '') {
     roomsUnsubscribe();
     roomsUnsubscribe = null;
   }
+  if (adminUsersUnsubscribe) {
+    adminUsersUnsubscribe();
+    adminUsersUnsubscribe = null;
+  }
   showView('auth');
   authError.textContent = error;
 }
 
 function showPending() {
   showView('pending');
+}
+
+function showSuspended() {
+  showView('suspended');
 }
 
 function showLobby() {
@@ -115,6 +129,7 @@ document.getElementById('login-form').onsubmit = async event => {
   const email = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
   try {
+    accountDeleted = false;
     await signInWithEmailAndPassword(auth, email, password);
   } catch (error) {
     setAuthError(authMessage(error));
@@ -128,20 +143,15 @@ document.getElementById('signup-form').onsubmit = async event => {
   const password = document.getElementById('signup-password').value;
   if (!displayName) return setAuthError('Vui lòng nhập tên hiển thị.');
   try {
+    accountDeleted = false;
     const credential = await createUserWithEmailAndPassword(auth, email, password);
-    const usersSnapshot = await get(ref(database, 'users'));
-    let hasAdmin = false;
-    usersSnapshot.forEach(child => {
-      if (child.val().role === 'admin') hasAdmin = true;
-    });
-    const role = hasAdmin ? 'user' : 'admin';
-    await set(ref(database, `users/${credential.user.uid}`), {
-      email,
-      displayName,
-      role,
-      approved: role === 'admin',
-      createdAt: serverTimestamp()
-    });
+    await set(ref(database, `users/${credential.user.uid}/email`), email);
+    await set(ref(database, `users/${credential.user.uid}/displayName`), displayName);
+    await set(ref(database, `users/${credential.user.uid}/role`), 'user');
+    await set(ref(database, `users/${credential.user.uid}/approved`), false);
+    await set(ref(database, `users/${credential.user.uid}/vip`), false);
+    await set(ref(database, `users/${credential.user.uid}/accountStatus`), 'active');
+    await set(ref(database, `users/${credential.user.uid}/createdAt`), serverTimestamp());
   } catch (error) {
     console.error(error);
     setAuthError(authMessage(error));
@@ -165,24 +175,52 @@ onAuthStateChanged(auth, user => {
   currentUser = user;
   if (!user) {
     currentProfile = null;
-    showAuth();
+    showAuth(accountDeleted ? 'Tài khoản này đã bị xoá.' : '');
     return;
   }
   profileUnsubscribe = onValue(ref(database, `users/${user.uid}`), snapshot => {
     const profile = snapshot.val();
-    if (!profile) return;
+    if (!profile) {
+      accountDeleted = true;
+      signOut(auth);
+      showAuth('Tài khoản này đã bị xoá.');
+      return;
+    }
     currentProfile = profile;
+    if (profile.accountStatus === 'suspended') {
+      showSuspended();
+      return;
+    }
     if (!profile.approved) {
       showPending();
       return;
     }
     showLobby();
-    adminButton.hidden = profile.role !== 'admin';
-    if (profile.role === 'admin') {
-      onValue(ref(database, 'users'), renderAdminUsers);
+    syncReactionPermissions();
+    const canManageUsers = profile.role === 'admin' || profile.role === 'moderator';
+    adminButton.hidden = !canManageUsers;
+    if (canManageUsers) {
+      if (adminUsersUnsubscribe) adminUsersUnsubscribe();
+      adminUsersUnsubscribe = onValue(ref(database, 'users'), renderAdminUsers);
+    } else if (adminUsersUnsubscribe) {
+      adminUsersUnsubscribe();
+      adminUsersUnsubscribe = null;
     }
   });
 });
+
+async function deleteAccount(uid,profile) {
+  if (currentProfile.role !== 'admin' || uid === currentUser.uid) return;
+  if (!confirm(`Xoá tài khoản ${profile.displayName || profile.email}?`)) return;
+  await set(ref(database, `deletedAccounts/${uid}`), {
+    email: profile.email,
+    displayName: profile.displayName,
+    deletedAt: serverTimestamp(),
+    deletedBy: currentUser.uid
+  });
+  await remove(ref(database, `users/${uid}`));
+  toast('Đã xoá hồ sơ tài khoản.');
+}
 
 function renderAdminUsers(snapshot) {
   const list = document.getElementById('admin-list');
@@ -191,8 +229,18 @@ function renderAdminUsers(snapshot) {
     const profile = child.val();
     const row = document.createElement('div');
     row.className = 'admin-user';
-    row.innerHTML = `<div><b>${escapeHtml(profile.displayName || profile.email)}</b><span>${escapeHtml(profile.email)}</span></div><button class="btn ${profile.approved ? '' : 'primary'}" data-user="${child.key}" data-approved="${profile.approved}">${profile.approved ? 'Thu hồi' : 'Cho phép'}</button>`;
-    row.querySelector('button').onclick = () => update(ref(database, `users/${child.key}`), { approved: !profile.approved });
+    const suspended = profile.accountStatus === 'suspended';
+    const roleOptions = currentProfile.role === 'admin'
+      ? `<select class="role-select" aria-label="Vai trò"><option value="user" ${profile.role==='user'?'selected':''}>User</option><option value="moderator" ${profile.role==='moderator'?'selected':''}>Moderator</option><option value="admin" ${profile.role==='admin'?'selected':''}>Admin</option></select>`
+      : `<span class="role-label">${escapeHtml(profile.role || 'user')}</span>`;
+    row.innerHTML = `<div><b>${escapeHtml(profile.displayName || profile.email)}</b><span>${escapeHtml(profile.email)}</span>${roleOptions}</div><div class="admin-actions"><button class="btn vip-button ${profile.vip?'primary':''}" data-vip="${!!profile.vip}">${profile.vip?'Bỏ VIP':'Cho VIP'}</button><button class="btn approve-button ${profile.approved?'':'primary'}">${profile.approved?'Thu hồi':'Cho phép'}</button><button class="btn status-button">${suspended?'Kích hoạt':'Tạm dừng'}</button>${currentProfile.role==='admin'&&child.key!==currentUser.uid?'<button class="btn delete-user-button">Xoá tài khoản</button>':''}</div>`;
+    const roleSelect = row.querySelector('.role-select');
+    if (roleSelect) roleSelect.onchange = () => update(ref(database, `users/${child.key}`), { role: roleSelect.value });
+    row.querySelector('.vip-button').onclick = () => update(ref(database, `users/${child.key}`), { vip: !profile.vip });
+    row.querySelector('.approve-button').onclick = () => update(ref(database, `users/${child.key}`), { approved: !profile.approved,accountStatus:'active' });
+    row.querySelector('.status-button').onclick = () => update(ref(database, `users/${child.key}`), { accountStatus:suspended?'active':'suspended',approved:suspended });
+    const deleteButton = row.querySelector('.delete-user-button');
+    if (deleteButton) deleteButton.onclick = () => deleteAccount(child.key,profile);
     list.appendChild(row);
   });
 }
@@ -205,6 +253,7 @@ document.getElementById('admin-close').onclick = () => {
 };
 
 document.getElementById('pending-logout').onclick = () => signOut(auth);
+document.getElementById('suspended-logout').onclick = () => signOut(auth);
 document.getElementById('lobby-logout').onclick = () => signOut(auth);
 document.getElementById('room-logout').onclick = () => signOut(auth);
 
@@ -340,7 +389,8 @@ function enterRoom(code) {
       return;
     }
     document.getElementById('room-name').textContent = currentRoomMeta.name;
-    document.getElementById('delete-room-button').hidden = currentRoomMeta.creatorUid !== currentUser.uid;
+    const canDeleteRoom = currentProfile.role === 'admin' || (currentProfile.role !== 'moderator' && currentRoomMeta.creatorUid === currentUser.uid);
+    document.getElementById('delete-room-button').hidden = !canDeleteRoom;
   }));
 
   roomListeners.push(onValue(stateRef, snapshot => {
@@ -387,7 +437,8 @@ function leaveRoom() {
 
 document.getElementById('leave-room-button').onclick = leaveRoom;
 document.getElementById('delete-room-button').onclick = async () => {
-  if (!currentRoomMeta || currentRoomMeta.creatorUid !== currentUser.uid) return toast('Chỉ trưởng phòng mới được xoá phòng.');
+  const canDeleteRoom = currentProfile.role === 'admin' || (currentProfile.role !== 'moderator' && currentRoomMeta?.creatorUid === currentUser.uid);
+  if (!currentRoomMeta || !canDeleteRoom) return toast('Bạn không có quyền xoá phòng này.');
   if (!confirm('Xoá phòng này? Tin nhắn và video sẽ bị xoá.')) return;
   await remove(ref(database, `rooms/${currentRoomCode}`));
   leaveRoom();
@@ -414,22 +465,24 @@ function renderMessages(snapshot) {
   box.innerHTML = '<div class="system-message">Tin nhắn được lưu trong phòng</div>';
   snapshot.forEach(child => {
     const message = child.val();
-    addChat(message.name,message.text,message.time,message.color,child.key,message.reactions);
+    addChat(message.name,message.text,message.time,message.color,child.key,message.reactions,message.vip);
   });
   box.scrollTop = box.scrollHeight;
 }
 
-function addChat(name,text,time,color,messageId,reactions = {}) {
+function addChat(name,text,time,color,messageId,reactions = {},vip = false) {
   const box = document.getElementById('messages');
   const row = document.createElement('div');
   row.className = 'message';
   const safeName = escapeHtml(name || 'Người xem');
   const safeText = escapeHtml(text || '');
-  const reactionButtons = ['❤️','😂','😮','👏'].map(emoji => {
+  const allowedEmojis = currentProfile.vip ? allReactionEmojis : basicReactionEmojis;
+  const reactionButtons = allowedEmojis.map(emoji => {
     const count = reactions?.[emoji] ? Object.keys(reactions[emoji]).length : 0;
     return `<button class="message-reaction" data-message="${messageId}" data-emoji="${emoji}" title="React ${emoji}">${emoji}${count ? ` ${count}` : ''}</button>`;
   }).join('');
-  row.innerHTML = `<div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div><div><div class="message-head"><span class="message-name">${safeName}</span><span class="message-time">${time || ''}</span></div><div class="message-text">${safeText}</div><div class="message-reactions">${reactionButtons}</div></div>`;
+  const vipBadge = vip ? '<span class="vip-badge" title="VIP">★</span>' : '';
+  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span><span class="message-time">${time || ''}</span></div><div class="message-text">${safeText}</div><div class="message-reactions">${reactionButtons}</div></div>`;
   box.appendChild(row);
   row.querySelectorAll('.message-reaction').forEach(button => {
     button.onclick = () => reactToMessage(button.dataset.message,button.dataset.emoji);
@@ -448,7 +501,7 @@ function sendChat() {
   if (!text || !currentRoomCode) return;
   const now = new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
   const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
-  set(messageRef,{ name:currentProfile.displayName,text,time:now,color:hashColor(currentProfile.displayName),createdAt:serverTimestamp(),uid:currentUser.uid });
+  set(messageRef,{ name:currentProfile.displayName,text,time:now,color:hashColor(currentProfile.displayName),createdAt:serverTimestamp(),uid:currentUser.uid,vip:!!currentProfile.vip });
   input.value = '';
 }
 
@@ -459,11 +512,18 @@ document.getElementById('chat-input').addEventListener('keydown',event => {
 
 document.querySelectorAll('.reaction').forEach(button => {
   button.onclick = () => {
+    if (button.dataset.vipOnly && !currentProfile?.vip) return;
     const reaction = button.dataset.reaction;
     showReaction(reaction);
     if (currentRoomCode) set(push(ref(database, `rooms/${currentRoomCode}/reactions`)), { reaction,uid:currentUser.uid,createdAt:serverTimestamp() });
   };
 });
+
+function syncReactionPermissions() {
+  document.querySelectorAll('.reaction[data-vip-only]').forEach(button => {
+    button.hidden = !currentProfile?.vip;
+  });
+}
 
 function showReaction(reaction) {
   const element = document.createElement('div');

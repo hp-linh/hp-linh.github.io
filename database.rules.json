@@ -3,19 +3,46 @@
     ".read": false,
     ".write": false,
     "users": {
-      ".read": "auth != null",
+      ".read": "auth != null && (root.child('users/' + auth.uid + '/role').val() == 'admin' || root.child('users/' + auth.uid + '/role').val() == 'moderator')",
       "$uid": {
-        ".read": "auth != null && (auth.uid == $uid || root.child('users/' + auth.uid + '/role').val() == 'admin')",
-        ".write": "auth != null && (auth.uid == $uid || root.child('users/' + auth.uid + '/role').val() == 'admin')"
+        ".read": "auth != null && (auth.uid == $uid || root.child('users/' + auth.uid + '/role').val() == 'admin' || root.child('users/' + auth.uid + '/role').val() == 'moderator')",
+        ".write": "auth != null && root.child('users/' + auth.uid + '/role').val() == 'admin'",
+        "email": {
+          ".write": "auth != null && (auth.uid == $uid || root.child('users/' + auth.uid + '/role').val() == 'admin')"
+        },
+        "displayName": {
+          ".write": "auth != null && (auth.uid == $uid || root.child('users/' + auth.uid + '/role').val() == 'admin')"
+        },
+        "createdAt": {
+          ".write": "auth != null && (auth.uid == $uid || root.child('users/' + auth.uid + '/role').val() == 'admin')"
+        },
+        "role": {
+          ".write": "auth != null && (root.child('users/' + auth.uid + '/role').val() == 'admin' || (auth.uid == $uid && newData.val() == 'user'))"
+        },
+        "approved": {
+          ".write": "auth != null && (root.child('users/' + auth.uid + '/role').val() == 'admin' || root.child('users/' + auth.uid + '/role').val() == 'moderator' || (auth.uid == $uid && newData.val() == false))"
+        },
+        "vip": {
+          ".write": "auth != null && (root.child('users/' + auth.uid + '/role').val() == 'admin' || root.child('users/' + auth.uid + '/role').val() == 'moderator' || (auth.uid == $uid && newData.val() == false))"
+        },
+        "accountStatus": {
+          ".write": "auth != null && (root.child('users/' + auth.uid + '/role').val() == 'admin' || root.child('users/' + auth.uid + '/role').val() == 'moderator' || (auth.uid == $uid && newData.val() == 'active'))"
+        }
+      }
+    },
+    "deletedAccounts": {
+      ".read": "auth != null && root.child('users/' + auth.uid + '/role').val() == 'admin'",
+      "$uid": {
+        ".write": "auth != null && root.child('users/' + auth.uid + '/role').val() == 'admin'"
       }
     },
     "rooms": {
       ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
       "$room": {
         ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
-        ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (!data.exists() || data.child('meta/creatorUid').val() == auth.uid)",
+        ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (root.child('users/' + auth.uid + '/role').val() == 'admin' || !data.exists() || (root.child('users/' + auth.uid + '/role').val() != 'moderator' && data.child('meta/creatorUid').val() == auth.uid))",
         "meta": {
-          ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (!data.exists() || data.child('creatorUid').val() == auth.uid)"
+          ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (root.child('users/' + auth.uid + '/role').val() == 'admin' || !data.exists() || (root.child('users/' + auth.uid + '/role').val() != 'moderator' && data.child('creatorUid').val() == auth.uid))"
         },
         "state": {
           ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true"
