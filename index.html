@@ -217,7 +217,7 @@
     .pending-card { position:relative; z-index:2; width:min(520px,100%); text-align:center; padding:34px; border:1px solid var(--line); border-radius:16px; background:#11131b; }
     .pending-card h2 { margin:0 0 8px; font-family:"Manrope"; }
     .pending-card p { color:var(--muted); margin:0 0 20px; }
-    .lobby-shell { min-height:100dvh; background:radial-gradient(circle at 85% 10%,rgba(255,77,103,.12),transparent 28rem),#090a10; }
+    .lobby-shell { height:100dvh; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#343745 transparent; background:radial-gradient(circle at 85% 10%,rgba(255,77,103,.12),transparent 28rem),#090a10; }
     .lobby-header { height:68px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; border-bottom:1px solid var(--line); }
     .lobby-content { position:relative; z-index:2; width:min(1120px,100%); margin:0 auto; padding:32px 24px 60px; }
     .lobby-title { margin:0 0 26px; font-family:"Manrope"; font-size:32px; }
@@ -226,7 +226,7 @@
     .lobby-panel h2 { margin:0 0 16px; font-family:"Manrope"; font-size:18px; }
     .lobby-form { display:grid; gap:10px; }
     .lobby-form input { height:44px; border:1px solid var(--line); border-radius:9px; background:#0d0f15; color:white; padding:0 12px; outline:0; }
-    .room-list { display:grid; gap:8px; margin-top:16px; }
+    .room-list { display:grid; gap:8px; max-height:min(50dvh,480px); margin-top:16px; overflow-y:auto; overscroll-behavior:contain; padding-right:4px; scrollbar-width:thin; scrollbar-color:#343745 transparent; }
     .room-item { width:100%; min-height:58px; display:flex; align-items:center; justify-content:space-between; border:1px solid var(--line); border-radius:10px; background:#171922; color:white; padding:10px 12px; text-align:left; }
     .room-item:hover { background:#1d202a; }
     .room-item div { display:grid; gap:3px; }
@@ -244,30 +244,22 @@
     .role-select { height:32px; border:1px solid var(--line); border-radius:8px; background:#0d0f15; color:white; padding:0 8px; }
     .role-label { text-transform:capitalize; }
     .room-actions { display:flex; gap:8px; }
-    html[data-event="christmas"] { --event-background:radial-gradient(circle at 14% 20%,rgba(255,62,91,.42),transparent 25rem),radial-gradient(circle at 82% 76%,rgba(55,214,139,.36),transparent 30rem),radial-gradient(circle at 52% 0%,rgba(255,190,76,.14),transparent 32rem),linear-gradient(135deg,#0b3023,#111722 55%,#3b1420); --seasonal-icon-one:"🎄"; --seasonal-icon-two:"🦌"; --seasonal-icon-three:"🎁"; --seasonal-icon-four:"❄️"; }
-    html[data-event="tet"] { --event-background:radial-gradient(circle at 18% 18%,rgba(255,190,66,.4),transparent 25rem),radial-gradient(circle at 82% 78%,rgba(255,55,67,.4),transparent 30rem),linear-gradient(135deg,#451018,#210d19 55%,#49200c); --seasonal-icon-one:"🌼"; --seasonal-icon-two:"🌸"; --seasonal-icon-three:"🧧"; --seasonal-icon-four:"🏮"; }
-    html[data-event="halloween"] { --event-background:radial-gradient(circle at 16% 20%,rgba(255,119,38,.38),transparent 25rem),radial-gradient(circle at 84% 78%,rgba(142,71,207,.38),transparent 30rem),linear-gradient(135deg,#21102f,#100d18 55%,#381908); --seasonal-icon-one:"🎃"; --seasonal-icon-two:"👻"; --seasonal-icon-three:"🦇"; --seasonal-icon-four:"🕸️"; }
-    html[data-event="valentine"] { --event-background:radial-gradient(circle at 16% 18%,rgba(255,58,139,.4),transparent 25rem),radial-gradient(circle at 84% 80%,rgba(170,65,190,.34),transparent 30rem),linear-gradient(135deg,#3b0d24,#210f25 55%,#451421); --seasonal-icon-one:"💝"; --seasonal-icon-two:"🌹"; --seasonal-icon-three:"💗"; --seasonal-icon-four:"💘"; }
-    html[data-event="womens-day"] { --event-background:radial-gradient(circle at 15% 18%,rgba(255,100,169,.4),transparent 25rem),radial-gradient(circle at 82% 80%,rgba(144,99,255,.34),transparent 30rem),linear-gradient(135deg,#35123b,#1d1029 55%,#481b39); --seasonal-icon-one:"🌷"; --seasonal-icon-two:"💐"; --seasonal-icon-three:"🌸"; --seasonal-icon-four:"💜"; }
-    html[data-event="vietnamese-womens-day"] { --event-background:radial-gradient(circle at 14% 20%,rgba(255,74,144,.4),transparent 25rem),radial-gradient(circle at 83% 78%,rgba(255,174,75,.3),transparent 30rem),linear-gradient(135deg,#3b1228,#1e0f25 55%,#481820); --seasonal-icon-one:"🌹"; --seasonal-icon-two:"🌼"; --seasonal-icon-three:"💐"; --seasonal-icon-four:"🎀"; }
-    html[data-event="birthday"] { --event-background:radial-gradient(circle at 16% 18%,rgba(255,172,54,.36),transparent 25rem),radial-gradient(circle at 84% 80%,rgba(153,81,255,.4),transparent 30rem),linear-gradient(135deg,#2e1742,#15102a 55%,#401b3b); --seasonal-icon-one:"🎂"; --seasonal-icon-two:"🎈"; --seasonal-icon-three:"🎁"; --seasonal-icon-four:"🎉"; }
-    .seasonal-decorations { position:fixed; z-index:1; inset:0; overflow:hidden; pointer-events:none; display:none; }
+    html[data-event="christmas"] { --event-background:radial-gradient(circle at 14% 20%,rgba(255,62,91,.42),transparent 25rem),radial-gradient(circle at 82% 76%,rgba(55,214,139,.36),transparent 30rem),radial-gradient(circle at 52% 0%,rgba(255,190,76,.14),transparent 32rem),linear-gradient(135deg,#0b3023,#111722 55%,#3b1420); }
+    html[data-event="tet"] { --event-background:radial-gradient(circle at 18% 18%,rgba(255,190,66,.4),transparent 25rem),radial-gradient(circle at 82% 78%,rgba(255,55,67,.4),transparent 30rem),linear-gradient(135deg,#451018,#210d19 55%,#49200c); }
+    html[data-event="halloween"] { --event-background:radial-gradient(circle at 16% 20%,rgba(255,119,38,.38),transparent 25rem),radial-gradient(circle at 84% 78%,rgba(142,71,207,.38),transparent 30rem),linear-gradient(135deg,#21102f,#100d18 55%,#381908); }
+    html[data-event="valentine"] { --event-background:radial-gradient(circle at 16% 18%,rgba(255,58,139,.4),transparent 25rem),radial-gradient(circle at 84% 80%,rgba(170,65,190,.34),transparent 30rem),linear-gradient(135deg,#3b0d24,#210f25 55%,#451421); }
+    html[data-event="womens-day"] { --event-background:radial-gradient(circle at 15% 18%,rgba(255,100,169,.4),transparent 25rem),radial-gradient(circle at 82% 80%,rgba(144,99,255,.34),transparent 30rem),linear-gradient(135deg,#35123b,#1d1029 55%,#481b39); }
+    html[data-event="vietnamese-womens-day"] { --event-background:radial-gradient(circle at 14% 20%,rgba(255,74,144,.4),transparent 25rem),radial-gradient(circle at 83% 78%,rgba(255,174,75,.3),transparent 30rem),linear-gradient(135deg,#3b1228,#1e0f25 55%,#481820); }
+    html[data-event="birthday"] { --event-background:radial-gradient(circle at 16% 18%,rgba(255,172,54,.36),transparent 25rem),radial-gradient(circle at 84% 80%,rgba(153,81,255,.4),transparent 30rem),linear-gradient(135deg,#2e1742,#15102a 55%,#401b3b); }
+    .seasonal-decorations { position:fixed; z-index:2; inset:0; overflow:hidden; pointer-events:none; display:none; }
     html[data-event] .seasonal-decorations { display:block; }
-    .seasonal-decoration { position:absolute; z-index:1; display:grid; place-items:center; width:64px; height:64px; font-size:clamp(38px,4.2vw,62px); line-height:1; opacity:.4; filter:drop-shadow(0 5px 12px rgba(0,0,0,.25)); animation:seasonalFloat 5s ease-in-out infinite; }
-    .seasonal-decoration:nth-child(1)::before { content:var(--seasonal-icon-one); }
-    .seasonal-decoration:nth-child(2)::before { content:var(--seasonal-icon-two); }
-    .seasonal-decoration:nth-child(3)::before { content:var(--seasonal-icon-three); }
-    .seasonal-decoration:nth-child(4)::before { content:var(--seasonal-icon-four); }
-    .seasonal-decoration:nth-child(1) { top:82px; left:8px; }
-    .seasonal-decoration:nth-child(2) { bottom:16px; left:8px; animation-delay:-2.5s; }
-    .seasonal-decoration:nth-child(3) { top:82px; right:338px; animation-delay:-1.25s; }
-    .seasonal-decoration:nth-child(4) { bottom:16px; right:338px; animation-delay:-3.75s; }
-    @keyframes seasonalFloat { 0%,100% { transform:translateY(0) rotate(-5deg); } 50% { transform:translateY(-8px) rotate(5deg); } }
+    .seasonal-art { position:absolute; z-index:1; top:0; right:338px; display:none; width:clamp(240px,24vw,360px); max-height:100dvh; object-fit:contain; object-position:top right; opacity:.62; filter:drop-shadow(0 8px 18px rgba(0,0,0,.24)); }
+    html[data-event="christmas"] .seasonal-art[data-event-art="christmas"],html[data-event="tet"] .seasonal-art[data-event-art="tet"],html[data-event="halloween"] .seasonal-art[data-event-art="halloween"],html[data-event="valentine"] .seasonal-art[data-event-art="valentine"],html[data-event="womens-day"] .seasonal-art[data-event-art="womens-day"],html[data-event="vietnamese-womens-day"] .seasonal-art[data-event-art="vietnamese-womens-day"],html[data-event="birthday"] .seasonal-art[data-event-art="birthday"] { display:block; }
     .seasonal-snowfall { position:absolute; z-index:0; inset:0; display:none; pointer-events:none; opacity:.42; background-image:radial-gradient(circle,rgba(255,255,255,.9) 1.2px,transparent 2px),radial-gradient(circle,rgba(225,243,255,.8) 1.7px,transparent 2.5px),radial-gradient(circle,rgba(255,255,255,.68) 1px,transparent 1.8px); background-size:120px 170px,190px 230px,80px 130px; background-position:0 -170px,35px -230px,-20px -130px; animation:snowfall 10s linear infinite; }
     html[data-event="christmas"] .seasonal-snowfall { display:block; }
     @keyframes snowfall { to { background-position:45px 420px,-30px 520px,25px 360px; } }
-    @media (prefers-reduced-motion:reduce) { .seasonal-decoration,.seasonal-snowfall { animation:none; } }
-    @media (max-width:820px) { .seasonal-decoration { width:42px; height:42px; font-size:34px; opacity:.32; } .seasonal-decoration:nth-child(2) { top:82px; right:8px; bottom:auto; left:auto; } .seasonal-decoration:nth-child(3),.seasonal-decoration:nth-child(4) { display:none; } }
+    @media (prefers-reduced-motion:reduce) { .seasonal-snowfall { animation:none; } }
+    @media (max-width:820px) { .seasonal-art { top:0; right:8px; width:clamp(140px,40vw,260px); opacity:.5; } }
     @media (hover:none) { .fullscreen-toggle,.lights-toggle { opacity:1; pointer-events:auto; } }
     html[data-theme="light"] .sidebar,html[data-theme="light"] .lobby-shell,html[data-theme="light"] .auth-card,html[data-theme="light"] .pending-card,html[data-theme="light"] .admin-card,html[data-theme="light"] .modal,html[data-theme="light"] .lobby-panel,html[data-theme="light"] .room-item,html[data-theme="light"] .chat-input-wrap,html[data-theme="light"] .reaction-picker,html[data-theme="light"] .chat-emoji-picker { background:var(--panel); }
     html[data-theme="light"] .btn,html[data-theme="light"] .copy-code,html[data-theme="light"] .reaction,html[data-theme="light"] .reaction-picker-button,html[data-theme="light"] .message-reaction { background:var(--panel2); color:var(--text); }
@@ -278,11 +270,20 @@
     html[data-theme="pink"] .sidebar,html[data-theme="pink"] .lobby-shell,html[data-theme="pink"] .auth-card,html[data-theme="pink"] .pending-card,html[data-theme="pink"] .admin-card,html[data-theme="pink"] .modal,html[data-theme="pink"] .lobby-panel,html[data-theme="pink"] .room-item,html[data-theme="pink"] .chat-input-wrap,html[data-theme="pink"] .reaction-picker,html[data-theme="pink"] .chat-emoji-picker { background:var(--panel); }
     html[data-theme="red"] .sidebar,html[data-theme="red"] .lobby-shell,html[data-theme="red"] .auth-card,html[data-theme="red"] .pending-card,html[data-theme="red"] .admin-card,html[data-theme="red"] .modal,html[data-theme="red"] .lobby-panel,html[data-theme="red"] .room-item,html[data-theme="red"] .chat-input-wrap,html[data-theme="red"] .reaction-picker,html[data-theme="red"] .chat-emoji-picker { background:var(--panel); }
     html[data-event] body,html[data-event] .lobby-shell,html[data-event] .gate { background:var(--event-background); }
-    @media (max-width: 820px) { body { overflow:auto; } .app { min-height:100dvh; height:auto; grid-template-columns:1fr; grid-template-rows:minmax(360px,58dvh) minmax(320px,42dvh); } header { height:58px; padding:0 12px; } .stage { padding:10px 12px 6px; } .video-wrap { min-height:220px; } .player-controls { height:52px; } .sidebar { border-left:0; border-top:1px solid var(--line); } .status span:last-child { display:none; } .floating-reaction { right:20px; } .lobby-grid { grid-template-columns:1fr; } .lobby-header { padding:0 12px; } .lobby-content { padding:24px 12px 50px; } .birthday-button { width:38px; padding:0; } .birthday-button span { display:none; } #birthday-button-room { display:none; } }
+    @media (max-width: 820px) { body { overflow:auto; } .app { min-height:100dvh; height:auto; grid-template-columns:1fr; grid-template-rows:minmax(360px,58dvh) minmax(320px,42dvh); } header { height:58px; padding:0 12px; } .stage { padding:10px 12px 6px; } .video-wrap { min-height:220px; } .player-controls { height:52px; } .sidebar { border-left:0; border-top:1px solid var(--line); } .status span:last-child { display:none; } .floating-reaction { right:20px; } .lobby-shell { height:auto; min-height:100dvh; overflow:visible; } .lobby-grid { grid-template-columns:1fr; } .lobby-header { padding:0 12px; } .lobby-content { padding:24px 12px 50px; } .birthday-button { width:38px; padding:0; } .birthday-button span { display:none; } #birthday-button-room { display:none; } }
   </style>
 </head>
 <body>
-  <div class="seasonal-decorations" aria-hidden="true"><span class="seasonal-decoration"></span><span class="seasonal-decoration"></span><span class="seasonal-decoration"></span><span class="seasonal-decoration"></span><div class="seasonal-snowfall"></div></div>
+  <div class="seasonal-decorations" aria-hidden="true">
+    <img class="seasonal-art" data-event-art="christmas" src="./assets/events/christmas.svg" alt="">
+    <img class="seasonal-art" data-event-art="tet" src="./assets/events/tet.svg" alt="">
+    <img class="seasonal-art" data-event-art="halloween" src="./assets/events/halloween.svg" alt="">
+    <img class="seasonal-art" data-event-art="valentine" src="./assets/events/valentine.svg" alt="">
+    <img class="seasonal-art" data-event-art="womens-day" src="./assets/events/womens-day.svg" alt="">
+    <img class="seasonal-art" data-event-art="vietnamese-womens-day" src="./assets/events/vietnamese-womens-day.svg" alt="">
+    <img class="seasonal-art" data-event-art="birthday" src="./assets/events/birthday.svg" alt="">
+    <div class="seasonal-snowfall"></div>
+  </div>
   <div id="auth-view" class="gate">
     <div class="auth-card">
       <h1>Rạp Đêm</h1>
