@@ -923,10 +923,12 @@ const videoWrap = document.getElementById('video-wrap');
 const fullscreenToggle = document.getElementById('fullscreen-toggle');
 const lightsDimmer = document.getElementById('lights-dimmer');
 const lightsToggle = document.getElementById('lights-toggle');
+const roomSidebar = document.querySelector('.sidebar');
 
 function setLightsOff(isOff) {
   lightsDimmer.hidden = !isOff;
   videoWrap.classList.toggle('lights-focus',isOff);
+  roomSidebar.classList.toggle('lights-focus',isOff);
   lightsToggle.textContent = isOff ? '☀' : '💡';
   lightsToggle.title = isOff ? 'Bật đèn' : 'Tắt đèn';
   lightsToggle.setAttribute('aria-label',lightsToggle.title);
