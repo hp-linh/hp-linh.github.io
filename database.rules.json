@@ -27,6 +27,10 @@
         },
         "accountStatus": {
           ".write": "auth != null && (root.child('users/' + auth.uid + '/role').val() == 'admin' || root.child('users/' + auth.uid + '/role').val() == 'moderator' || (auth.uid == $uid && newData.val() == 'active'))"
+        },
+        "roomHistory": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid"
         }
       }
     },
@@ -37,7 +41,6 @@
       }
     },
     "rooms": {
-      ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
       "$room": {
         ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
         ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (root.child('users/' + auth.uid + '/role').val() == 'admin' || !data.exists() || (root.child('users/' + auth.uid + '/role').val() != 'moderator' && data.child('meta/creatorUid').val() == auth.uid))",

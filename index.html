@@ -38,8 +38,23 @@
     .icon-btn { width:38px; padding:0; }
     .stage { flex:1; min-height:0; padding:18px 24px 12px; display:flex; flex-direction:column; }
     .video-wrap { flex:1; min-height:280px; position:relative; border-radius:15px; overflow:hidden; background:#050609; border:1px solid var(--line); box-shadow:0 20px 60px rgba(0,0,0,.28); }
-    .playback-notice { position:absolute; z-index:12; left:54px; bottom:51px; transform:translateY(5px); opacity:0; pointer-events:none; border-radius:4px; background:rgba(12,14,20,.88); color:white; padding:2px 6px; font-size:12px; font-weight:600; transition:.2s ease; }
-    .playback-notice.show { opacity:1; transform:translateY(0); }
+    .video-wrap:fullscreen,.video-wrap:-webkit-full-screen { width:100vw; height:100dvh; min-height:0; border:0; border-radius:0; }
+    .video-wrap.lights-focus { z-index:41; }
+    .lights-dimmer { position:fixed; z-index:40; inset:0; background:rgba(0,0,0,.84); }
+    .playback-notice { position:absolute; z-index:12; left:50%; top:18px; transform:translate(-50%,-12px); opacity:0; pointer-events:none; border:1px solid rgba(255,255,255,.12); border-radius:10px; background:rgba(12,14,20,.86); backdrop-filter:blur(12px); color:white; padding:9px 14px; font-size:13px; font-weight:600; box-shadow:0 10px 30px rgba(0,0,0,.28); transition:.25s ease; }
+    .playback-notice.show { opacity:1; transform:translate(-50%,0); }
+    .fullscreen-toggle { position:absolute; z-index:15; top:12px; right:12px; width:38px; height:38px; border:1px solid rgba(255,255,255,.18); border-radius:9px; background:rgba(12,14,20,.72); color:white; font-size:21px; backdrop-filter:blur(8px); }
+    .fullscreen-toggle:hover { background:rgba(30,33,42,.92); }
+    .lights-toggle { position:absolute; z-index:15; top:12px; right:58px; width:38px; height:38px; border:1px solid rgba(255,255,255,.18); border-radius:9px; background:rgba(12,14,20,.72); color:white; font-size:19px; backdrop-filter:blur(8px); }
+    .lights-toggle:hover { background:rgba(30,33,42,.92); }
+    .fullscreen-messages { position:absolute; z-index:14; left:20px; bottom:72px; width:min(380px,calc(100% - 40px)); display:flex; flex-direction:column; gap:7px; pointer-events:none; }
+    .fullscreen-message { align-self:flex-start; max-width:100%; border:1px solid rgba(255,255,255,.12); border-radius:12px; background:rgba(12,14,20,.58); backdrop-filter:blur(8px); color:white; padding:7px 11px; opacity:1; transition:opacity .25s ease; }
+    .fullscreen-message.own { align-self:flex-end; }
+    .fullscreen-message.hiding { opacity:0; }
+    .fullscreen-message-name { margin-bottom:2px; color:rgba(255,255,255,.72); font-size:11px; font-weight:700; }
+    .fullscreen-message-text { font-size:14px; line-height:1.35; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .fullscreen-reaction { position:absolute; z-index:13; font-size:38px; pointer-events:none; filter:drop-shadow(0 3px 8px rgba(0,0,0,.4)); animation:fullscreenReactionFloat 2.4s ease-out forwards; }
+    @keyframes fullscreenReactionFloat { 0% { opacity:0; transform:translateY(12px) scale(.7); } 15% { opacity:.9; } 100% { opacity:0; transform:translateY(-28vh) scale(1.25); } }
     #player,#youtube-player,#hls-video { position:absolute; inset:0; width:100%; height:100%; border:0; }
     #hls-video { display:none; object-fit:contain; background:#050609; }
     .empty { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:radial-gradient(circle at 50% 40%,rgba(255,77,103,.11),transparent 14rem),#08090d; }
@@ -86,6 +101,7 @@
     .message-name { font-size:12px; font-weight:700; }
     .message-time { font-size:10px; color:#777a87; }
     .message-text { margin-top:3px; color:#d5d6de; font-size:13px; line-height:1.45; word-break:break-word; }
+    .messages,#chat-input { font-family:var(--chat-font-family,"DM Sans",sans-serif); }
     .message-reply-button { flex:none; height:22px; border:0; border-radius:6px; background:transparent; color:var(--muted); padding:0 5px; font-size:11px; }
     .message-reply-button:hover { background:var(--surface); color:var(--text); }
     .message-quote { max-width:100%; margin-top:4px; padding:5px 8px; border-left:2px solid var(--accent); border-radius:4px; background:var(--panel2); color:var(--muted); font-size:11px; line-height:1.35; overflow:hidden; }
@@ -104,6 +120,12 @@
     .message-reaction[data-active="true"] { border-color:rgba(85,214,160,.55); background:rgba(85,214,160,.12); color:#fff; }
     .system-message { text-align:center; color:#777a87; font-size:11px; margin:8px 0 14px; }
     .chat-box { position:relative; flex:none; padding:12px 16px 16px; border-top:1px solid var(--line); }
+    .chat-tools { display:flex; align-items:center; gap:7px; margin-bottom:9px; }
+    .chat-font-label { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:12px; }
+    .chat-font-select { width:142px; height:32px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); padding:0 8px; }
+    .chat-notification-button { height:32px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); padding:0 9px; font-size:12px; }
+    .chat-notification-button[aria-pressed="true"] { border-color:rgba(85,214,160,.45); color:var(--green); }
+    .chat-notification-button:disabled { cursor:not-allowed; opacity:.5; }
     .reply-preview { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; padding:7px 9px; border-left:2px solid var(--accent); border-radius:6px; background:var(--panel2); }
     .reply-preview[hidden] { display:none; }
     .reply-preview-content { min-width:0; color:var(--muted); font-size:11px; }
@@ -256,11 +278,12 @@
     <main class="lobby-content"><h1 class="lobby-title">Chọn phòng xem</h1><div class="lobby-grid">
       <section class="lobby-panel"><h2>Tạo phòng mới</h2><form id="create-room-form" class="lobby-form"><input id="create-room-name" maxlength="40" placeholder="Tên phòng" required><input id="create-room-password" type="password" placeholder="Mật khẩu phòng (không bắt buộc)"><button class="btn primary" type="submit">Tạo phòng</button></form></section>
       <section class="lobby-panel"><h2>Vào bằng mã</h2><form id="join-room-form" class="lobby-form"><input id="join-room-code" maxlength="8" placeholder="Mã phòng" required><button class="btn primary" type="submit">Vào phòng</button></form></section>
-      <section class="lobby-panel" style="grid-column:1/-1"><h2>Phòng đang có</h2><div id="rooms-list" class="room-list"></div></section>
+      <section class="lobby-panel" style="grid-column:1/-1"><h2>Phòng đã truy cập</h2><div id="rooms-list" class="room-list"></div></section>
     </div></main>
   </div>
 
   <div id="room-view" hidden>
+  <div id="lights-dimmer" class="lights-dimmer" hidden></div>
   <div class="app">
     <main class="main">
       <header>
@@ -275,10 +298,13 @@
       </header>
       <section class="stage">
         <div class="online-users" id="online-users" aria-label="Người đang online"></div>
-        <div class="video-wrap">
+        <div class="video-wrap" id="video-wrap">
           <div id="player"></div>
-          <video id="hls-video" controls playsinline></video>
+          <video id="hls-video" controls controlslist="nofullscreen" playsinline></video>
           <div class="playback-notice" id="playback-notice"></div>
+          <button id="lights-toggle" class="lights-toggle" type="button" title="Tắt đèn" aria-label="Tắt đèn" aria-pressed="false">💡</button>
+          <button id="fullscreen-toggle" class="fullscreen-toggle" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button>
+          <div class="fullscreen-messages" id="fullscreen-messages" aria-live="polite"></div>
           <div class="empty" id="empty-state">
             <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
             <h2>Chưa có video</h2>
@@ -307,7 +333,7 @@
       </div>
       <div class="sidebar-panel" id="chat-panel">
         <div class="messages" id="messages"><div class="system-message">Chào mừng đến phòng xem!</div></div>
-        <div class="chat-box"><div class="reply-preview" id="reply-preview" hidden><div class="reply-preview-content"><div>Đang trả lời <span class="reply-preview-name" id="reply-preview-name"></span></div><div class="reply-preview-text" id="reply-preview-text"></div></div><button id="reply-preview-close" class="reply-preview-close" type="button" title="Huỷ trả lời">✕</button></div><div class="chat-input-wrap"><button class="chat-emoji-button" id="chat-emoji-button" title="Chọn icon chat">☺</button><input id="chat-input" maxlength="300" placeholder="Nhắn tin..." autocomplete="off"><button id="send-btn" title="Gửi"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></div><div class="chat-emoji-picker" id="chat-emoji-picker" hidden></div></div>
+        <div class="chat-box"><div class="reply-preview" id="reply-preview" hidden><div class="reply-preview-content"><div>Đang trả lời <span class="reply-preview-name" id="reply-preview-name"></span></div><div class="reply-preview-text" id="reply-preview-text"></div></div><button id="reply-preview-close" class="reply-preview-close" type="button" title="Huỷ trả lời">✕</button></div><div class="chat-tools"><label class="chat-font-label" for="chat-font-select"><span aria-hidden="true">Aa</span><select id="chat-font-select" class="chat-font-select" aria-label="Kiểu chữ chat"><option value="default">DM Sans</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="mono">Monospace</option></select></label><button id="chat-notification-button" class="chat-notification-button" type="button" aria-label="Bật thông báo tin nhắn" aria-pressed="false">🔔 Thông báo</button></div><div class="chat-input-wrap"><button class="chat-emoji-button" id="chat-emoji-button" title="Chọn icon chat">☺</button><input id="chat-input" maxlength="300" placeholder="Nhắn tin..." autocomplete="off"><button id="send-btn" title="Gửi"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></div><div class="chat-emoji-picker" id="chat-emoji-picker" hidden></div></div>
       </div>
       <div class="sidebar-panel" id="playlists-panel" hidden>
         <div class="playlist-toolbar">
