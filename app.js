@@ -1,0 +1,618 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import {
+  getDatabase,
+  ref,
+  onValue,
+  set,
+  update,
+  push,
+  serverTimestamp,
+  onDisconnect,
+  get,
+  remove
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBtbv-xzgvzM2Hg_nLpHt7pstgUrMYviXE",
+  authDomain: "t-hp-linh-github-io.firebaseapp.com",
+  projectId: "t-hp-linh-github-io",
+  storageBucket: "t-hp-linh-github-io.firebasestorage.app",
+  messagingSenderId: "676090035223",
+  appId: "1:676090035223:web:aec1a2902e7ef92df9b052",
+  measurementId: "G-G8RM49CDPC",
+  databaseURL: "https://t-hp-linh-github-io-default-rtdb.asia-southeast1.firebasedatabase.app"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const database = getDatabase(app);
+
+const colors = ['#7c6cf2','#e85d75','#3fa7d6','#4caf82','#b66bc3','#d49a45','#4a90a4','#dc7b50'];
+let currentUser = null;
+let currentProfile = null;
+let currentRoomCode = null;
+let currentRoomMeta = null;
+const tabId = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2);
+let profileUnsubscribe = null;
+let roomsUnsubscribe = null;
+let roomListeners = [];
+let pendingJoinCode = null;
+let autoJoinAttempted = false;
+let currentMedia = null;
+let isApplyingRemote = false;
+let localControl = false;
+
+const authView = document.getElementById('auth-view');
+const pendingView = document.getElementById('pending-view');
+const lobbyView = document.getElementById('lobby-view');
+const roomView = document.getElementById('room-view');
+const authError = document.getElementById('auth-error');
+const adminPanel = document.getElementById('admin-panel');
+const adminButton = document.getElementById('admin-button');
+const roomList = document.getElementById('rooms-list');
+const joinPasswordModal = document.getElementById('join-password-modal');
+
+function showView(view) {
+  authView.hidden = view !== 'auth';
+  pendingView.hidden = view !== 'pending';
+  lobbyView.hidden = view !== 'lobby';
+  roomView.hidden = view !== 'room';
+}
+
+function showAuth(error = '') {
+  if (roomsUnsubscribe) {
+    roomsUnsubscribe();
+    roomsUnsubscribe = null;
+  }
+  showView('auth');
+  authError.textContent = error;
+}
+
+function showPending() {
+  showView('pending');
+}
+
+function showLobby() {
+  showView('lobby');
+  if (!roomsUnsubscribe) roomsUnsubscribe = onValue(ref(database, 'rooms'), renderRooms);
+  if (!autoJoinAttempted) {
+    autoJoinAttempted = true;
+    const code = new URLSearchParams(location.search).get('room');
+    if (code) openJoinRoom(code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8));
+  }
+}
+
+function showRoom() {
+  showView('room');
+}
+
+function setAuthError(message) {
+  authError.textContent = message;
+}
+
+function setAuthMode(mode) {
+  document.getElementById('login-form').hidden = mode !== 'login';
+  document.getElementById('signup-form').hidden = mode !== 'signup';
+  document.querySelectorAll('[data-auth-mode]').forEach(button => {
+    button.classList.toggle('active', button.dataset.authMode === mode);
+  });
+  setAuthError('');
+}
+
+document.querySelectorAll('[data-auth-mode]').forEach(button => {
+  button.onclick = () => setAuthMode(button.dataset.authMode);
+});
+
+document.getElementById('login-form').onsubmit = async event => {
+  event.preventDefault();
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    setAuthError(authMessage(error));
+  }
+};
+
+document.getElementById('signup-form').onsubmit = async event => {
+  event.preventDefault();
+  const displayName = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  if (!displayName) return setAuthError('Vui lòng nhập tên hiển thị.');
+  try {
+    const credential = await createUserWithEmailAndPassword(auth, email, password);
+    const usersSnapshot = await get(ref(database, 'users'));
+    let hasAdmin = false;
+    usersSnapshot.forEach(child => {
+      if (child.val().role === 'admin') hasAdmin = true;
+    });
+    const role = hasAdmin ? 'user' : 'admin';
+    await set(ref(database, `users/${credential.user.uid}`), {
+      email,
+      displayName,
+      role,
+      approved: role === 'admin',
+      createdAt: serverTimestamp()
+    });
+  } catch (error) {
+    console.error(error);
+    setAuthError(authMessage(error));
+  }
+};
+
+function authMessage(error) {
+  const messages = {
+    'auth/email-already-in-use': 'Email này đã được đăng ký.',
+    'auth/invalid-email': 'Email không hợp lệ.',
+    'auth/invalid-credential': 'Email hoặc mật khẩu không đúng.',
+    'auth/weak-password': 'Mật khẩu phải có ít nhất 6 ký tự.',
+    'auth/operation-not-allowed': 'Chưa bật Email/Password trong Firebase Auth.',
+    'auth/configuration-not-found': 'Chưa bật Email/Password trong Firebase Auth.'
+  };
+  return messages[error.code] || `Không thể đăng nhập (${error.code || 'unknown'}).`;
+}
+
+onAuthStateChanged(auth, user => {
+  if (profileUnsubscribe) profileUnsubscribe();
+  currentUser = user;
+  if (!user) {
+    currentProfile = null;
+    showAuth();
+    return;
+  }
+  profileUnsubscribe = onValue(ref(database, `users/${user.uid}`), snapshot => {
+    const profile = snapshot.val();
+    if (!profile) return;
+    currentProfile = profile;
+    if (!profile.approved) {
+      showPending();
+      return;
+    }
+    showLobby();
+    adminButton.hidden = profile.role !== 'admin';
+    if (profile.role === 'admin') {
+      onValue(ref(database, 'users'), renderAdminUsers);
+    }
+  });
+});
+
+function renderAdminUsers(snapshot) {
+  const list = document.getElementById('admin-list');
+  list.innerHTML = '';
+  snapshot.forEach(child => {
+    const profile = child.val();
+    const row = document.createElement('div');
+    row.className = 'admin-user';
+    row.innerHTML = `<div><b>${escapeHtml(profile.displayName || profile.email)}</b><span>${escapeHtml(profile.email)}</span></div><button class="btn ${profile.approved ? '' : 'primary'}" data-user="${child.key}" data-approved="${profile.approved}">${profile.approved ? 'Thu hồi' : 'Cho phép'}</button>`;
+    row.querySelector('button').onclick = () => update(ref(database, `users/${child.key}`), { approved: !profile.approved });
+    list.appendChild(row);
+  });
+}
+
+adminButton.onclick = () => {
+  adminPanel.hidden = false;
+};
+document.getElementById('admin-close').onclick = () => {
+  adminPanel.hidden = true;
+};
+
+document.getElementById('pending-logout').onclick = () => signOut(auth);
+document.getElementById('lobby-logout').onclick = () => signOut(auth);
+document.getElementById('room-logout').onclick = () => signOut(auth);
+
+function renderRooms(snapshot) {
+  roomList.innerHTML = '';
+  let count = 0;
+  snapshot.forEach(child => {
+    const meta = child.val().meta;
+    if (!meta) return;
+    count++;
+    const item = document.createElement('button');
+    item.className = 'room-item';
+    item.innerHTML = `<div><b>${escapeHtml(meta.name)}</b><span>${meta.passwordHash ? '🔒 ' : ''}Mã ${child.key}</span></div><span>Vào →</span>`;
+    item.onclick = () => openJoinRoom(child.key);
+    roomList.appendChild(item);
+  });
+  if (!count) roomList.innerHTML = '<div class="empty-list">Chưa có phòng nào.</div>';
+}
+
+document.getElementById('create-room-form').onsubmit = async event => {
+  event.preventDefault();
+  const name = document.getElementById('create-room-name').value.trim();
+  const password = document.getElementById('create-room-password').value;
+  if (!name) return toast('Vui lòng đặt tên phòng.');
+  try {
+    const passwordHash = password ? await hashPassword(password) : null;
+    let code = '';
+    for (let attempt = 0; attempt < 8; attempt++) {
+      code = Math.random().toString(36).slice(2,8).toUpperCase();
+      const exists = await get(ref(database, `rooms/${code}`));
+      if (!exists.exists()) break;
+      code = '';
+    }
+    if (!code) return toast('Không tạo được mã phòng.');
+    await set(ref(database, `rooms/${code}/meta`), {
+      name,
+      passwordHash,
+      creatorUid: currentUser.uid,
+      creatorName: currentProfile.displayName,
+      createdAt: serverTimestamp()
+    });
+    await set(ref(database, `rooms/${code}/state`), { media: null,time:0,playing:false,updatedBy:currentUser.uid });
+    markRoomJoined(code);
+    enterRoom(code);
+  } catch (error) {
+    console.error(error);
+    toast('Không tạo được phòng.');
+  }
+};
+
+document.getElementById('join-room-form').onsubmit = event => {
+  event.preventDefault();
+  const code = document.getElementById('join-room-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+  if (code) openJoinRoom(code);
+};
+
+async function openJoinRoom(code) {
+  try {
+    const snapshot = await get(ref(database, `rooms/${code}/meta`));
+    if (!snapshot.exists()) return toast('Không tìm thấy phòng này.');
+    const meta = snapshot.val();
+    if (meta.passwordHash && !hasRoomJoined(code)) {
+      pendingJoinCode = code;
+      joinPasswordModal.hidden = false;
+      joinPasswordModal.classList.add('open');
+      document.getElementById('join-password').value = '';
+      document.getElementById('join-password').focus();
+      return;
+    }
+    enterRoom(code);
+  } catch (error) {
+    console.error(error);
+    toast('Không thể mở phòng.');
+  }
+}
+
+document.getElementById('join-password-form').onsubmit = async event => {
+  event.preventDefault();
+  const password = document.getElementById('join-password').value;
+  const snapshot = await get(ref(database, `rooms/${pendingJoinCode}/meta/passwordHash`));
+  const expectedHash = snapshot.val();
+  if (expectedHash !== await hashPassword(password)) return toast('Mật khẩu phòng không đúng.');
+  markRoomJoined(pendingJoinCode);
+  joinPasswordModal.hidden = true;
+  joinPasswordModal.classList.remove('open');
+  enterRoom(pendingJoinCode);
+};
+
+document.getElementById('join-password-cancel').onclick = () => {
+  joinPasswordModal.hidden = true;
+  joinPasswordModal.classList.remove('open');
+  pendingJoinCode = null;
+};
+
+function hasRoomJoined(code) {
+  const joined = JSON.parse(localStorage.getItem('joinedRooms') || '{}');
+  return !!joined[code];
+}
+
+function markRoomJoined(code) {
+  const joined = JSON.parse(localStorage.getItem('joinedRooms') || '{}');
+  joined[code] = true;
+  localStorage.setItem('joinedRooms', JSON.stringify(joined));
+}
+
+async function hashPassword(password) {
+  const bytes = new TextEncoder().encode(password);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2,'0')).join('');
+}
+
+function enterRoom(code) {
+  cleanupRoom();
+  currentRoomCode = code;
+  currentMedia = null;
+  document.getElementById('room-code').textContent = code;
+  document.getElementById('messages').innerHTML = '<div class="system-message">Tin nhắn được lưu trong phòng</div>';
+  history.replaceState({},'',location.pathname + '?room=' + code);
+  showRoom();
+
+  const roomRef = ref(database, `rooms/${code}`);
+  const metaRef = ref(database, `rooms/${code}/meta`);
+  const stateRef = ref(database, `rooms/${code}/state`);
+  const messagesRef = ref(database, `rooms/${code}/messages`);
+  const membersRef = ref(database, `rooms/${code}/members`);
+  const reactionsRef = ref(database, `rooms/${code}/reactions`);
+
+  roomListeners.push(onValue(metaRef, snapshot => {
+    currentRoomMeta = snapshot.val();
+    if (!currentRoomMeta) {
+      toast('Phòng đã bị xoá.');
+      leaveRoom();
+      return;
+    }
+    document.getElementById('room-name').textContent = currentRoomMeta.name;
+    document.getElementById('delete-room-button').hidden = currentRoomMeta.creatorUid !== currentUser.uid;
+  }));
+
+  roomListeners.push(onValue(stateRef, snapshot => {
+    const state = snapshot.val();
+    if (!state) return;
+    if (state.media && (!currentMedia || currentMedia.type !== state.media.type || currentMedia.id !== state.media.id || currentMedia.url !== state.media.url)) {
+      loadMedia(state.media,false);
+    }
+    if (state.updatedBy !== tabId) {
+      applySync({ mediaType: state.media?.type || currentMedia?.type, time: state.time || 0, playing: !!state.playing });
+    }
+  }));
+
+  roomListeners.push(onValue(messagesRef, renderMessages));
+  roomListeners.push(onValue(membersRef, snapshot => document.getElementById('member-count').textContent = snapshot.size));
+  roomListeners.push(onValue(reactionsRef, snapshot => {
+    const values = snapshot.val();
+    if (!values) return;
+    const latest = Object.values(values).sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0)).pop();
+    if (latest) showReaction(latest.reaction);
+  }));
+
+  const memberRef = ref(database, `rooms/${code}/members/${currentUser.uid}`);
+  set(memberRef, { name: currentProfile.displayName, joinedAt: serverTimestamp() });
+  onDisconnect(memberRef).remove();
+}
+
+function cleanupRoom() {
+  roomListeners.forEach(unsubscribe => unsubscribe());
+  roomListeners = [];
+  if (currentRoomCode && currentUser) {
+    remove(ref(database, `rooms/${currentRoomCode}/members/${currentUser.uid}`));
+  }
+}
+
+function leaveRoom() {
+  cleanupRoom();
+  currentRoomCode = null;
+  currentRoomMeta = null;
+  currentMedia = null;
+  history.replaceState({},'',location.pathname);
+  showLobby();
+}
+
+document.getElementById('leave-room-button').onclick = leaveRoom;
+document.getElementById('delete-room-button').onclick = async () => {
+  if (!currentRoomMeta || currentRoomMeta.creatorUid !== currentUser.uid) return toast('Chỉ trưởng phòng mới được xoá phòng.');
+  if (!confirm('Xoá phòng này? Tin nhắn và video sẽ bị xoá.')) return;
+  await remove(ref(database, `rooms/${currentRoomCode}`));
+  leaveRoom();
+};
+
+document.getElementById('room-logout').onclick = async () => {
+  cleanupRoom();
+  await signOut(auth);
+};
+
+document.getElementById('copy-room').onclick = async () => {
+  const url = new URL(location.href);
+  url.searchParams.set('room', currentRoomCode);
+  try {
+    await navigator.clipboard.writeText(url.href);
+    toast('Đã sao chép liên kết phòng');
+  } catch (error) {
+    toast(url.href);
+  }
+};
+
+function renderMessages(snapshot) {
+  const box = document.getElementById('messages');
+  box.innerHTML = '<div class="system-message">Tin nhắn được lưu trong phòng</div>';
+  snapshot.forEach(child => {
+    const message = child.val();
+    addChat(message.name,message.text,message.time,message.color,child.key,message.reactions);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function addChat(name,text,time,color,messageId,reactions = {}) {
+  const box = document.getElementById('messages');
+  const row = document.createElement('div');
+  row.className = 'message';
+  const safeName = escapeHtml(name || 'Người xem');
+  const safeText = escapeHtml(text || '');
+  const reactionButtons = ['❤️','😂','😮','👏'].map(emoji => {
+    const count = reactions?.[emoji] ? Object.keys(reactions[emoji]).length : 0;
+    return `<button class="message-reaction" data-message="${messageId}" data-emoji="${emoji}" title="React ${emoji}">${emoji}${count ? ` ${count}` : ''}</button>`;
+  }).join('');
+  row.innerHTML = `<div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div><div><div class="message-head"><span class="message-name">${safeName}</span><span class="message-time">${time || ''}</span></div><div class="message-text">${safeText}</div><div class="message-reactions">${reactionButtons}</div></div>`;
+  box.appendChild(row);
+  row.querySelectorAll('.message-reaction').forEach(button => {
+    button.onclick = () => reactToMessage(button.dataset.message,button.dataset.emoji);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function reactToMessage(messageId,emoji) {
+  if (!currentRoomCode || !currentUser) return;
+  set(ref(database, `rooms/${currentRoomCode}/messages/${messageId}/reactions/${emoji}/${currentUser.uid}`), true);
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text || !currentRoomCode) return;
+  const now = new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+  const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
+  set(messageRef,{ name:currentProfile.displayName,text,time:now,color:hashColor(currentProfile.displayName),createdAt:serverTimestamp(),uid:currentUser.uid });
+  input.value = '';
+}
+
+document.getElementById('send-btn').onclick = sendChat;
+document.getElementById('chat-input').addEventListener('keydown',event => {
+  if (event.key === 'Enter') sendChat();
+});
+
+document.querySelectorAll('.reaction').forEach(button => {
+  button.onclick = () => {
+    const reaction = button.dataset.reaction;
+    showReaction(reaction);
+    if (currentRoomCode) set(push(ref(database, `rooms/${currentRoomCode}/reactions`)), { reaction,uid:currentUser.uid,createdAt:serverTimestamp() });
+  };
+});
+
+function showReaction(reaction) {
+  const element = document.createElement('div');
+  element.className = 'floating-reaction';
+  element.textContent = reaction;
+  element.style.setProperty('--drift',(Math.random()*180-90)+'px');
+  document.body.appendChild(element);
+  setTimeout(() => element.remove(),2300);
+}
+
+function hashColor(name) {
+  let hash = 0;
+  for (let index = 0; index < (name || '').length; index++) hash = (hash * 31 + name.charCodeAt(index)) >>> 0;
+  return colors[hash % colors.length];
+}
+
+function escapeHtml(value) {
+  const element = document.createElement('div');
+  element.textContent = value;
+  return element.innerHTML;
+}
+
+function toast(message) {
+  const element = document.getElementById('toast');
+  element.textContent = message;
+  element.classList.add('show');
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => element.classList.remove('show'),1800);
+}
+
+const mediaModal = document.getElementById('media-modal');
+document.getElementById('add-media-btn').onclick = () => mediaModal.classList.add('open');
+document.getElementById('empty-add-btn').onclick = () => mediaModal.classList.add('open');
+document.querySelectorAll('[data-close]').forEach(button => button.onclick = () => document.getElementById(button.dataset.close).classList.remove('open'));
+mediaModal.onclick = event => { if (event.target === mediaModal) mediaModal.classList.remove('open'); };
+
+document.getElementById('play-media').onclick = () => {
+  const media = parseMedia(document.getElementById('media-url').value);
+  if (!media) return toast('Chưa nhận diện được liên kết video');
+  mediaModal.classList.remove('open');
+  loadMedia(media,true);
+};
+
+function parseMedia(url) {
+  url = url.trim();
+  let id = '';
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes('youtu')) id = parsed.searchParams.get('v') || parsed.pathname.split('/').filter(Boolean).pop();
+  } catch (error) {}
+  if (url.match(/^[a-zA-Z0-9_-]{11}$/)) id = url;
+  if (id) return { type:'youtube',id,title:'YouTube · ' + id };
+  if (/\.m3u8($|\?|#)/i.test(url) || url.includes('m3u8')) return { type:'hls',url,title:'Luồng HLS' };
+  return null;
+}
+
+function loadMedia(media,send = true) {
+  currentMedia = media;
+  isApplyingRemote = !send;
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('media-title').textContent = media.title || 'Video';
+  if (media.type === 'youtube') loadYouTube(media.id);
+  else loadHLS(media.url);
+  if (send) writeState({ media,time:0,playing:false });
+  isApplyingRemote = false;
+}
+
+function loadYouTube(id) {
+  document.getElementById('hls-video').style.display = 'none';
+  document.getElementById('player').style.display = 'block';
+  if (window.ytReady && window.ytPlayer) window.ytPlayer.cueVideoById(id);
+  else window.pendingYouTubeId = id;
+}
+
+window.onYouTubeIframeAPIReady = function () {
+  window.ytPlayer = new YT.Player('player',{videoId:window.pendingYouTubeId || '',host:'https://www.youtube-nocookie.com',playerVars:{autoplay:0,controls:1,rel:0,modestbranding:1,enablejsapi:1},events:{onReady:()=>{window.ytReady=true;if(window.pendingYouTubeId) window.ytPlayer.cueVideoById(window.pendingYouTubeId);},onStateChange:onYouTubeStateChange}});
+};
+
+function onYouTubeStateChange(event) {
+  if (isApplyingRemote || !event) return;
+  if (event.data === YT.PlayerState.PLAYING || event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.SEEKING) {
+    localControl = true;
+    broadcastSync();
+  }
+}
+
+function loadHLS(url) {
+  document.getElementById('player').style.display = 'none';
+  const video = document.getElementById('hls-video');
+  video.style.display = 'block';
+  if (window.hls) window.hls.destroy();
+  if (window.Hls && Hls.isSupported()) {
+    window.hls = new Hls({enableWorker:true});
+    window.hls.loadSource(url);
+    window.hls.attachMedia(video);
+    window.hls.on(Hls.Events.ERROR,(event,data) => { if (data.fatal) toast('Không thể phát luồng HLS này'); });
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = url;
+  } else {
+    toast('Trình duyệt không hỗ trợ M3U8');
+  }
+  video.onplay = () => { if (!isApplyingRemote) { localControl=true; broadcastSync(); } };
+  video.onpause = () => { if (!isApplyingRemote) { localControl=true; broadcastSync(); } };
+  video.onseeked = () => { if (!isApplyingRemote) { localControl=true; broadcastSync(); } };
+}
+
+function writeState(values) {
+  if (!currentRoomCode || !currentUser) return;
+  update(ref(database, `rooms/${currentRoomCode}/state`), { ...values,updatedAt:serverTimestamp(),updatedBy:tabId });
+}
+
+function broadcastSync() {
+  if (!currentMedia) return;
+  let time = 0;
+  let playing = false;
+  if (currentMedia.type === 'youtube' && window.ytReady && window.ytPlayer?.getCurrentTime) {
+    time = window.ytPlayer.getCurrentTime();
+    playing = window.ytPlayer.getPlayerState() === YT.PlayerState.PLAYING;
+  } else {
+    const video = document.getElementById('hls-video');
+    time = video.currentTime || 0;
+    playing = !video.paused;
+  }
+  writeState({ mediaType:currentMedia.type,time,playing });
+}
+
+function applySync(message) {
+  if (!currentMedia || message.mediaType !== currentMedia.type) return;
+  isApplyingRemote = true;
+  if (message.mediaType === 'youtube' && window.ytReady && window.ytPlayer) {
+    try {
+      const difference = Math.abs((window.ytPlayer.getCurrentTime || (() => 0))() - message.time);
+      if (difference > 1.5) window.ytPlayer.seekTo(message.time,true);
+      message.playing ? window.ytPlayer.playVideo() : window.ytPlayer.pauseVideo();
+    } catch (error) {
+      setTimeout(() => applySync(message),500);
+      return;
+    }
+  } else {
+    const video = document.getElementById('hls-video');
+    if (Math.abs(video.currentTime - message.time) > 1.5) video.currentTime = message.time;
+    message.playing ? video.play().catch(() => {}) : video.pause();
+  }
+  setTimeout(() => isApplyingRemote = false,400);
+}
+
+setInterval(() => {
+  if (currentMedia && localControl) broadcastSync();
+},2500);
+
+if (window.YT?.Player && !window.ytPlayer) window.onYouTubeIframeAPIReady();
+setAuthMode('login');
