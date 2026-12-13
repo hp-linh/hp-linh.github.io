@@ -36,7 +36,8 @@ const database = getDatabase(app);
 
 const colors = ['#7c6cf2','#e85d75','#3fa7d6','#4caf82','#b66bc3','#d49a45','#4a90a4','#dc7b50'];
 const basicReactionEmojis = ['❤️','😂','😮','👏'];
-const allReactionEmojis = ['❤️','😂','😮','👏','🔥','🎉','👍','👎','😍','🤔','😢','🤯'];
+const allReactionEmojis = ['❤️','😂','😮','👏','🔥','🎉','👍','👎','😍','🤔','😢','😡'];
+const chatEmojis = ['😀','😂','😍','😎','😡','😱','😢','🤔','😴','🤯','😮','👏','👍','👎','🔥','🎉','❤️','👀','🙏','💯','🥳','😈','🤩','😅'];
 let currentUser = null;
 let currentProfile = null;
 let currentRoomCode = null;
@@ -51,7 +52,9 @@ let pendingJoinCode = null;
 let autoJoinAttempted = false;
 let currentMedia = null;
 let isApplyingRemote = false;
-let localControl = false;
+let syncTimer = null;
+let activityTimer = null;
+let timeTimer = null;
 
 const authView = document.getElementById('auth-view');
 const pendingView = document.getElementById('pending-view');
@@ -63,6 +66,21 @@ const adminPanel = document.getElementById('admin-panel');
 const adminButton = document.getElementById('admin-button');
 const roomList = document.getElementById('rooms-list');
 const joinPasswordModal = document.getElementById('join-password-modal');
+const themeSelects = [document.getElementById('theme-select-lobby'),document.getElementById('theme-select-room')];
+const themeColors = { dark:'#090a10',light:'#eef1f5',blue:'#07111f',pink:'#1b0b14',red:'#190909' };
+
+function applyTheme(theme,save = true) {
+  const selectedTheme = themeColors[theme] ? theme : 'dark';
+  document.documentElement.dataset.theme = selectedTheme;
+  document.querySelector('meta[name="theme-color"]').content = themeColors[selectedTheme];
+  themeSelects.forEach(select => { select.value = selectedTheme; });
+  if (save) localStorage.setItem('rap-dem-theme',selectedTheme);
+}
+
+themeSelects.forEach(select => {
+  select.addEventListener('change',() => applyTheme(select.value));
+});
+applyTheme(localStorage.getItem('rap-dem-theme') || 'dark',false);
 
 function showView(view) {
   authView.hidden = view !== 'auth';
@@ -105,6 +123,8 @@ function showLobby() {
 
 function showRoom() {
   showView('room');
+  document.getElementById('connection-status').classList.add('connected');
+  document.getElementById('status-text').textContent = 'Đã kết nối';
 }
 
 function setAuthError(message) {
@@ -400,12 +420,12 @@ function enterRoom(code) {
       loadMedia(state.media,false);
     }
     if (state.updatedBy !== tabId) {
-      applySync({ mediaType: state.media?.type || currentMedia?.type, time: state.time || 0, playing: !!state.playing });
+      applySync({ mediaType: state.media?.type || currentMedia?.type, time: state.time || 0, playing: !!state.playing, action: state.action, actorName: state.actorName, updatedAt: state.updatedAt });
     }
   }));
 
   roomListeners.push(onValue(messagesRef, renderMessages));
-  roomListeners.push(onValue(membersRef, snapshot => document.getElementById('member-count').textContent = snapshot.size));
+  roomListeners.push(onValue(membersRef, renderOnlineMembers));
   roomListeners.push(onValue(reactionsRef, snapshot => {
     const values = snapshot.val();
     if (!values) return;
@@ -414,8 +434,22 @@ function enterRoom(code) {
   }));
 
   const memberRef = ref(database, `rooms/${code}/members/${currentUser.uid}`);
-  set(memberRef, { name: currentProfile.displayName, joinedAt: serverTimestamp() });
+  set(memberRef, { name: currentProfile.displayName,vip:!!currentProfile.vip,joinedAt:serverTimestamp() });
   onDisconnect(memberRef).remove();
+}
+
+function renderOnlineMembers(snapshot) {
+  const onlineUsers = document.getElementById('online-users');
+  document.getElementById('member-count').textContent = snapshot.size;
+  onlineUsers.innerHTML = '';
+  snapshot.forEach(child => {
+    const member = child.val();
+    const name = member.name || 'Người xem';
+    const card = document.createElement('div');
+    card.className = 'online-user';
+    card.innerHTML = `<div class="online-avatar">${escapeHtml(name.trim()[0]?.toUpperCase() || 'U')}</div><div class="online-name">${escapeHtml(name)}</div>`;
+    onlineUsers.appendChild(card);
+  });
 }
 
 function cleanupRoom() {
@@ -436,6 +470,11 @@ function leaveRoom() {
 }
 
 document.getElementById('leave-room-button').onclick = leaveRoom;
+const roomBrand = document.getElementById('room-brand');
+roomBrand.onclick = leaveRoom;
+roomBrand.onkeydown = event => {
+  if (event.key === 'Enter' || event.key === ' ') leaveRoom();
+};
 document.getElementById('delete-room-button').onclick = async () => {
   const canDeleteRoom = currentProfile.role === 'admin' || (currentProfile.role !== 'moderator' && currentRoomMeta?.creatorUid === currentUser.uid);
   if (!currentRoomMeta || !canDeleteRoom) return toast('Bạn không có quyền xoá phòng này.');
@@ -477,12 +516,15 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false) {
   const safeName = escapeHtml(name || 'Người xem');
   const safeText = escapeHtml(text || '');
   const allowedEmojis = currentProfile.vip ? allReactionEmojis : basicReactionEmojis;
+  let hasVisibleReaction = false;
   const reactionButtons = allowedEmojis.map(emoji => {
     const count = reactions?.[emoji] ? Object.keys(reactions[emoji]).length : 0;
-    return `<button class="message-reaction" data-message="${messageId}" data-emoji="${emoji}" title="React ${emoji}">${emoji}${count ? ` ${count}` : ''}</button>`;
+    const active = !!reactions?.[emoji]?.[currentUser.uid];
+    if (count > 0) hasVisibleReaction = true;
+    return `<button class="message-reaction" data-message="${messageId}" data-emoji="${emoji}" data-active="${active}" data-visible="${count > 0}" title="React ${emoji}">${emoji}${count ? ` ${count}` : ''}</button>`;
   }).join('');
   const vipBadge = vip ? '<span class="vip-badge" title="VIP">★</span>' : '';
-  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span><span class="message-time">${time || ''}</span></div><div class="message-text">${safeText}</div><div class="message-reactions">${reactionButtons}</div></div>`;
+  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span><span class="message-time">${time || ''}</span></div><div class="message-text">${safeText}</div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
   box.appendChild(row);
   row.querySelectorAll('.message-reaction').forEach(button => {
     button.onclick = () => reactToMessage(button.dataset.message,button.dataset.emoji);
@@ -490,9 +532,12 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false) {
   box.scrollTop = box.scrollHeight;
 }
 
-function reactToMessage(messageId,emoji) {
+async function reactToMessage(messageId,emoji) {
   if (!currentRoomCode || !currentUser) return;
-  set(ref(database, `rooms/${currentRoomCode}/messages/${messageId}/reactions/${emoji}/${currentUser.uid}`), true);
+  const reactionRef = ref(database, `rooms/${currentRoomCode}/messages/${messageId}/reactions/${emoji}/${currentUser.uid}`);
+  const existing = await get(reactionRef);
+  if (existing.exists()) await remove(reactionRef);
+  else await set(reactionRef,true);
 }
 
 function sendChat() {
@@ -506,15 +551,52 @@ function sendChat() {
 }
 
 document.getElementById('send-btn').onclick = sendChat;
-document.getElementById('chat-input').addEventListener('keydown',event => {
+const chatInput = document.getElementById('chat-input');
+chatInput.addEventListener('keydown',event => {
   if (event.key === 'Enter') sendChat();
 });
 
+const chatEmojiPicker = document.getElementById('chat-emoji-picker');
+const chatEmojiButton = document.getElementById('chat-emoji-button');
+chatEmojis.forEach(emoji => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'chat-emoji';
+  button.textContent = emoji;
+  button.title = emoji;
+  button.onclick = () => {
+    const start = chatInput.selectionStart ?? chatInput.value.length;
+    const end = chatInput.selectionEnd ?? start;
+    const value = chatInput.value.slice(0,start) + emoji + chatInput.value.slice(end);
+    chatInput.value = value.slice(0,300);
+    const cursor = Math.min(start + emoji.length,300);
+    chatInput.focus();
+    chatInput.setSelectionRange(cursor,cursor);
+    chatEmojiPicker.hidden = true;
+  };
+  chatEmojiPicker.appendChild(button);
+});
+chatEmojiButton.onclick = () => {
+  chatEmojiPicker.hidden = !chatEmojiPicker.hidden;
+};
+document.addEventListener('click',event => {
+  if (!event.target.closest('.chat-box')) chatEmojiPicker.hidden = true;
+});
+
+const reactionPicker = document.getElementById('reaction-picker');
+const reactionPickerButton = document.getElementById('reaction-picker-button');
+reactionPickerButton.onclick = () => {
+  reactionPicker.hidden = !reactionPicker.hidden;
+};
+document.addEventListener('click',event => {
+  if (!event.target.closest('.reaction-bar')) reactionPicker.hidden = true;
+});
 document.querySelectorAll('.reaction').forEach(button => {
   button.onclick = () => {
     if (button.dataset.vipOnly && !currentProfile?.vip) return;
     const reaction = button.dataset.reaction;
     showReaction(reaction);
+    reactionPicker.hidden = true;
     if (currentRoomCode) set(push(ref(database, `rooms/${currentRoomCode}/reactions`)), { reaction,uid:currentUser.uid,createdAt:serverTimestamp() });
   };
 });
@@ -523,6 +605,7 @@ function syncReactionPermissions() {
   document.querySelectorAll('.reaction[data-vip-only]').forEach(button => {
     button.hidden = !currentProfile?.vip;
   });
+  reactionPicker.hidden = true;
 }
 
 function showReaction(reaction) {
@@ -604,9 +687,12 @@ window.onYouTubeIframeAPIReady = function () {
 
 function onYouTubeStateChange(event) {
   if (isApplyingRemote || !event) return;
-  if (event.data === YT.PlayerState.PLAYING || event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.SEEKING) {
-    localControl = true;
-    broadcastSync();
+  if (event.data === YT.PlayerState.SEEKING) {
+    scheduleSync();
+  } else if (event.data === YT.PlayerState.PLAYING) {
+    broadcastSync('play');
+  } else if (event.data === YT.PlayerState.PAUSED) {
+    broadcastSync('pause');
   }
 }
 
@@ -625,9 +711,9 @@ function loadHLS(url) {
   } else {
     toast('Trình duyệt không hỗ trợ M3U8');
   }
-  video.onplay = () => { if (!isApplyingRemote) { localControl=true; broadcastSync(); } };
-  video.onpause = () => { if (!isApplyingRemote) { localControl=true; broadcastSync(); } };
-  video.onseeked = () => { if (!isApplyingRemote) { localControl=true; broadcastSync(); } };
+  video.onplay = () => { if (!isApplyingRemote) broadcastSync('play'); };
+  video.onpause = () => { if (!isApplyingRemote) broadcastSync('pause'); };
+  video.onseeked = () => { if (!isApplyingRemote) scheduleSync(); };
 }
 
 function writeState(values) {
@@ -635,7 +721,13 @@ function writeState(values) {
   update(ref(database, `rooms/${currentRoomCode}/state`), { ...values,updatedAt:serverTimestamp(),updatedBy:tabId });
 }
 
-function broadcastSync() {
+function scheduleSync() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(broadcastSync,350);
+}
+
+function broadcastSync(action = 'seek') {
+  clearTimeout(syncTimer);
   if (!currentMedia) return;
   let time = 0;
   let playing = false;
@@ -647,11 +739,14 @@ function broadcastSync() {
     time = video.currentTime || 0;
     playing = !video.paused;
   }
-  writeState({ mediaType:currentMedia.type,time,playing });
+  writeState({ mediaType:currentMedia.type,time,playing,action,actorName:currentProfile.displayName });
 }
 
 function applySync(message) {
   if (!currentMedia || message.mediaType !== currentMedia.type) return;
+  if (message.action && message.actorName && message.updatedAt && Date.now() - message.updatedAt < 5000) {
+    showPlaybackActivity(message.actorName,message.action,message.time);
+  }
   isApplyingRemote = true;
   if (message.mediaType === 'youtube' && window.ytReady && window.ytPlayer) {
     try {
@@ -670,9 +765,41 @@ function applySync(message) {
   setTimeout(() => isApplyingRemote = false,400);
 }
 
-setInterval(() => {
-  if (currentMedia && localControl) broadcastSync();
-},2500);
+function showPlaybackActivity(name,action,time) {
+  if (action !== 'play' && action !== 'pause') return;
+  clearTimeout(activityTimer);
+  clearTimeout(timeTimer);
+  const notice = document.getElementById('playback-notice');
+  const actionText = action === 'play' ? 'đã phát' : 'đã tạm dừng';
+  notice.textContent = `${name || 'Người xem'} ${actionText}`;
+  notice.classList.add('show');
+  document.getElementById('time-notice').classList.remove('show');
+  activityTimer = setTimeout(() => {
+    notice.classList.remove('show');
+    showTimeNotice(time);
+  },3000);
+}
+
+function showTimeNotice(time) {
+  clearTimeout(timeTimer);
+  const notice = document.getElementById('time-notice');
+  let duration = 0;
+  if (currentMedia?.type === 'youtube' && window.ytPlayer?.getDuration) duration = window.ytPlayer.getDuration() || 0;
+  else duration = document.getElementById('hls-video').duration || 0;
+  notice.textContent = duration > 0 ? `${formatTime(time)} / ${formatTime(duration)}` : formatTime(time);
+  notice.classList.remove('show');
+  void notice.offsetWidth;
+  notice.classList.add('show');
+  timeTimer = setTimeout(() => notice.classList.remove('show'),3000);
+}
+
+function formatTime(seconds) {
+  const value = Math.max(0,Math.floor(seconds || 0));
+  const hours = Math.floor(value / 3600);
+  const minutes = Math.floor((value % 3600) / 60);
+  const secs = value % 60;
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2,'0')}:${String(secs).padStart(2,'0')}` : `${minutes}:${String(secs).padStart(2,'0')}`;
+}
 
 if (window.YT?.Player && !window.ytPlayer) window.onYouTubeIframeAPIReady();
 setAuthMode('login');

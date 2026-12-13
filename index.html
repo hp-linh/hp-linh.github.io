@@ -9,7 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#090a10; --panel:#11131b; --panel2:#171922; --line:rgba(255,255,255,.075); --muted:#9a9dab; --text:#f7f7fb; --accent:#ff4d67; --accent2:#ffb86b; --green:#55d6a0; }
+    :root { --bg:#090a10; --panel:#11131b; --panel2:#171922; --surface:#1b1d27; --line:rgba(255,255,255,.075); --muted:#9a9dab; --text:#f7f7fb; --accent:#ff4d67; --accent2:#ffb86b; --green:#55d6a0; }
+    html[data-theme="light"] { --bg:#eef1f5; --panel:#ffffff; --panel2:#f4f5f8; --surface:#e7eaf0; --line:rgba(20,30,45,.12); --muted:#687386; --text:#18202d; --accent:#e83e62; --green:#159b67; }
+    html[data-theme="blue"] { --bg:#07111f; --panel:#0d1b2d; --panel2:#13263d; --surface:#17324f; --line:rgba(133,195,255,.14); --muted:#93aac5; --text:#edf7ff; --accent:#35a7ff; --green:#55d6a0; }
+    html[data-theme="pink"] { --bg:#1b0b14; --panel:#2a1020; --panel2:#38162c; --surface:#4b1d3b; --line:rgba(255,174,214,.14); --muted:#d9a9c1; --text:#fff3f9; --accent:#ff4ea3; --green:#55d6a0; }
+    html[data-theme="red"] { --bg:#190909; --panel:#291010; --panel2:#381717; --surface:#4a1d1d; --line:rgba(255,156,156,.14); --muted:#d6a5a5; --text:#fff5f5; --accent:#ff4d4d; --green:#55d6a0; }
     * { box-sizing:border-box; }
     html,body { height:100%; }
     body { margin:0; background:radial-gradient(circle at 75% 0%, rgba(255,77,103,.07), transparent 24rem), var(--bg); color:var(--text); font-family:"DM Sans",sans-serif; overflow:hidden; }
@@ -19,9 +23,11 @@
     .main { min-width:0; display:flex; flex-direction:column; }
     header { height:68px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 24px; border-bottom:1px solid var(--line); }
     .brand { display:flex; align-items:center; gap:11px; font-family:"Manrope",sans-serif; font-weight:800; letter-spacing:-.4px; }
+    .brand.clickable { cursor:pointer; }
     .brand-mark { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(135deg,var(--accent),#ff7657); box-shadow:0 8px 24px rgba(255,77,103,.22); }
     .brand-mark svg { width:16px; fill:white; }
     .header-actions { display:flex; align-items:center; gap:8px; }
+    .theme-select { height:38px; border:1px solid var(--line); border-radius:9px; background:var(--panel2); color:var(--text); padding:0 9px; outline:0; }
     .status { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:13px; margin-right:6px; }
     .status-dot { width:7px; height:7px; border-radius:50%; background:#666977; }
     .status.connected .status-dot { background:var(--green); box-shadow:0 0 10px rgba(85,214,160,.7); }
@@ -32,6 +38,11 @@
     .icon-btn { width:38px; padding:0; }
     .stage { flex:1; min-height:0; padding:18px 24px 12px; display:flex; flex-direction:column; }
     .video-wrap { flex:1; min-height:280px; position:relative; border-radius:15px; overflow:hidden; background:#050609; border:1px solid var(--line); box-shadow:0 20px 60px rgba(0,0,0,.28); }
+    .playback-notice,.time-notice { position:absolute; z-index:12; left:50%; top:18px; transform:translate(-50%,-12px); opacity:0; pointer-events:none; border:1px solid rgba(255,255,255,.12); border-radius:10px; background:rgba(12,14,20,.86); backdrop-filter:blur(12px); color:white; padding:9px 14px; font-size:13px; font-weight:600; box-shadow:0 10px 30px rgba(0,0,0,.28); transition:.25s ease; }
+    .playback-notice.show,.time-notice.show { opacity:1; transform:translate(-50%,0); }
+    .time-notice { top:auto; bottom:82px; font-variant-numeric:tabular-nums; }
+    .time-notice.show { animation:timePulse 3s ease forwards; }
+    @keyframes timePulse { 0% { opacity:0; transform:translate(-50%,10px) scale(.96); } 12%,82% { opacity:1; transform:translate(-50%,0) scale(1); } 100% { opacity:0; transform:translate(-50%,8px) scale(.98); } }
     #player,#youtube-player,#hls-video { position:absolute; inset:0; width:100%; height:100%; border:0; }
     #hls-video { display:none; object-fit:contain; background:#050609; }
     .empty { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:radial-gradient(circle at 50% 40%,rgba(255,77,103,.11),transparent 14rem),#08090d; }
@@ -39,11 +50,19 @@
     .empty-icon svg { width:28px; fill:white; }
     .empty h2 { margin:0 0 7px; font-family:"Manrope"; font-size:21px; }
     .empty p { margin:0 0 18px; color:var(--muted); font-size:14px; }
+    .online-users { position:absolute; z-index:11; left:12px; right:12px; bottom:12px; display:flex; gap:8px; overflow-x:auto; padding:6px; pointer-events:none; scrollbar-width:none; }
+    .online-user { flex:none; display:grid; justify-items:center; gap:4px; min-width:64px; padding:7px 8px 6px; border:1px solid rgba(255,255,255,.12); border-radius:10px; background:rgba(12,14,20,.78); backdrop-filter:blur(10px); color:white; }
+    .online-avatar { width:34px; height:34px; position:relative; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg,#4f5b70,#6f7b91); color:white; font-weight:800; }
+    .online-avatar::after { content:""; position:absolute; right:-1px; bottom:-1px; width:9px; height:9px; border:2px solid #11131b; border-radius:50%; background:#55d6a0; }
+    .online-name { max-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; font-weight:600; }
     .player-controls { height:58px; flex:none; display:flex; align-items:center; gap:10px; }
     .now-playing { min-width:0; flex:1; }
     .eyebrow { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.12em; font-weight:700; }
     .title { margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; font-size:14px; }
-    .reaction-bar { display:flex; gap:6px; }
+    .reaction-bar { position:relative; display:flex; gap:6px; }
+    .reaction-picker-button { width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--panel2); color:white; font-size:20px; }
+    .reaction-picker { position:absolute; z-index:20; right:0; bottom:46px; width:184px; display:grid; grid-template-columns:repeat(4,38px); gap:6px; padding:10px; border:1px solid var(--line); border-radius:12px; background:#171922; box-shadow:0 16px 40px rgba(0,0,0,.45); }
+    .reaction-picker[hidden] { display:none; }
     .reaction { width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--panel2); font-size:18px; transition:.15s ease; }
     .reaction:hover { transform:translateY(-3px) scale(1.05); background:#252833; }
     .sidebar { border-left:1px solid var(--line); display:flex; flex-direction:column; background:rgba(17,19,27,.82); backdrop-filter:blur(18px); }
@@ -63,17 +82,28 @@
     .message-time { font-size:10px; color:#777a87; }
     .message-text { margin-top:3px; color:#d5d6de; font-size:13px; line-height:1.45; word-break:break-word; }
     .message-reactions { display:flex; gap:5px; margin-top:6px; max-height:0; opacity:0; overflow:hidden; transition:.18s ease; }
-    .message:hover .message-reactions,.message:focus-within .message-reactions { max-height:80px; opacity:1; }
-    .message-reaction { height:24px; min-width:30px; border:1px solid var(--line); border-radius:12px; background:#1b1d27; color:#d8dae3; padding:0 7px; font-size:12px; }
+    .message:hover .message-reactions,.message:focus-within .message-reactions,.message-reactions.has-visible-reaction { max-height:80px; opacity:1; }
+    .message-reactions .message-reaction { display:none; }
+    .message-reactions.has-visible-reaction .message-reaction[data-visible="true"],
+    .message:hover .message-reactions .message-reaction,
+    .message:focus-within .message-reactions .message-reaction { display:inline-flex; }
+    .message-reaction { height:24px; min-width:30px; border:1px solid var(--line); border-radius:12px; background:#1b1d27; color:#d8dae3; padding:0 7px; font-size:12px; align-items:center; justify-content:center; }
     .message-reaction:hover { background:#252833; }
+    .message-reaction[data-active="true"] { border-color:rgba(85,214,160,.55); background:rgba(85,214,160,.12); color:#fff; }
     .system-message { text-align:center; color:#777a87; font-size:11px; margin:8px 0 14px; }
-    .chat-box { padding:12px 16px 16px; border-top:1px solid var(--line); }
+    .chat-box { position:relative; padding:12px 16px 16px; border-top:1px solid var(--line); }
     .chat-input-wrap { height:44px; display:flex; align-items:center; gap:8px; border:1px solid var(--line); background:#171922; border-radius:11px; padding-left:12px; }
     .chat-input-wrap:focus-within { border-color:rgba(255,77,103,.5); }
     #chat-input { min-width:0; flex:1; border:0; outline:0; background:transparent; color:white; }
     #chat-input::placeholder { color:#727581; }
     #send-btn { width:34px; height:34px; border:0; border-radius:8px; margin-right:5px; background:var(--accent); color:white; display:grid; place-items:center; }
     #send-btn svg { width:16px; fill:white; }
+    .chat-emoji-button { width:34px; height:34px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:19px; }
+    .chat-emoji-button:hover { color:var(--text); background:var(--surface); }
+    .chat-emoji-picker { position:absolute; z-index:30; right:16px; bottom:70px; width:244px; max-height:220px; overflow:auto; display:grid; grid-template-columns:repeat(6,34px); gap:6px; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--panel); box-shadow:0 16px 40px rgba(0,0,0,.38); }
+    .chat-emoji-picker[hidden] { display:none; }
+    .chat-emoji { width:34px; height:34px; border:0; border-radius:8px; background:transparent; font-size:20px; }
+    .chat-emoji:hover { background:var(--surface); }
     .modal-backdrop { position:fixed; inset:0; z-index:50; background:rgba(4,5,8,.72); backdrop-filter:blur(10px); display:none; align-items:center; justify-content:center; padding:20px; }
     .modal-backdrop.open { display:flex; }
     .modal { width:min(460px,100%); border:1px solid var(--line); border-radius:16px; background:#11131b; box-shadow:0 24px 80px rgba(0,0,0,.5); padding:20px; }
@@ -132,6 +162,14 @@
     .role-select { height:32px; border:1px solid var(--line); border-radius:8px; background:#0d0f15; color:white; padding:0 8px; }
     .role-label { text-transform:capitalize; }
     .room-actions { display:flex; gap:8px; }
+    html[data-theme="light"] .sidebar,html[data-theme="light"] .lobby-shell,html[data-theme="light"] .auth-card,html[data-theme="light"] .pending-card,html[data-theme="light"] .admin-card,html[data-theme="light"] .modal,html[data-theme="light"] .lobby-panel,html[data-theme="light"] .room-item,html[data-theme="light"] .chat-input-wrap,html[data-theme="light"] .reaction-picker,html[data-theme="light"] .chat-emoji-picker { background:var(--panel); }
+    html[data-theme="light"] .btn,html[data-theme="light"] .copy-code,html[data-theme="light"] .reaction,html[data-theme="light"] .reaction-picker-button,html[data-theme="light"] .message-reaction { background:var(--panel2); color:var(--text); }
+    html[data-theme="light"] .auth-form input,html[data-theme="light"] .lobby-form input,html[data-theme="light"] .field input { background:#fff; color:var(--text); }
+    html[data-theme="light"] #chat-input,html[data-theme="light"] .message-text { color:var(--text); }
+    html[data-theme="light"] body { background:radial-gradient(circle at 75% 0%,rgba(232,62,98,.08),transparent 24rem),var(--bg); }
+    html[data-theme="blue"] .sidebar,html[data-theme="blue"] .lobby-shell,html[data-theme="blue"] .auth-card,html[data-theme="blue"] .pending-card,html[data-theme="blue"] .admin-card,html[data-theme="blue"] .modal,html[data-theme="blue"] .lobby-panel,html[data-theme="blue"] .room-item,html[data-theme="blue"] .chat-input-wrap,html[data-theme="blue"] .reaction-picker,html[data-theme="blue"] .chat-emoji-picker { background:var(--panel); }
+    html[data-theme="pink"] .sidebar,html[data-theme="pink"] .lobby-shell,html[data-theme="pink"] .auth-card,html[data-theme="pink"] .pending-card,html[data-theme="pink"] .admin-card,html[data-theme="pink"] .modal,html[data-theme="pink"] .lobby-panel,html[data-theme="pink"] .room-item,html[data-theme="pink"] .chat-input-wrap,html[data-theme="pink"] .reaction-picker,html[data-theme="pink"] .chat-emoji-picker { background:var(--panel); }
+    html[data-theme="red"] .sidebar,html[data-theme="red"] .lobby-shell,html[data-theme="red"] .auth-card,html[data-theme="red"] .pending-card,html[data-theme="red"] .admin-card,html[data-theme="red"] .modal,html[data-theme="red"] .lobby-panel,html[data-theme="red"] .room-item,html[data-theme="red"] .chat-input-wrap,html[data-theme="red"] .reaction-picker,html[data-theme="red"] .chat-emoji-picker { background:var(--panel); }
     @media (max-width: 820px) { body { overflow:auto; } .app { min-height:100dvh; height:auto; grid-template-columns:1fr; grid-template-rows:minmax(360px,58dvh) minmax(320px,42dvh); } header { height:58px; padding:0 12px; } .stage { padding:10px 12px 6px; } .video-wrap { min-height:220px; } .player-controls { height:52px; } .sidebar { border-left:0; border-top:1px solid var(--line); } .status span:last-child { display:none; } .floating-reaction { right:20px; } .lobby-grid { grid-template-columns:1fr; } .lobby-header { padding:0 12px; } .lobby-content { padding:24px 12px 50px; } }
   </style>
 </head>
@@ -165,7 +203,7 @@
   </div>
 
   <div id="lobby-view" class="lobby-shell" hidden>
-    <header class="lobby-header"><div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>Rạp Đêm</div><div class="room-actions"><button id="admin-button" class="btn" hidden>Quản trị</button><button id="lobby-logout" class="btn">Đăng xuất</button></div></header>
+    <header class="lobby-header"><div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>Rạp Đêm</div><div class="room-actions"><select id="theme-select-lobby" class="theme-select" title="Chọn theme"><option value="dark">Dark</option><option value="light">Light</option><option value="blue">Blue</option><option value="pink">Pink</option><option value="red">Red</option></select><button id="admin-button" class="btn" hidden>Quản trị</button><button id="lobby-logout" class="btn">Đăng xuất</button></div></header>
     <main class="lobby-content"><h1 class="lobby-title">Chọn phòng xem</h1><div class="lobby-grid">
       <section class="lobby-panel"><h2>Tạo phòng mới</h2><form id="create-room-form" class="lobby-form"><input id="create-room-name" maxlength="40" placeholder="Tên phòng" required><input id="create-room-password" type="password" placeholder="Mật khẩu phòng (không bắt buộc)"><button class="btn primary" type="submit">Tạo phòng</button></form></section>
       <section class="lobby-panel"><h2>Vào bằng mã</h2><form id="join-room-form" class="lobby-form"><input id="join-room-code" maxlength="8" placeholder="Mã phòng" required><button class="btn primary" type="submit">Vào phòng</button></form></section>
@@ -177,9 +215,10 @@
   <div class="app">
     <main class="main">
       <header>
-        <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>Rạp Đêm</div>
+        <div class="brand clickable" id="room-brand" role="button" tabindex="0" title="Về trang chủ"><div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>Rạp Đêm</div>
         <div class="header-actions">
           <div class="status" id="connection-status"><i class="status-dot"></i><span id="status-text">Đã kết nối</span></div>
+          <select id="theme-select-room" class="theme-select" title="Chọn theme"><option value="dark">Dark</option><option value="light">Light</option><option value="blue">Blue</option><option value="pink">Pink</option><option value="red">Red</option></select>
           <button class="btn" id="leave-room-button">← Phòng</button>
           <button class="btn" id="room-logout">Đăng xuất</button>
           <button class="btn" id="add-media-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Thêm video</button>
@@ -189,6 +228,9 @@
         <div class="video-wrap">
           <div id="player"></div>
           <video id="hls-video" controls playsinline></video>
+          <div class="playback-notice" id="playback-notice"></div>
+          <div class="time-notice" id="time-notice"></div>
+          <div class="online-users" id="online-users" aria-label="Người đang online"></div>
           <div class="empty" id="empty-state">
             <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
             <h2>Chưa có video</h2>
@@ -199,8 +241,11 @@
         <div class="player-controls">
           <div class="now-playing"><div class="eyebrow">Đang phát</div><div class="title" id="media-title">Chưa chọn video</div></div>
           <div class="reaction-bar" aria-label="Cảm xúc">
-            <button class="reaction" data-reaction="❤️" title="Tim">❤️</button><button class="reaction" data-reaction="😂" title="Cười">😂</button><button class="reaction" data-reaction="😮" title="Ngạc nhiên">😮</button><button class="reaction" data-reaction="👏" title="Vỗ tay">👏</button>
-            <button class="reaction" data-reaction="🔥" data-vip-only title="Lửa" hidden>🔥</button><button class="reaction" data-reaction="🎉" data-vip-only title="Tiệc" hidden>🎉</button><button class="reaction" data-reaction="👍" data-vip-only title="Thích" hidden>👍</button><button class="reaction" data-reaction="👎" data-vip-only title="Không thích" hidden>👎</button><button class="reaction" data-reaction="😍" data-vip-only title="Yêu thích" hidden>😍</button><button class="reaction" data-reaction="🤔" data-vip-only title="Suy nghĩ" hidden>🤔</button><button class="reaction" data-reaction="😢" data-vip-only title="Buồn" hidden>😢</button><button class="reaction" data-reaction="🤯" data-vip-only title="Sốc" hidden>🤯</button>
+            <button class="reaction-picker-button" id="reaction-picker-button" title="Chọn reaction">☺</button>
+            <div class="reaction-picker" id="reaction-picker" hidden>
+              <button class="reaction" data-reaction="❤️" title="Tim">❤️</button><button class="reaction" data-reaction="😂" title="Cười">😂</button><button class="reaction" data-reaction="😮" title="Ngạc nhiên">😮</button><button class="reaction" data-reaction="👏" title="Vỗ tay">👏</button>
+              <button class="reaction" data-reaction="🔥" data-vip-only title="Lửa" hidden>🔥</button><button class="reaction" data-reaction="🎉" data-vip-only title="Tiệc" hidden>🎉</button><button class="reaction" data-reaction="👍" data-vip-only title="Thích" hidden>👍</button><button class="reaction" data-reaction="👎" data-vip-only title="Không thích" hidden>👎</button><button class="reaction" data-reaction="😍" data-vip-only title="Yêu thích" hidden>😍</button><button class="reaction" data-reaction="🤔" data-vip-only title="Suy nghĩ" hidden>🤔</button><button class="reaction" data-reaction="😢" data-vip-only title="Buồn" hidden>😢</button><button class="reaction" data-reaction="😡" data-vip-only title="Tức giận" hidden>😡</button>
+            </div>
           </div>
         </div>
       </section>
@@ -208,7 +253,7 @@
     <aside class="sidebar">
       <div class="room-head"><div><div id="room-name" class="room-name">Phòng xem</div><div class="member-count"><span id="member-count">1</span> người trong phòng</div></div><div class="room-actions"><button id="delete-room-button" class="btn" hidden>Xoá phòng</button><button class="copy-code" id="copy-room" title="Sao chép mã phòng"><span>Mã</span><b id="room-code">----</b></button></div></div>
       <div class="messages" id="messages"><div class="system-message">Chào mừng đến phòng xem!</div></div>
-      <div class="chat-box"><div class="chat-input-wrap"><input id="chat-input" maxlength="300" placeholder="Nhắn tin..." autocomplete="off"><button id="send-btn" title="Gửi"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></div></div>
+      <div class="chat-box"><div class="chat-input-wrap"><button class="chat-emoji-button" id="chat-emoji-button" title="Chọn icon chat">☺</button><input id="chat-input" maxlength="300" placeholder="Nhắn tin..." autocomplete="off"><button id="send-btn" title="Gửi"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></div><div class="chat-emoji-picker" id="chat-emoji-picker" hidden></div></div>
     </aside>
   </div>
   </div>
