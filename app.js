@@ -148,13 +148,15 @@ function setAuthMode(mode) {
   document.getElementById('login-form').hidden = mode !== 'login';
   document.getElementById('signup-form').hidden = mode !== 'signup';
   document.querySelectorAll('[data-auth-mode]').forEach(button => {
-    button.classList.toggle('active', button.dataset.authMode === mode);
+    const active = button.dataset.authMode === mode;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-selected',String(active));
   });
   setAuthError('');
 }
 
 document.querySelectorAll('[data-auth-mode]').forEach(button => {
-  button.onclick = () => setAuthMode(button.dataset.authMode);
+  button.addEventListener('click',() => setAuthMode(button.dataset.authMode));
 });
 
 document.getElementById('forgot-password-button').onclick = async () => {
@@ -745,7 +747,6 @@ function renderPlaylists(snapshot) {
   mediaSelect.parentElement.hidden = !canEdit;
   if (activePlaylistId) select.value = activePlaylistId;
 
-  const canEdit = canEditRoomContent();
   document.getElementById('create-playlist-button').hidden = !canEdit;
   document.getElementById('playlist-settings-button').hidden = !canEdit || !activePlaylistId;
 

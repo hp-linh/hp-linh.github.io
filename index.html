@@ -213,7 +213,7 @@
     <div class="auth-card">
       <h1>Rạp Đêm</h1>
       <p class="sub">Đăng nhập để tạo hoặc tham gia phòng xem cùng.</p>
-      <div class="auth-tabs"><button data-auth-mode="login" class="active">Đăng nhập</button><button data-auth-mode="signup">Tạo tài khoản</button></div>
+      <div class="auth-tabs" role="tablist" aria-label="Tài khoản"><button type="button" role="tab" aria-selected="true" data-auth-mode="login" class="active">Đăng nhập</button><button type="button" role="tab" aria-selected="false" data-auth-mode="signup">Tạo tài khoản</button></div>
       <form id="login-form" class="auth-form">
         <input id="login-email" type="email" placeholder="Email" autocomplete="email" required>
         <input id="login-password" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
