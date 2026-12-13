@@ -50,6 +50,10 @@
         "messages": {
           ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true"
         },
+        "playlists": {
+          ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
+          ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (root.child('users/' + auth.uid + '/role').val() == 'admin' || (root.child('users/' + auth.uid + '/role').val() != 'moderator' && data.parent().child('meta/creatorUid').val() == auth.uid))"
+        },
         "members": {
           "$uid": {
             ".write": "auth != null && auth.uid == $uid && root.child('users/' + auth.uid + '/approved').val() == true"

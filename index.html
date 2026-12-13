@@ -103,6 +103,32 @@
     .chat-emoji-picker[hidden] { display:none; }
     .chat-emoji { width:34px; height:34px; border:0; border-radius:8px; background:transparent; font-size:20px; }
     .chat-emoji:hover { background:var(--surface); }
+    .sidebar-tabs { height:48px; flex:none; display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--line); }
+    .sidebar-tab { border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); font-weight:700; }
+    .sidebar-tab.active { border-bottom-color:var(--accent); color:var(--text); }
+    .sidebar-panel { flex:1; min-height:0; display:flex; flex-direction:column; }
+    .sidebar-panel[hidden] { display:none; }
+    .playlist-toolbar { display:flex; align-items:center; gap:7px; padding:10px 12px 7px; }
+    .playlist-select { min-width:0; flex:1; height:38px; border:1px solid var(--line); border-radius:9px; background:var(--panel2); color:var(--text); padding:0 10px; }
+    .playlist-icon-btn { width:38px; height:38px; flex:none; border:1px solid var(--line); border-radius:9px; background:var(--panel2); color:var(--text); }
+    .playlist-actions { display:flex; gap:7px; padding:0 12px 9px; }
+    .playlist-actions .playlist-icon-btn { display:grid; place-items:center; }
+    .playlist-search { width:100%; height:34px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); padding:0 9px; outline:0; }
+    .playlist-list { flex:1; min-height:0; overflow-y:auto; padding:2px 12px 12px; }
+    .playlist-item { width:100%; min-height:76px; display:grid; grid-template-columns:58px minmax(0,1fr) auto; align-items:center; gap:9px; border:1px solid transparent; border-radius:10px; background:transparent; color:var(--text); padding:7px 6px; text-align:left; }
+    .playlist-item:hover { border-color:var(--line); background:var(--panel2); }
+    .playlist-thumb { width:58px; height:44px; border-radius:7px; object-fit:cover; background:#050609; display:grid; place-items:center; color:white; font-size:12px; }
+    .playlist-info { min-width:0; }
+    .playlist-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:700; }
+    .playlist-url { margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:11px; }
+    .playlist-item-actions { display:flex; gap:4px; }
+    .playlist-item-btn { width:28px; height:28px; border:0; border-radius:7px; background:transparent; color:var(--muted); }
+    .playlist-item-btn:hover { background:var(--surface); color:var(--text); }
+    .playlist-empty { padding:28px 12px; text-align:center; color:var(--muted); font-size:13px; }
+    .history-list { flex:1; min-height:0; overflow-y:auto; padding:10px 12px; }
+    .history-item { width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--text); padding:10px 4px; text-align:left; }
+    .history-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+    .history-time { margin-top:4px; color:var(--muted); font-size:11px; }
     .modal-backdrop { position:fixed; inset:0; z-index:50; background:rgba(4,5,8,.72); backdrop-filter:blur(10px); display:none; align-items:center; justify-content:center; padding:20px; }
     .modal-backdrop.open { display:flex; }
     .modal { width:min(460px,100%); border:1px solid var(--line); border-radius:16px; background:#11131b; box-shadow:0 24px 80px rgba(0,0,0,.5); padding:20px; }
@@ -251,8 +277,32 @@
     </main>
     <aside class="sidebar">
       <div class="room-head"><div><div class="room-name-row"><div id="room-name" class="room-name">Phòng xem</div><button id="rename-room-button" class="room-name-edit" title="Sửa tên phòng" hidden>✎</button></div><div class="member-count"><span id="member-count">1</span> người trong phòng</div></div><div class="room-actions"><button id="delete-room-button" class="btn" hidden>Xoá phòng</button><button class="copy-code" id="copy-room" title="Sao chép mã phòng"><span>Mã</span><b id="room-code">----</b></button></div></div>
-      <div class="messages" id="messages"><div class="system-message">Chào mừng đến phòng xem!</div></div>
-      <div class="chat-box"><div class="chat-input-wrap"><button class="chat-emoji-button" id="chat-emoji-button" title="Chọn icon chat">☺</button><input id="chat-input" maxlength="300" placeholder="Nhắn tin..." autocomplete="off"><button id="send-btn" title="Gửi"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></div><div class="chat-emoji-picker" id="chat-emoji-picker" hidden></div></div>
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-sidebar-tab="chat">Chat</button>
+        <button class="sidebar-tab" data-sidebar-tab="playlists">Playlists</button>
+        <button class="sidebar-tab" data-sidebar-tab="history">History</button>
+      </div>
+      <div class="sidebar-panel" id="chat-panel">
+        <div class="messages" id="messages"><div class="system-message">Chào mừng đến phòng xem!</div></div>
+        <div class="chat-box"><div class="chat-input-wrap"><button class="chat-emoji-button" id="chat-emoji-button" title="Chọn icon chat">☺</button><input id="chat-input" maxlength="300" placeholder="Nhắn tin..." autocomplete="off"><button id="send-btn" title="Gửi"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></div><div class="chat-emoji-picker" id="chat-emoji-picker" hidden></div></div>
+      </div>
+      <div class="sidebar-panel" id="playlists-panel" hidden>
+        <div class="playlist-toolbar">
+          <select id="playlist-select" class="playlist-select" aria-label="Chọn playlist"></select>
+          <button id="create-playlist-button" class="playlist-icon-btn" title="Tạo playlist" hidden>＋</button>
+          <button id="playlist-settings-button" class="playlist-icon-btn" title="Cài đặt playlist" hidden>⚙</button>
+        </div>
+        <div class="playlist-actions">
+          <button id="playlist-first-button" class="playlist-icon-btn" title="Phát playlist">▶</button>
+          <button id="playlist-shuffle-button" class="playlist-icon-btn" title="Bật/tắt shuffle">🔀</button>
+          <button id="playlist-next-button" class="playlist-icon-btn" title="Video tiếp theo">▶|</button>
+          <input id="playlist-search" class="playlist-search" placeholder="Tìm video..." autocomplete="off">
+        </div>
+        <div id="playlist-list" class="playlist-list"></div>
+      </div>
+      <div class="sidebar-panel" id="history-panel" hidden>
+        <div id="history-list" class="history-list"><div class="playlist-empty">Chưa có lịch sử phát.</div></div>
+      </div>
     </aside>
   </div>
   </div>
@@ -262,7 +312,9 @@
 
   <div id="rename-room-modal" class="modal-backdrop"><form id="rename-room-form" class="modal"><div class="modal-head"><div><h3>Sửa tên phòng</h3><div class="modal-sub">Tên mới sẽ hiển thị cho mọi người trong phòng.</div></div><button id="rename-room-close" type="button" class="close" title="Đóng">✕</button></div><div class="field"><label for="rename-room-name">Tên phòng</label><input id="rename-room-name" maxlength="40" required></div><div class="modal-actions"><button id="rename-room-cancel" type="button" class="btn">Hủy</button><button class="btn primary" type="submit">Lưu tên</button></div></form></div>
 
-  <div class="modal-backdrop" id="media-modal"><div class="modal"><div class="modal-head"><div><h3>Thêm video</h3><div class="modal-sub">YouTube hoặc liên kết phát trực tiếp M3U8</div></div><button class="close" data-close="media-modal">✕</button></div><div class="field"><label for="media-url">Liên kết</label><input id="media-url" placeholder="https://youtube.com/watch?v=... hoặc https://.../index.m3u8"></div><div class="modal-actions"><button class="btn" data-close="media-modal">Hủy</button><button class="btn primary" id="play-media">Phát video</button></div></div></div>
+  <div id="playlist-modal" class="modal-backdrop"><form id="playlist-form" class="modal"><div class="modal-head"><div><h3 id="playlist-modal-title">Tạo playlist</h3><div class="modal-sub">Chỉ trưởng phòng hoặc admin có thể thay đổi.</div></div><button id="playlist-modal-close" type="button" class="close">✕</button></div><div class="field"><label for="playlist-name">Tên playlist</label><input id="playlist-name" maxlength="40" required></div><div class="modal-actions"><button id="playlist-delete" type="button" class="btn" hidden>Xoá playlist</button><button id="playlist-modal-cancel" type="button" class="btn">Hủy</button><button class="btn primary" type="submit">Lưu</button></div></form></div>
+
+  <div class="modal-backdrop" id="media-modal"><div class="modal"><div class="modal-head"><div><h3>Thêm video</h3><div class="modal-sub">YouTube hoặc liên kết phát trực tiếp M3U8</div></div><button class="close" data-close="media-modal">✕</button></div><div class="field"><label for="media-url">Liên kết</label><input id="media-url" placeholder="https://youtube.com/watch?v=... hoặc https://.../index.m3u8"></div><div class="field"><label for="media-playlist">Thêm vào playlist</label><select id="media-playlist" class="playlist-select"><option value="">Không thêm</option></select></div><div class="modal-actions"><button class="btn" data-close="media-modal">Hủy</button><button class="btn primary" id="play-media">Phát video</button></div></div></div>
   <div class="modal-backdrop" id="name-modal"><div class="modal"><div class="modal-head"><div><h3>Đăng nhập phòng</h3><div class="modal-sub">Chọn tên hiển thị để chat và đồng bộ</div></div></div><div class="field"><label for="display-name">Tên của bạn</label><input id="display-name" maxlength="24" placeholder="Ví dụ: Linh"></div><div class="modal-actions"><button class="btn primary" id="save-name">Vào phòng</button></div></div></div>
   <div class="toast" id="toast">Đã sao chép</div>
 
