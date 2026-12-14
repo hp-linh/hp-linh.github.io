@@ -946,7 +946,7 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
     ? `<div class="message-quote">${quoteAuthorIsSame ? '' : `<span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span>`}<div>${escapeHtml(replyTo.text || '')}</div></div>`
     : '';
   const timeMarkup = showTime ? `<span class="message-time">${escapeHtml(time || '')}</span>` : '';
-  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}<button class="message-reply-button" type="button" title="Trả lời tin nhắn">↩</button></div>${quote}<div class="message-text">${safeText}</div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
+  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div class="message-content"><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}</div>${quote}<div class="message-content-row"><div class="message-text">${safeText}</div><div class="message-actions"><button class="message-action-button message-like-button" type="button" title="Chọn cảm xúc" aria-label="Chọn cảm xúc" aria-expanded="false">👍</button><button class="message-action-button message-reply-button" type="button" title="Trả lời tin nhắn" aria-label="Trả lời tin nhắn">❞</button></div></div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
   box.appendChild(row);
   row.querySelectorAll('.message-reaction').forEach(button => {
     const reactors = Object.entries(reactions?.[button.dataset.emoji] || {}).map(([reactorId,reactorName]) =>
@@ -955,61 +955,48 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
     button.title = reactors.length ? `Thả bởi: ${[...new Set(reactors)].join(', ')}` : `React ${button.dataset.emoji}`;
     button.onclick = () => reactToMessage(button.dataset.message,button.dataset.emoji);
   });
-  row.querySelector('.message-reply-button').onclick = () => {
+  const likeButton = row.querySelector('.message-like-button');
+  likeButton.onclick = event => {
+    event.stopPropagation();
+    const shouldOpen = !row.classList.contains('reaction-picker-open');
+    messagesContainer.querySelectorAll('.message.reaction-picker-open').forEach(openMessage => {
+      openMessage.classList.remove('reaction-picker-open');
+      openMessage.querySelector('.message-like-button')?.setAttribute('aria-expanded','false');
+    });
+    row.classList.toggle('reaction-picker-open',shouldOpen);
+    likeButton.setAttribute('aria-expanded',String(shouldOpen));
+  };
+  row.querySelectorAll('.message-reaction').forEach(button => {
+    button.addEventListener('click',() => {
+      row.classList.remove('reaction-picker-open');
+      likeButton.setAttribute('aria-expanded','false');
+    });
+  });
+  row.querySelector('.message-reply-button').onclick = event => {
+    event.stopPropagation();
+    row.classList.remove('reaction-picker-open');
+    likeButton.setAttribute('aria-expanded','false');
     setReplyDraft({ messageId,name,text,uid });
   };
   box.scrollTop = box.scrollHeight;
 }
 
 const messagesContainer = document.getElementById('messages');
-let messageLongPressTimer = null;
-let messageLongPressTarget = null;
-let messageLongPressOrigin = null;
-
-function cancelMessageLongPress() {
-  clearTimeout(messageLongPressTimer);
-  messageLongPressTimer = null;
-  messageLongPressTarget = null;
-  messageLongPressOrigin = null;
-}
-
 messagesContainer.addEventListener('pointerdown',event => {
   const message = event.target.closest('.message');
-  if (!message) return;
-  document.querySelectorAll('.message.reaction-picker-open').forEach(openMessage => {
-    if (openMessage !== message) openMessage.classList.remove('reaction-picker-open');
-  });
-  if (event.pointerType === 'mouse' && event.button !== 0) return;
-  if (event.target.closest('.message-reaction')) return;
-  if (event.target.closest('.message-reply-button')) {
+  if (message && event.pointerType !== 'mouse') message.classList.add('message-actions-visible');
+});
+document.addEventListener('click',event => {
+  if (event.target.closest('.message-like-button,.message-reaction')) return;
+  messagesContainer.querySelectorAll('.message.reaction-picker-open').forEach(message => {
     message.classList.remove('reaction-picker-open');
-    return;
-  }
-  cancelMessageLongPress();
-  messageLongPressTarget = message;
-  messageLongPressOrigin = { x:event.clientX,y:event.clientY };
-  messageLongPressTimer = setTimeout(() => {
-    if (messageLongPressTarget?.isConnected) messageLongPressTarget.classList.add('reaction-picker-open');
-    cancelMessageLongPress();
-  },500);
-});
-
-document.addEventListener('pointermove',event => {
-  if (!messageLongPressTimer || !messageLongPressOrigin) return;
-  if (Math.hypot(event.clientX - messageLongPressOrigin.x,event.clientY - messageLongPressOrigin.y) > 12) {
-    cancelMessageLongPress();
-  }
-});
-document.addEventListener('pointerup',cancelMessageLongPress);
-document.addEventListener('pointercancel',cancelMessageLongPress);
-document.addEventListener('pointerdown',event => {
-  if (event.target.closest('.message')) return;
-  document.querySelectorAll('.message.reaction-picker-open').forEach(message => {
-    message.classList.remove('reaction-picker-open');
+    message.querySelector('.message-like-button')?.setAttribute('aria-expanded','false');
   });
-});
-messagesContainer.addEventListener('contextmenu',event => {
-  if (event.target.closest('.message')) event.preventDefault();
+  if (!event.target.closest('.message')) {
+    messagesContainer.querySelectorAll('.message.message-actions-visible').forEach(message => {
+      message.classList.remove('message-actions-visible');
+    });
+  }
 });
 
 async function reactToMessage(messageId,emoji) {
