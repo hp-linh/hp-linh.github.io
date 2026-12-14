@@ -82,13 +82,17 @@
     .sidebar.lights-focus { position:relative; z-index:41; }
     .room-head { height:68px; padding:0 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
     .room-head.lights-dim { opacity:.18; pointer-events:none; transition:opacity .2s ease; }
+    .room-head > div:first-child { min-width:0; flex:1; }
+    .room-head .room-actions { flex:none; align-items:center; gap:6px; }
+    .room-head .room-actions .btn { flex:none; }
+    .room-head #room-password-button { width:38px; padding:0; }
     .room-name-row { display:flex; align-items:center; gap:6px; min-width:0; }
     .room-name { max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
     .room-name-edit { width:28px; height:28px; flex:none; border:0; border-radius:7px; background:transparent; color:var(--muted); display:grid; place-items:center; font-size:14px; }
     .room-name-edit:hover { background:var(--surface); color:var(--text); }
     .member-count { color:var(--muted); font-size:12px; margin-top:2px; }
-    .copy-code { height:34px; border:1px solid var(--line); border-radius:8px; background:#1a1c25; color:var(--text); padding:0 9px; display:flex; align-items:center; gap:7px; }
-    .copy-code b { letter-spacing:.12em; }
+    .copy-code { height:34px; border:1px solid var(--line); border-radius:8px; background:#1a1c25; color:var(--text); padding:0 9px; display:flex; align-items:center; gap:7px; white-space:nowrap; flex:none; }
+    .copy-code b { letter-spacing:.12em; white-space:nowrap; }
     .messages { flex:1; min-height:0; overflow-y:auto; padding:14px 16px; scrollbar-width:thin; scrollbar-color:#343745 transparent; }
     .message { display:grid; grid-template-columns:32px 1fr; gap:9px; margin-bottom:13px; }
     .message.own-message { display:flex; flex-direction:row-reverse; }
@@ -371,7 +375,7 @@
       </section>
     </main>
     <aside class="sidebar">
-      <div class="room-head"><div><div class="room-name-row"><div id="room-name" class="room-name">Phòng xem</div><button id="rename-room-button" class="room-name-edit" title="Sửa tên phòng" hidden>✎</button></div><div class="member-count"><span id="member-count">1</span> người trong phòng</div></div><div class="room-actions"><button id="room-password-button" class="btn" type="button" title="Xem hoặc đổi mật khẩu phòng" hidden>🔑</button><button id="delete-room-button" class="btn" hidden>Xoá phòng</button><button class="copy-code" id="copy-room" title="Sao chép mã phòng"><span>Mã</span><b id="room-code">----</b></button></div></div>
+      <div class="room-head"><div><div class="room-name-row"><div id="room-name" class="room-name">Phòng xem</div><button id="rename-room-button" class="room-name-edit" title="Sửa tên phòng" hidden>✎</button></div><div class="member-count"><span id="member-count">1</span> online</div></div><div class="room-actions"><button id="room-password-button" class="btn" type="button" title="Xem hoặc đổi mật khẩu phòng" hidden>🔑</button><button id="delete-room-button" class="btn icon-btn" type="button" title="Xoá phòng" aria-label="Xoá phòng" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v7m6-7v7"/></svg></button><button class="copy-code" id="copy-room" title="Sao chép mã phòng"><span>Mã</span><b id="room-code">----</b></button></div></div>
       <div class="sidebar-tabs">
         <button class="sidebar-tab active" data-sidebar-tab="chat">Chat</button>
         <button class="sidebar-tab" data-sidebar-tab="playlists">Playlists</button>
