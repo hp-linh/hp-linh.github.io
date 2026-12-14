@@ -540,6 +540,7 @@ document.getElementById('create-room-form').onsubmit = async event => {
       creatorName: currentProfile.displayName,
       createdAt: serverTimestamp()
     });
+    if (password) await set(ref(database, `roomSecrets/${code}/password`),password);
     await set(ref(database, `rooms/${code}/state`), { media: null,time:0,playing:false,updatedBy:currentUser.uid });
     await markRoomJoined(code);
     enterRoom(code);
@@ -653,10 +654,12 @@ function enterRoom(code) {
       return;
     }
     document.getElementById('room-name').textContent = currentRoomMeta.name;
-    const canRenameRoom = currentProfile.role === 'admin' || (currentProfile.role !== 'moderator' && currentRoomMeta.creatorUid === currentUser.uid);
-    const canDeleteRoom = currentProfile.role === 'admin' || (currentProfile.role !== 'moderator' && currentRoomMeta.creatorUid === currentUser.uid);
+    const canManageRoom = canManageCurrentRoom();
+    const canRenameRoom = canManageRoom;
+    const canDeleteRoom = canManageRoom;
     document.getElementById('rename-room-button').hidden = !canRenameRoom;
     document.getElementById('delete-room-button').hidden = !canDeleteRoom;
+    document.getElementById('room-password-button').hidden = !canManageRoom;
   }));
 
   roomListeners.push(onValue(stateRef, snapshot => {
@@ -716,6 +719,7 @@ function cleanupRoom() {
 
 function leaveRoom() {
   cleanupRoom();
+  closeRoomPasswordModal();
   setLightsOff(false);
   currentRoomCode = null;
   currentRoomMeta = null;
@@ -733,8 +737,7 @@ roomBrand.onkeydown = event => {
   if (event.key === 'Enter' || event.key === ' ') leaveRoom();
 };
 document.getElementById('delete-room-button').onclick = async () => {
-  const canDeleteRoom = currentProfile.role === 'admin' || (currentProfile.role !== 'moderator' && currentRoomMeta?.creatorUid === currentUser.uid);
-  if (!currentRoomMeta || !canDeleteRoom) return toast('Bạn không có quyền xoá phòng này.');
+  if (!currentRoomMeta || !canManageCurrentRoom()) return toast('Bạn không có quyền xoá phòng này.');
   if (!confirm('Xoá phòng này? Tin nhắn và video sẽ bị xoá.')) return;
   await remove(ref(database, `rooms/${currentRoomCode}`));
   leaveRoom();
@@ -748,8 +751,7 @@ function closeRenameRoomModal() {
 
 document.getElementById('rename-room-button').onclick = () => {
   if (!currentRoomMeta) return;
-  const canRenameRoom = currentProfile.role === 'admin' || (currentProfile.role !== 'moderator' && currentRoomMeta.creatorUid === currentUser.uid);
-  if (!canRenameRoom) return toast('Bạn không có quyền sửa tên phòng.');
+  if (!canManageCurrentRoom()) return toast('Bạn không có quyền sửa tên phòng.');
   document.getElementById('rename-room-name').value = currentRoomMeta.name || '';
   renameRoomModal.classList.add('open');
   document.getElementById('rename-room-name').focus();
@@ -764,8 +766,7 @@ renameRoomModal.onclick = event => {
 document.getElementById('rename-room-form').onsubmit = async event => {
   event.preventDefault();
   if (!currentRoomCode || !currentRoomMeta) return;
-  const canRenameRoom = currentProfile.role === 'admin' || (currentProfile.role !== 'moderator' && currentRoomMeta.creatorUid === currentUser.uid);
-  if (!canRenameRoom) return toast('Bạn không có quyền sửa tên phòng.');
+  if (!canManageCurrentRoom()) return toast('Bạn không có quyền sửa tên phòng.');
   const name = document.getElementById('rename-room-name').value.trim();
   if (!name) return toast('Vui lòng nhập tên phòng.');
   try {
@@ -775,6 +776,135 @@ document.getElementById('rename-room-form').onsubmit = async event => {
   } catch (error) {
     console.error(error);
     toast('Không thể đổi tên phòng.');
+  }
+};
+
+function canManageCurrentRoom() {
+  return currentProfile?.role === 'admin' ||
+    (currentProfile?.role !== 'moderator' && currentRoomMeta?.creatorUid === currentUser?.uid);
+}
+
+const roomPasswordModal = document.getElementById('room-password-modal');
+const roomPasswordCurrent = document.getElementById('room-password-current');
+const roomPasswordNew = document.getElementById('room-password-new');
+const roomPasswordNotice = document.getElementById('room-password-notice');
+const roomPasswordCurrentField = document.getElementById('room-password-current-field');
+const roomPasswordNewField = document.getElementById('room-password-new-field');
+const roomPasswordToggle = document.getElementById('room-password-toggle');
+const roomPasswordCopy = document.getElementById('room-password-copy');
+const roomPasswordChange = document.getElementById('room-password-change');
+const roomPasswordSave = document.getElementById('room-password-save');
+let roomPasswordTargetCode = null;
+
+function closeRoomPasswordModal() {
+  roomPasswordTargetCode = null;
+  roomPasswordModal.hidden = true;
+  roomPasswordModal.classList.remove('open');
+  roomPasswordCurrent.value = '';
+  roomPasswordCurrent.type = 'password';
+  roomPasswordNew.value = '';
+  roomPasswordToggle.textContent = '👁 Hiện mật khẩu';
+}
+
+async function openRoomPasswordModal() {
+  if (!currentRoomCode || !currentRoomMeta || !canManageCurrentRoom()) {
+    return toast('Chỉ trưởng phòng mới có thể xem mật khẩu.');
+  }
+  const roomCode = currentRoomCode;
+  roomPasswordTargetCode = roomCode;
+  roomPasswordModal.hidden = false;
+  roomPasswordModal.classList.add('open');
+  roomPasswordNotice.textContent = 'Đang tải thông tin mật khẩu...';
+  roomPasswordCurrentField.hidden = true;
+  roomPasswordNewField.hidden = true;
+  roomPasswordToggle.hidden = true;
+  roomPasswordCopy.hidden = true;
+  roomPasswordChange.hidden = true;
+  roomPasswordSave.hidden = true;
+  roomPasswordCurrent.value = '';
+  roomPasswordNew.value = '';
+  try {
+    const [passwordSnapshot,hashSnapshot] = await Promise.all([
+      get(ref(database,`roomSecrets/${roomCode}/password`)),
+      get(ref(database,`rooms/${roomCode}/meta/passwordHash`))
+    ]);
+    if (!roomPasswordModal.classList.contains('open') || currentRoomCode !== roomCode || !canManageCurrentRoom()) return;
+    if (passwordSnapshot.exists() && hashSnapshot.exists()) {
+      roomPasswordCurrent.value = passwordSnapshot.val();
+      roomPasswordNotice.textContent = 'Mật khẩu chỉ hiển thị với trưởng phòng và admin.';
+      roomPasswordCurrentField.hidden = false;
+      roomPasswordToggle.hidden = false;
+      roomPasswordCopy.hidden = false;
+      roomPasswordChange.hidden = false;
+      return;
+    }
+    roomPasswordNotice.textContent = hashSnapshot.exists()
+      ? 'Phòng được tạo trước đây nên mật khẩu cũ không thể khôi phục. Hãy đặt mật khẩu mới.'
+      : 'Phòng hiện chưa đặt mật khẩu. Bạn có thể đặt mật khẩu mới hoặc để trống để giữ phòng công khai.';
+    roomPasswordNewField.hidden = false;
+    roomPasswordSave.hidden = false;
+  } catch (error) {
+    console.error(error);
+    closeRoomPasswordModal();
+    toast('Không thể tải mật khẩu phòng.');
+  }
+}
+
+document.getElementById('room-password-button').onclick = openRoomPasswordModal;
+document.getElementById('room-password-close').onclick = closeRoomPasswordModal;
+document.getElementById('room-password-cancel').onclick = closeRoomPasswordModal;
+roomPasswordModal.onclick = event => {
+  if (event.target === roomPasswordModal) closeRoomPasswordModal();
+};
+roomPasswordToggle.onclick = () => {
+  const isVisible = roomPasswordCurrent.type === 'text';
+  roomPasswordCurrent.type = isVisible ? 'password' : 'text';
+  roomPasswordToggle.textContent = isVisible ? '👁 Hiện mật khẩu' : 'Ẩn mật khẩu';
+};
+roomPasswordCopy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(roomPasswordCurrent.value);
+    toast('Đã sao chép mật khẩu phòng.');
+  } catch (error) {
+    console.error(error);
+    toast('Không thể sao chép mật khẩu.');
+  }
+};
+roomPasswordChange.onclick = () => {
+  roomPasswordCurrentField.hidden = true;
+  roomPasswordToggle.hidden = true;
+  roomPasswordCopy.hidden = true;
+  roomPasswordChange.hidden = true;
+  roomPasswordNewField.hidden = false;
+  roomPasswordSave.hidden = false;
+  roomPasswordNotice.textContent = 'Nhập mật khẩu mới. Để trống để bỏ mật khẩu phòng.';
+  roomPasswordNew.focus();
+};
+document.getElementById('room-password-form').onsubmit = async event => {
+  event.preventDefault();
+  if (!roomPasswordTargetCode || currentRoomCode !== roomPasswordTargetCode || !currentRoomMeta || !canManageCurrentRoom()) {
+    return toast('Chỉ trưởng phòng mới có thể đổi mật khẩu.');
+  }
+  const password = roomPasswordNew.value;
+  if (!password && currentRoomMeta.passwordHash && !confirm('Bỏ mật khẩu sẽ cho phép mọi người vào phòng mà không cần nhập mật khẩu. Tiếp tục?')) return;
+  try {
+    const roomCode = roomPasswordTargetCode;
+    const passwordHash = password ? await hashPassword(password) : null;
+    if (roomPasswordTargetCode !== roomCode || currentRoomCode !== roomCode || !canManageCurrentRoom()) return toast('Phòng đã thay đổi, hãy thử lại.');
+    await update(ref(database),{
+      [`rooms/${roomCode}/meta/passwordHash`]:passwordHash,
+      [`roomSecrets/${roomCode}/password`]:password || null
+    });
+    if (password) currentRoomMeta = { ...currentRoomMeta,passwordHash };
+    else {
+      currentRoomMeta = { ...currentRoomMeta };
+      delete currentRoomMeta.passwordHash;
+    }
+    closeRoomPasswordModal();
+    toast(password ? 'Đã đổi mật khẩu phòng.' : 'Đã bỏ mật khẩu phòng.');
+  } catch (error) {
+    console.error(error);
+    toast('Không thể lưu mật khẩu phòng.');
   }
 };
 

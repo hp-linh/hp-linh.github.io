@@ -69,6 +69,12 @@
           ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true"
         }
       }
+    },
+    "roomSecrets": {
+      "$room": {
+        ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (root.child('users/' + auth.uid + '/role').val() == 'admin' || (root.child('users/' + auth.uid + '/role').val() != 'moderator' && root.child('rooms/' + $room + '/meta/creatorUid').val() == auth.uid))",
+        ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (root.child('users/' + auth.uid + '/role').val() == 'admin' || (root.child('users/' + auth.uid + '/role').val() != 'moderator' && root.child('rooms/' + $room + '/meta/creatorUid').val() == auth.uid))"
+      }
     }
   }
 }
