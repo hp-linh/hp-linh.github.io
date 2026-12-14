@@ -710,7 +710,7 @@ function enterRoom(code) {
   cleanupRoom();
   currentRoomCode = code;
   updateSidebarWidth(getStoredSidebarWidth(code));
-  currentMedia = null;
+  clearMediaPlayer();
   setLightsOff(false);
   roomMemberNames = {};
   replyDraft = null;
@@ -812,10 +812,10 @@ function cleanupRoom() {
 function leaveRoom() {
   cleanupRoom();
   closeRoomPasswordModal();
+  clearMediaPlayer();
   setLightsOff(false);
   currentRoomCode = null;
   currentRoomMeta = null;
-  currentMedia = null;
   replyDraft = null;
   document.getElementById('reply-preview').hidden = true;
   history.replaceState({},'',location.pathname);
@@ -1684,6 +1684,43 @@ function loadMedia(media,send = true) {
   else loadHLS(media.url);
   if (send) writeState({ media,time:0,playing:false });
   isApplyingRemote = false;
+}
+
+function clearMediaPlayer() {
+  const wasApplyingRemote = isApplyingRemote;
+  isApplyingRemote = true;
+  currentMedia = null;
+  playlistAutoPlay = false;
+  window.pendingYouTubeId = null;
+
+  if (window.ytReady && window.ytPlayer) {
+    try {
+      window.ytPlayer.stopVideo();
+      window.ytPlayer.clearVideo();
+    } catch (error) {
+      console.error('Không thể dừng video YouTube khi đổi phòng.',error);
+    }
+  }
+
+  if (window.hls) {
+    window.hls.destroy();
+    window.hls = null;
+  }
+
+  const video = document.getElementById('hls-video');
+  video.onplay = null;
+  video.onpause = null;
+  video.onseeked = null;
+  video.onended = null;
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  video.currentTime = 0;
+  video.style.display = 'none';
+  document.getElementById('player').style.display = 'block';
+  document.getElementById('empty-state').style.display = 'flex';
+  document.getElementById('media-title').textContent = 'Chưa chọn video';
+  isApplyingRemote = wasApplyingRemote;
 }
 
 function loadYouTube(id) {
