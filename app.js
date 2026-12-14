@@ -79,6 +79,8 @@ const roomView = document.getElementById('room-view');
 const authError = document.getElementById('auth-error');
 const adminPanel = document.getElementById('admin-panel');
 const adminButton = document.getElementById('admin-button');
+const adminEventControl = document.getElementById('admin-event-control');
+const adminEventMode = document.getElementById('admin-event-mode');
 const roomList = document.getElementById('rooms-list');
 const joinPasswordModal = document.getElementById('join-password-modal');
 const themeSelects = [document.getElementById('theme-select-lobby'),document.getElementById('theme-select-room')];
@@ -86,9 +88,10 @@ const chatFontSelect = document.getElementById('chat-font-select');
 const chatNotificationButton = document.getElementById('chat-notification-button');
 const layoutApp = roomView.querySelector('.app');
 const layoutSplitter = document.getElementById('layout-splitter');
-const sidebarWidthStorageKey = 'rap-dem-sidebar-width';
+const sidebarWidthStoragePrefix = 'rap-dem-sidebar-width:';
+const legacySidebarWidthStorageKey = 'rap-dem-sidebar-width';
 const minSidebarWidth = 260;
-let sidebarWidth = Number(localStorage.getItem(sidebarWidthStorageKey)) || 330;
+let sidebarWidth = Number(localStorage.getItem(legacySidebarWidthStorageKey)) || 330;
 let resizePointerId = null;
 const themeColors = { dark:'#090a10',light:'#eef1f5',blue:'#07111f',pink:'#1b0b14',red:'#190909' };
 const chatFontFamilies = {
@@ -101,11 +104,21 @@ const chatFontFamilies = {
 function updateSidebarWidth(width,persist = false) {
   const maxWidth = window.innerWidth <= 820 ? 640 : Math.max(minSidebarWidth,Math.min(640,window.innerWidth - 428));
   sidebarWidth = Math.max(minSidebarWidth,Math.min(maxWidth,width));
+  document.documentElement.style.setProperty('--sidebar-width',`${sidebarWidth}px`);
   layoutApp.style.setProperty('--sidebar-width',`${sidebarWidth}px`);
   layoutSplitter.setAttribute('aria-valuenow',String(Math.round(sidebarWidth)));
   layoutSplitter.setAttribute('aria-valuemax',String(Math.round(maxWidth)));
   layoutSplitter.setAttribute('aria-valuetext',`Khung chat rộng ${Math.round(sidebarWidth)} pixel`);
-  if (persist) localStorage.setItem(sidebarWidthStorageKey,String(sidebarWidth));
+  if (persist && currentRoomCode) {
+    localStorage.setItem(`${sidebarWidthStoragePrefix}${currentRoomCode}`,String(sidebarWidth));
+  }
+}
+
+function getStoredSidebarWidth(roomCode) {
+  const savedWidth = localStorage.getItem(`${sidebarWidthStoragePrefix}${roomCode}`)
+    ?? localStorage.getItem(legacySidebarWidthStorageKey);
+  const parsedWidth = Number(savedWidth);
+  return Number.isFinite(parsedWidth) && parsedWidth > 0 ? parsedWidth : 330;
 }
 
 function finishSidebarResize() {
@@ -172,6 +185,13 @@ const annualSeasonalEvents = [
   { id:'womens-day',month:3,day:8,leadDays:7 },
   { id:'vietnamese-womens-day',month:10,day:20,leadDays:7 }
 ];
+const selectableSeasonalEvents = new Set([...annualSeasonalEvents.map(event => event.id),'tet','birthday']);
+const seasonalPreviewStorageKey = 'rap-dem-event-preview';
+
+function getSeasonalPreviewMode() {
+  const mode = localStorage.getItem(seasonalPreviewStorageKey) || 'auto';
+  return mode === 'off' || selectableSeasonalEvents.has(mode) ? mode : 'auto';
+}
 
 function getDaysUntil(date,today) {
   return Math.round((date.getTime() - today.getTime()) / 86400000);
@@ -205,6 +225,18 @@ function getLunarNewYearDate(year) {
 }
 
 function updateSeasonalBackground() {
+  if (currentProfile?.role === 'admin') {
+    const previewMode = getSeasonalPreviewMode();
+    if (previewMode === 'off') {
+      delete document.documentElement.dataset.event;
+      return;
+    }
+    if (selectableSeasonalEvents.has(previewMode)) {
+      document.documentElement.dataset.event = previewMode;
+      return;
+    }
+  }
+
   const now = new Date();
   const today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const candidates = [];
@@ -458,6 +490,8 @@ onAuthStateChanged(auth, user => {
       return;
     }
     currentProfile = profile;
+    adminEventControl.hidden = profile.role !== 'admin';
+    adminEventMode.value = getSeasonalPreviewMode();
     updateSeasonalBackground();
     if (profile.accountStatus === 'suspended') {
       showSuspended();
@@ -520,6 +554,11 @@ function renderAdminUsers(snapshot) {
 adminButton.onclick = () => {
   adminPanel.hidden = false;
 };
+adminEventMode.addEventListener('change',() => {
+  if (currentProfile?.role !== 'admin') return;
+  localStorage.setItem(seasonalPreviewStorageKey,adminEventMode.value);
+  updateSeasonalBackground();
+});
 document.getElementById('admin-close').onclick = () => {
   adminPanel.hidden = true;
 };
@@ -668,6 +707,7 @@ async function hashPassword(password) {
 function enterRoom(code) {
   cleanupRoom();
   currentRoomCode = code;
+  updateSidebarWidth(getStoredSidebarWidth(code));
   currentMedia = null;
   setLightsOff(false);
   roomMemberNames = {};
