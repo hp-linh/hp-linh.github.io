@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#090a10" />
-  <title>Rạp Đêm — Xem cùng nhau</title>
+  <title>Tụ tập — Xem cùng nhau</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -33,6 +33,7 @@
     .brand-mark svg { width:16px; fill:white; }
     .header-actions { display:flex; align-items:center; gap:8px; }
     .theme-select { height:38px; border:1px solid var(--line); border-radius:9px; background:var(--panel2); color:var(--text); padding:0 9px; outline:0; }
+    .language-select { width:58px; padding:0 6px; }
     .status { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:13px; margin-right:6px; }
     .status-dot { width:7px; height:7px; border-radius:50%; background:#666977; }
     .status.connected .status-dot { background:var(--green); box-shadow:0 0 10px rgba(85,214,160,.7); }
@@ -323,7 +324,7 @@
   </div>
   <div id="auth-view" class="gate">
     <div class="auth-card">
-      <h1>Rạp Đêm</h1>
+      <h1>Tụ tập</h1>
       <p class="sub">Đăng nhập để tạo hoặc tham gia phòng xem cùng.</p>
       <div class="auth-tabs" role="tablist" aria-label="Tài khoản"><button type="button" role="tab" aria-selected="true" data-auth-mode="login" class="active">Đăng nhập</button><button type="button" role="tab" aria-selected="false" data-auth-mode="signup">Tạo tài khoản</button></div>
       <form id="login-form" class="auth-form">
@@ -351,7 +352,7 @@
   </div>
 
   <div id="lobby-view" class="lobby-shell" hidden>
-    <header class="lobby-header"><div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>Rạp Đêm</div><div class="room-actions"><select id="theme-select-lobby" class="theme-select" title="Chọn theme"><option value="dark">Dark</option><option value="light">Light</option><option value="blue">Blue</option><option value="pink">Pink</option><option value="red">Red</option></select><button id="birthday-button-lobby" class="btn birthday-button" type="button" aria-label="Khai báo ngày sinh">🎂 <span>Ngày sinh</span></button><button id="admin-button" class="btn" hidden>Quản trị</button><button id="lobby-logout" class="btn">Đăng xuất</button></div></header>
+    <header class="lobby-header"><div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-2.9-3.8A5 5 0 0 0 10.9 7.2 3 3 0 1 0 8 12a3 3 0 0 0 2.9-2.2 3 3 0 0 0 2.2 0A3 3 0 0 0 16 11ZM8 14c-3.3 0-6 1.7-6 3.8V21h12v-3.2C14 15.7 11.3 14 8 14Zm8 0c-.5 0-1 .04-1.5.12 1.1.9 1.7 2 1.7 3.3V21h6v-3.2c0-2.1-2.7-3.8-6.2-3.8Z"/></svg></div>Tụ tập</div><div class="room-actions"><select id="language-select-lobby" class="theme-select language-select" title="Ngôn ngữ" aria-label="Ngôn ngữ"><option value="vi">VI</option><option value="en">EN</option></select><select id="theme-select-lobby" class="theme-select" title="Chọn theme"><option value="dark">Dark</option><option value="light">Light</option><option value="blue">Blue</option><option value="pink">Pink</option><option value="red">Red</option></select><button id="birthday-button-lobby" class="btn birthday-button" type="button" aria-label="Khai báo ngày sinh">🎂 <span>Ngày sinh</span></button><button id="admin-button" class="btn" hidden>Quản trị</button><button id="lobby-logout" class="btn">Đăng xuất</button></div></header>
     <main class="lobby-content"><h1 class="lobby-title">Chọn phòng xem</h1><div class="lobby-grid">
       <section class="lobby-panel"><h2>Tạo phòng mới</h2><form id="create-room-form" class="lobby-form"><input id="create-room-name" maxlength="40" placeholder="Tên phòng" required><input id="create-room-password" type="password" placeholder="Mật khẩu phòng (không bắt buộc)"><button class="btn primary" type="submit">Tạo phòng</button></form></section>
       <section class="lobby-panel"><h2>Vào bằng mã</h2><form id="join-room-form" class="lobby-form"><input id="join-room-code" maxlength="8" placeholder="Mã phòng" required><button class="btn primary" type="submit">Vào phòng</button></form></section>
@@ -364,9 +365,10 @@
   <div class="app">
     <main class="main">
       <header>
-        <div class="brand clickable" id="room-brand" role="button" tabindex="0" title="Về trang chủ"><div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>Rạp Đêm</div>
+        <div class="brand clickable" id="room-brand" role="button" tabindex="0" title="Về trang chủ"><div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-2.9-3.8A5 5 0 0 0 10.9 7.2 3 3 0 1 0 8 12a3 3 0 0 0 2.9-2.2 3 3 0 0 0 2.2 0A3 3 0 0 0 16 11ZM8 14c-3.3 0-6 1.7-6 3.8V21h12v-3.2C14 15.7 11.3 14 8 14Zm8 0c-.5 0-1 .04-1.5.12 1.1.9 1.7 2 1.7 3.3V21h6v-3.2c0-2.1-2.7-3.8-6.2-3.8Z"/></svg></div>Tụ tập</div>
         <div class="header-actions">
           <div class="status" id="connection-status"><i class="status-dot"></i><span id="status-text">Đã kết nối</span></div>
+          <select id="language-select-room" class="theme-select language-select" title="Ngôn ngữ" aria-label="Ngôn ngữ"><option value="vi">VI</option><option value="en">EN</option></select>
           <select id="theme-select-room" class="theme-select" title="Chọn theme"><option value="dark">Dark</option><option value="light">Light</option><option value="blue">Blue</option><option value="pink">Pink</option><option value="red">Red</option></select>
           <button class="btn icon-btn" id="birthday-button-room" type="button" title="Ngày sinh" aria-label="Ngày sinh">🎂</button>
           <button class="btn" id="leave-room-button">← Phòng</button>

@@ -84,6 +84,7 @@ const adminEventMode = document.getElementById('admin-event-mode');
 const roomList = document.getElementById('rooms-list');
 const joinPasswordModal = document.getElementById('join-password-modal');
 const themeSelects = [document.getElementById('theme-select-lobby'),document.getElementById('theme-select-room')];
+const languageSelects = [document.getElementById('language-select-lobby'),document.getElementById('language-select-room')];
 const chatFontSelect = document.getElementById('chat-font-select');
 const chatNotificationButton = document.getElementById('chat-notification-button');
 const layoutApp = roomView.querySelector('.app');
@@ -93,6 +94,7 @@ const legacySidebarWidthStorageKey = 'rap-dem-sidebar-width';
 const minSidebarWidth = 260;
 let sidebarWidth = Number(localStorage.getItem(legacySidebarWidthStorageKey)) || 330;
 let resizePointerId = null;
+let currentLanguage = localStorage.getItem('rap-dem-language') === 'en' ? 'en' : 'vi';
 const themeColors = { dark:'#090a10',light:'#eef1f5',blue:'#07111f',pink:'#1b0b14',red:'#190909' };
 const chatFontFamilies = {
   default: '"DM Sans",sans-serif',
@@ -100,6 +102,332 @@ const chatFontFamilies = {
   georgia: 'Georgia,serif',
   mono: '"Courier New",monospace'
 };
+const englishTranslations = {
+  'Ngôn ngữ':'Language',
+  'Đăng nhập để tạo hoặc tham gia phòng xem cùng.':'Sign in to create or join a watch room.',
+  'Tài khoản':'Account',
+  'Đăng nhập phòng':'Join a room',
+  'Chọn tên hiển thị để chat và đồng bộ':'Choose a display name for chat and sync',
+  'Ví dụ: Linh':'For example: Alex',
+  'Đăng nhập':'Sign in',
+  'Tạo tài khoản':'Create account',
+  'Mật khẩu':'Password',
+  'Quên mật khẩu?':'Forgot password?',
+  'Tên hiển thị':'Display name',
+  'Mật khẩu (ít nhất 6 ký tự)':'Password (at least 6 characters)',
+  'Tài khoản đang chờ duyệt':'Account pending approval',
+  'Admin hoặc moderator cần kích hoạt tài khoản của bạn trước khi truy cập phòng xem.':'An admin or moderator must approve your account before you can access watch rooms.',
+  'Tài khoản đã bị tạm dừng':'Account suspended',
+  'Hãy liên hệ admin hoặc moderator để được kích hoạt lại.':'Contact an admin or moderator to reactivate your account.',
+  'Đăng xuất':'Sign out',
+  'Quản trị':'Admin',
+  'Chọn phòng xem':'Choose a room',
+  'Tạo phòng mới':'Create a room',
+  'Tên phòng':'Room name',
+  'Mật khẩu phòng (không bắt buộc)':'Room password (optional)',
+  'Tạo phòng':'Create room',
+  'Vào bằng mã':'Join with a code',
+  'Mã phòng':'Room code',
+  'Vào phòng':'Join room',
+  'Phòng đã truy cập':'Recently visited rooms',
+  'Chọn theme':'Choose theme',
+  'Khai báo ngày sinh':'Set birthday',
+  'Ngày sinh':'Birthday',
+  'Chào mừng đến phòng xem!':'Welcome to the watch room!',
+  'Chưa có video':'No video selected',
+  'Thêm liên kết YouTube hoặc HLS để bắt đầu':'Add a YouTube or HLS link to get started',
+  'Thêm video':'Add video',
+  'Đang phát':'Now playing',
+  'Chọn reaction':'Choose a reaction',
+  'Chọn cảm xúc':'Choose a reaction',
+  'Về trang chủ':'Go home',
+  'Đã kết nối':'Connected',
+  'Đang kết nối':'Connecting',
+  'Mất kết nối':'Disconnected',
+  'Người đang online':'Users online',
+  'Tắt đèn':'Turn off the lights',
+  'Bật đèn':'Turn on the lights',
+  'Toàn màn hình':'Fullscreen',
+  'Điều chỉnh kích thước khung chat':'Resize chat panel',
+  'Kéo để thay đổi kích thước khung chat':'Drag to resize the chat panel',
+  'Phòng xem':'Watch room',
+  'Sửa tên phòng':'Rename room',
+  'Xem hoặc đổi mật khẩu phòng':'View or change room password',
+  'Xoá phòng':'Delete room',
+  'Sao chép mã phòng':'Copy room link',
+  'Mã':'Code',
+  'Chat':'Chat',
+  'Playlists':'Playlists',
+  'History':'History',
+  'Tin nhắn được lưu trong phòng':'Messages are saved in this room',
+  'Chào':'Hello',
+  'Đang trả lời':'Replying to',
+  'Huỷ trả lời':'Cancel reply',
+  'Kiểu chữ chat':'Chat font',
+  'Bật thông báo tin nhắn':'Enable chat notifications',
+  '🔔 Thông báo':'🔔 Notifications',
+  '🔔 Đang bật':'🔔 Enabled',
+  '🔕 Bị chặn':'🔕 Blocked',
+  '☺':'☺',
+  'Nhắn tin...':'Type a message...',
+  'Gửi':'Send',
+  'Chọn icon chat':'Choose chat emoji',
+  'Chọn playlist':'Choose a playlist',
+  'Tạo playlist':'Create playlist',
+  'Cài đặt playlist':'Playlist settings',
+  'Phát playlist':'Play playlist',
+  'Bật/tắt shuffle':'Toggle shuffle',
+  'Video tiếp theo':'Next video',
+  'Tìm video...':'Search videos...',
+  'Chưa có playlist':'No playlists yet',
+  'Chưa có playlist nào.':'No playlists yet.',
+  'Không có video phù hợp.':'No matching videos.',
+  'Xoá khỏi playlist':'Remove from playlist',
+  'Chưa có lịch sử phát.':'No playback history yet.',
+  'Luồng trực tiếp':'Live stream',
+  'Quản trị tài khoản':'Account administration',
+  'Nền sự kiện':'Event theme',
+  'Chỉ xem trước trên trình duyệt admin này.':'Preview applies only in this admin browser.',
+  'Tự động':'Automatic',
+  'Tắt (ngày thường)':'Off (regular appearance)',
+  'Xem trước sự kiện':'Event previews',
+  'Giáng sinh':'Christmas',
+  'Tết':'Lunar New Year',
+  'Halloween':'Halloween',
+  'Valentine':'Valentine’s Day',
+  'Quốc tế Phụ nữ 8/3':'International Women’s Day (Mar 8)',
+  'Phụ nữ Việt Nam 20/10':'Vietnamese Women’s Day (Oct 20)',
+  'Giải phóng miền Nam 30/4':'Reunification Day (Apr 30)',
+  'Quốc khánh 2/9':'National Day (Sep 2)',
+  'Sinh nhật':'Birthday',
+  'Mật khẩu phòng':'Room password',
+  'Phòng này yêu cầu mật khẩu để vào.':'This room requires a password.',
+  'Mật khẩu':'Password',
+  'Hủy':'Cancel',
+  'Vào phòng':'Join room',
+  'Chỉ trưởng phòng và admin xem được mật khẩu.':'Only the room owner and admins can view the password.',
+  'Mật khẩu hiện tại':'Current password',
+  'Mật khẩu mới':'New password',
+  'Để trống để bỏ mật khẩu':'Leave blank to remove the password',
+  '👁 Hiện mật khẩu':'👁 Show password',
+  'Sao chép':'Copy',
+  'Đặt mật khẩu mới':'Set a new password',
+  'Đóng':'Close',
+  'Lưu mật khẩu':'Save password',
+  'Tên mới sẽ hiển thị cho mọi người trong phòng.':'The new name will be visible to everyone in the room.',
+  'Lưu tên':'Save name',
+  'Ngày sinh nhật':'Birthday',
+  'Chỉ lưu ngày và tháng để tạo giao diện sinh nhật hằng năm.':'Only the month and day are saved for the annual birthday theme.',
+  'Xoá ngày sinh':'Clear birthday',
+  'Lưu':'Save',
+  'Playlist':'Playlist',
+  'Chỉ trưởng phòng hoặc admin có thể thay đổi.':'Only the room owner or an admin can make changes.',
+  'Xoá playlist':'Delete playlist',
+  'Liên kết':'Link',
+  'YouTube hoặc liên kết phát trực tiếp M3U8':'YouTube or M3U8 livestream link',
+  'Thêm vào playlist':'Add to playlist',
+  'Không thêm':'Do not add',
+  'Đã sao chép':'Copied',
+  'Email này đã được đăng ký.':'This email is already registered.',
+  'Email không hợp lệ.':'Invalid email address.',
+  'Email hoặc mật khẩu không đúng.':'Incorrect email or password.',
+  'Mật khẩu phải có ít nhất 6 ký tự.':'Password must be at least 6 characters.',
+  'Chưa bật Email/Password trong Firebase Auth.':'Email/Password sign-in is not enabled in Firebase Auth.',
+  'Vui lòng nhập tên hiển thị.':'Please enter a display name.',
+  'Vui lòng nhập email hợp lệ để đặt lại mật khẩu.':'Enter a valid email address to reset your password.',
+  'Nếu email này đã đăng ký, hướng dẫn đặt lại mật khẩu sẽ được gửi đến hộp thư.':'If this email is registered, password reset instructions will be sent.',
+  'Không thể gửi email đặt lại mật khẩu. Vui lòng thử lại.':'Could not send the password reset email. Please try again.',
+  'Tài khoản này đã bị xoá.':'This account has been deleted.',
+  'Đã xoá hồ sơ tài khoản.':'Account profile deleted.',
+  'Bạn chưa truy cập phòng nào.':'You have not visited any rooms yet.',
+  'Không thể tải phòng đã truy cập.':'Could not load recently visited rooms.',
+  'Vào →':'Join →',
+  'Vui lòng đặt tên phòng.':'Please enter a room name.',
+  'Không tạo được mã phòng.':'Could not generate a room code.',
+  'Không tạo được phòng.':'Could not create the room.',
+  'Không tìm thấy phòng này.':'Room not found.',
+  'Không thể mở phòng.':'Could not open the room.',
+  'Mật khẩu phòng không đúng.':'Incorrect room password.',
+  'Không thể tham gia phòng.':'Could not join the room.',
+  'Phòng đã bị xoá.':'This room has been deleted.',
+  'Bạn không có quyền xoá phòng này.':'You do not have permission to delete this room.',
+  'Tin nhắn và video sẽ bị xoá.':'Messages and videos will be deleted.',
+  'Bạn không có quyền sửa tên phòng.':'You do not have permission to rename this room.',
+  'Vui lòng nhập tên phòng.':'Please enter a room name.',
+  'Đã đổi tên phòng':'Room renamed.',
+  'Không thể đổi tên phòng.':'Could not rename the room.',
+  'Chỉ trưởng phòng mới có thể xem mật khẩu.':'Only the room owner can view the password.',
+  'Đang tải thông tin mật khẩu...':'Loading password information...',
+  'Mật khẩu chỉ hiển thị với trưởng phòng và admin.':'The password is only visible to the room owner and admins.',
+  'Phòng được tạo trước đây nên mật khẩu cũ không thể khôi phục. Hãy đặt mật khẩu mới.':'This room predates password recovery, so its old password cannot be retrieved. Set a new password.',
+  'Phòng hiện chưa đặt mật khẩu. Bạn có thể đặt mật khẩu mới hoặc để trống để giữ phòng công khai.':'This room has no password. Set one, or leave it blank to keep the room public.',
+  'Không thể tải mật khẩu phòng.':'Could not load the room password.',
+  '👁 Ẩn mật khẩu':'👁 Hide password',
+  'Đã sao chép mật khẩu phòng.':'Room password copied.',
+  'Không thể sao chép mật khẩu.':'Could not copy the password.',
+  'Nhập mật khẩu mới. Để trống để bỏ mật khẩu phòng.':'Enter a new password. Leave it blank to remove the room password.',
+  'Chỉ trưởng phòng mới có thể đổi mật khẩu.':'Only the room owner can change the password.',
+  'Bỏ mật khẩu sẽ cho phép mọi người vào phòng mà không cần nhập mật khẩu. Tiếp tục?':'Removing the password lets anyone join without entering one. Continue?',
+  'Phòng đã thay đổi, hãy thử lại.':'The room has changed. Please try again.',
+  'Đã đổi mật khẩu phòng.':'Room password changed.',
+  'Đã bỏ mật khẩu phòng.':'Room password removed.',
+  'Không thể lưu mật khẩu phòng.':'Could not save the room password.',
+  'Vui lòng nhập tên playlist.':'Please enter a playlist name.',
+  'Nhập tên playlist':'Enter a playlist name',
+  'Chỉ trưởng phòng hoặc admin mới sửa playlist.':'Only the room owner or an admin can edit playlists.',
+  'Chỉ trưởng phòng hoặc admin mới tạo playlist.':'Only the room owner or an admin can create playlists.',
+  'Chỉ trưởng phòng hoặc admin mới bật shuffle.':'Only the room owner or an admin can enable shuffle.',
+  'Hãy chọn một playlist.':'Select a playlist.',
+  'Không thể lưu playlist.':'Could not save the playlist.',
+  'Xoá playlist này?':'Delete this playlist?',
+  'Xoá phòng này? Tin nhắn và video sẽ bị xoá.':'Delete this room? Messages and videos will be deleted.',
+  'Chưa nhận diện được liên kết video':'Could not recognize the video link.',
+  'Không thể phát luồng này, đang chuyển video tiếp theo':'Could not play this stream. Skipping to the next video.',
+  'Trình duyệt không hỗ trợ M3U8':'Your browser does not support M3U8.',
+  'Không thể mở toàn màn hình.':'Could not enter fullscreen.',
+  'Trình duyệt không hỗ trợ toàn màn hình.':'Your browser does not support fullscreen.',
+  'Không gửi được tin nhắn.':'Could not send the message.',
+  'Trình duyệt không hỗ trợ thông báo.':'Your browser does not support notifications.',
+  'Hãy cho phép thông báo trong cài đặt trình duyệt.':'Allow notifications in your browser settings.',
+  'Bạn chưa cho phép thông báo tin nhắn.':'You have not allowed message notifications.',
+  'Đã bật thông báo tin nhắn.':'Message notifications enabled.',
+  'Không thể bật thông báo tin nhắn.':'Could not enable message notifications.',
+  'Không thể lưu ngày sinh.':'Could not save the birthday.',
+  'Đã lưu ngày sinh.':'Birthday saved.',
+  'Đã xoá ngày sinh.':'Birthday cleared.',
+  'Không thể lưu ngôn ngữ.':'Could not save the language preference.',
+  'Đã sao chép liên kết phòng':'Room link copied.',
+  'Không kết nối được Firebase':'Could not connect to Firebase.',
+  'Tên người xem':'Viewer',
+  'Người xem':'Viewer',
+  'Người xem (tên chưa lưu)':'Viewer (name unavailable)',
+  'HLS':'HLS',
+  'Video':'Video',
+  'React':'React',
+  'Trả lời tin nhắn':'Reply to message',
+  'Chọn cảm xúc':'Choose a reaction',
+  'VIP':'VIP',
+  'Tim':'Heart',
+  'Cười':'Laugh',
+  'Ngạc nhiên':'Surprised',
+  'Vỗ tay':'Clap',
+  'Lửa':'Fire',
+  'Tiệc':'Celebrate',
+  'Thích':'Like',
+  'Không thích':'Dislike',
+  'Yêu thích':'Love',
+  'Suy nghĩ':'Think',
+  'Buồn':'Sad',
+  'Tức giận':'Angry',
+  'Bỏ VIP':'Remove VIP',
+  'Cho VIP':'Grant VIP',
+  'Thu hồi':'Revoke',
+  'Cho phép':'Approve',
+  'Kích hoạt':'Activate',
+  'Tạm dừng':'Suspend',
+  'Xoá tài khoản':'Delete account',
+  'User':'User',
+  'Moderator':'Moderator',
+  'Admin':'Admin'
+};
+const vietnameseTranslations = Object.entries(englishTranslations).reduce((translations,[vietnamese,english]) => {
+  if (!(english in translations)) translations[english] = vietnamese;
+  return translations;
+},{});
+const languageExcludedText = '.message-text,.message-name,.message-quote,.message-quote-name,.online-name,.room-name,.room-item b,.admin-user b,.admin-user span,.playlist-select option,#media-playlist option,.playlist-title,.playlist-url,.history-title,.fullscreen-message-name,.fullscreen-message-text,.reply-preview-name,.reply-preview-text,.avatar';
+
+function translatePhrase(value) {
+  if (currentLanguage === 'en') return englishTranslations[value] || value;
+  return vietnameseTranslations[value] || value;
+}
+
+function translateTextNode(node) {
+  if (!node.nodeValue.trim() || node.parentElement?.closest(languageExcludedText)) return;
+  const raw = node.nodeValue;
+  const phrase = raw.trim();
+  const translated = translatePhrase(phrase);
+  if (translated === phrase) return;
+  const start = raw.indexOf(phrase);
+  node.nodeValue = `${raw.slice(0,start)}${translated}${raw.slice(start + phrase.length)}`;
+}
+
+function translateElementAttributes(element) {
+  if (element.matches(languageExcludedText)) return;
+  ['title','placeholder','aria-label'].forEach(attribute => {
+    const value = element.getAttribute(attribute);
+    if (value === null) return;
+    const translated = translatePhrase(value);
+    if (translated !== value) element.setAttribute(attribute,translated);
+  });
+}
+
+function translateSubtree(root) {
+  if (root.nodeType === Node.TEXT_NODE) {
+    translateTextNode(root);
+    return;
+  }
+  if (root.nodeType !== Node.ELEMENT_NODE && root !== document) return;
+  if (root.nodeType === Node.ELEMENT_NODE) translateElementAttributes(root);
+  const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) translateTextNode(node);
+  if (root.nodeType === Node.ELEMENT_NODE) {
+    root.querySelectorAll('[title],[placeholder],[aria-label]').forEach(translateElementAttributes);
+  }
+}
+
+function applyLanguage(language) {
+  currentLanguage = language === 'en' ? 'en' : 'vi';
+  document.documentElement.lang = currentLanguage;
+  document.title = currentLanguage === 'en' ? 'Tụ tập — Watch together' : 'Tụ tập — Xem cùng nhau';
+  languageSelects.forEach(select => { select.value = currentLanguage; });
+  localStorage.setItem('rap-dem-language',currentLanguage);
+  updateChatNotificationButton();
+  translateSubtree(document.body);
+}
+
+const languageObserver = new MutationObserver(mutations => {
+  mutations.forEach(mutation => {
+    if (mutation.type === 'characterData') {
+      translateTextNode(mutation.target);
+    } else if (mutation.type === 'attributes') {
+      translateElementAttributes(mutation.target);
+    } else {
+      mutation.addedNodes.forEach(translateSubtree);
+    }
+  });
+});
+languageObserver.observe(document.body,{
+  subtree:true,
+  childList:true,
+  characterData:true,
+  attributes:true,
+  attributeFilter:['title','placeholder','aria-label']
+});
+applyLanguage(currentLanguage);
+
+let languageSaveRequest = 0;
+async function saveLanguagePreference(language) {
+  if (language !== 'vi' && language !== 'en') return;
+  const previousLanguage = currentLanguage;
+  const request = ++languageSaveRequest;
+  applyLanguage(language);
+  if (!currentUser) return;
+  try {
+    await set(ref(database,`users/${currentUser.uid}/language`),language);
+    if (request === languageSaveRequest) currentProfile = { ...currentProfile,language };
+  } catch (error) {
+    console.error(error);
+    if (request === languageSaveRequest) {
+      applyLanguage(currentProfile?.language === 'en' ? 'en' : previousLanguage);
+      toast('Không thể lưu ngôn ngữ.');
+    }
+  }
+}
+
+languageSelects.forEach(select => {
+  select.addEventListener('change',() => saveLanguagePreference(select.value));
+});
 
 function updateSidebarWidth(width,persist = false) {
   const maxWidth = window.innerWidth <= 820 ? 640 : Math.max(minSidebarWidth,Math.min(640,window.innerWidth - 428));
@@ -292,7 +620,9 @@ function updateChatNotificationButton() {
   const permissionDenied = supported && Notification.permission === 'denied';
   const active = chatNotificationsEnabled && supported && Notification.permission === 'granted';
   chatNotificationButton.disabled = !supported || permissionDenied;
-  chatNotificationButton.textContent = permissionDenied ? '🔕 Bị chặn' : active ? '🔔 Đang bật' : '🔔 Thông báo';
+  chatNotificationButton.textContent = currentLanguage === 'en'
+    ? permissionDenied ? '🔕 Blocked' : active ? '🔔 Enabled' : '🔔 Notifications'
+    : permissionDenied ? '🔕 Bị chặn' : active ? '🔔 Đang bật' : '🔔 Thông báo';
   chatNotificationButton.title = permissionDenied
     ? 'Hãy cho phép thông báo trong cài đặt trình duyệt.'
     : active ? 'Tắt thông báo tin nhắn' : 'Bật thông báo tin nhắn';
@@ -492,6 +822,7 @@ onAuthStateChanged(auth, user => {
       return;
     }
     currentProfile = profile;
+    applyLanguage(profile.language === 'en' ? 'en' : 'vi');
     adminEventControl.hidden = profile.role !== 'admin';
     adminEventMode.value = getSeasonalPreviewMode();
     updateSeasonalBackground();
@@ -519,7 +850,9 @@ onAuthStateChanged(auth, user => {
 
 async function deleteAccount(uid,profile) {
   if (currentProfile.role !== 'admin' || uid === currentUser.uid) return;
-  if (!confirm(`Xoá tài khoản ${profile.displayName || profile.email}?`)) return;
+  const accountName = profile.displayName || profile.email;
+  const deletePrompt = currentLanguage === 'en' ? `Delete account ${accountName}?` : `Xoá tài khoản ${accountName}?`;
+  if (!confirm(deletePrompt)) return;
   await set(ref(database, `deletedAccounts/${uid}`), {
     email: profile.email,
     displayName: profile.displayName,
@@ -596,7 +929,7 @@ async function renderRooms(snapshot) {
       count++;
       const item = document.createElement('button');
       item.className = 'room-item';
-      item.innerHTML = `<div><b>${escapeHtml(meta.name)}</b><span>${meta.passwordHash ? '🔒 ' : ''}Mã ${code}</span></div><span>Vào →</span>`;
+      item.innerHTML = `<div><b>${escapeHtml(meta.name)}</b><span>${meta.passwordHash ? '🔒 ' : ''}${translatePhrase('Mã')} ${code}</span></div><span>Vào →</span>`;
       item.onclick = () => openJoinRoom(code);
       roomList.appendChild(item);
     });
@@ -830,7 +1163,7 @@ roomBrand.onkeydown = event => {
 };
 document.getElementById('delete-room-button').onclick = async () => {
   if (!currentRoomMeta || !canManageCurrentRoom()) return toast('Bạn không có quyền xoá phòng này.');
-  if (!confirm('Xoá phòng này? Tin nhắn và video sẽ bị xoá.')) return;
+  if (!confirm(translatePhrase('Xoá phòng này? Tin nhắn và video sẽ bị xoá.'))) return;
   await remove(ref(database, `rooms/${currentRoomCode}`));
   leaveRoom();
 };
@@ -978,7 +1311,7 @@ document.getElementById('room-password-form').onsubmit = async event => {
     return toast('Chỉ trưởng phòng mới có thể đổi mật khẩu.');
   }
   const password = roomPasswordNew.value;
-  if (!password && currentRoomMeta.passwordHash && !confirm('Bỏ mật khẩu sẽ cho phép mọi người vào phòng mà không cần nhập mật khẩu. Tiếp tục?')) return;
+  if (!password && currentRoomMeta.passwordHash && !confirm(translatePhrase('Bỏ mật khẩu sẽ cho phép mọi người vào phòng mà không cần nhập mật khẩu. Tiếp tục?'))) return;
   try {
     const roomCode = roomPasswordTargetCode;
     const passwordHash = password ? await hashPassword(password) : null;
@@ -1108,7 +1441,10 @@ function notifyNewMessage(message,messageId) {
     isOwnMessage
   ) return;
   try {
-    const notification = new Notification(`${message.name || 'Người xem'} nhắn tin`, {
+    const notificationTitle = currentLanguage === 'en'
+      ? `${message.name || 'Viewer'} sent a message`
+      : `${message.name || 'Người xem'} nhắn tin`;
+    const notification = new Notification(notificationTitle, {
       body: (message.text || '').slice(0,160),
       tag: `chat-${currentRoomCode}-${messageId}`
     });
@@ -1267,7 +1603,7 @@ async function sendChat() {
   const input = document.getElementById('chat-input');
   const text = input.value.trim();
   if (!text || !currentRoomCode) return;
-  const now = new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+  const now = new Date().toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'vi-VN',{hour:'2-digit',minute:'2-digit'});
   const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
   const message = { name:currentProfile.displayName,text,time:now,color:hashColor(currentProfile.displayName),createdAt:serverTimestamp(),uid:currentUser.uid,vip:!!currentProfile.vip };
   if (replyDraft) message.replyTo = { messageId:replyDraft.messageId,name:replyDraft.name,text:replyDraft.text,uid:replyDraft.uid };
@@ -1427,7 +1763,7 @@ function escapeHtml(value) {
 
 function toast(message) {
   const element = document.getElementById('toast');
-  element.textContent = message;
+  element.textContent = translatePhrase(message);
   element.classList.add('show');
   clearTimeout(window.toastTimer);
   window.toastTimer = setTimeout(() => element.classList.remove('show'),1800);
@@ -1623,7 +1959,7 @@ document.getElementById('playlist-form').onsubmit = async event => {
 
 document.getElementById('playlist-delete').onclick = async () => {
   if (!canEditRoomContent() || !activePlaylistId) return;
-  if (!confirm('Xoá playlist này?')) return;
+  if (!confirm(translatePhrase('Xoá playlist này?'))) return;
   await remove(ref(database, `rooms/${currentRoomCode}/playlists/${activePlaylistId}`));
   activePlaylistId = '';
   closePlaylistModal();
@@ -1828,7 +2164,9 @@ function showPlaybackActivity(name,action) {
   if (action !== 'play' && action !== 'pause') return;
   clearTimeout(activityTimer);
   const notice = document.getElementById('playback-notice');
-  const actionText = action === 'play' ? 'đã phát' : 'đã tạm dừng';
+  const actionText = currentLanguage === 'en'
+    ? action === 'play' ? 'started playback' : 'paused playback'
+    : action === 'play' ? 'đã phát' : 'đã tạm dừng';
   notice.textContent = `${name || 'Người xem'} ${actionText}`;
   notice.classList.add('show');
   activityTimer = setTimeout(() => notice.classList.remove('show'),3000);
