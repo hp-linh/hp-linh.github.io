@@ -19,8 +19,13 @@
     body { margin:0; background:radial-gradient(circle at 75% 0%, rgba(255,77,103,.07), transparent 24rem), var(--bg); color:var(--text); font-family:"DM Sans",sans-serif; overflow:hidden; }
     button,input { font:inherit; }
     button { cursor:pointer; }
-    .app { height:100dvh; display:grid; grid-template-columns:minmax(0,1fr) 330px; grid-template-rows:minmax(0,1fr); }
+    .app { --sidebar-width:330px; height:100dvh; display:grid; grid-template-columns:minmax(0,1fr) 8px minmax(260px,var(--sidebar-width)); grid-template-rows:minmax(0,1fr); }
     .main { min-width:0; display:flex; flex-direction:column; }
+    .layout-splitter { position:relative; z-index:4; grid-column:2; grid-row:1; width:8px; height:100%; display:grid; place-items:center; border:0; padding:0; background:transparent; cursor:col-resize; touch-action:none; }
+    .layout-splitter::before { content:""; width:2px; height:36px; border-radius:2px; background:rgba(255,255,255,.2); transition:height .15s ease,background .15s ease; }
+    .layout-splitter:hover::before,.layout-splitter:focus-visible::before,.layout-splitter.dragging::before { height:54px; background:var(--accent); }
+    .layout-splitter:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+    body.layout-resizing { cursor:col-resize; user-select:none; }
     header { position:relative; z-index:2; height:68px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 24px; border-bottom:1px solid var(--line); }
     .brand { display:flex; align-items:center; gap:11px; font-family:"Manrope",sans-serif; font-weight:800; letter-spacing:-.4px; }
     .brand.clickable { cursor:pointer; }
@@ -279,7 +284,7 @@
     html[data-theme="pink"] .sidebar,html[data-theme="pink"] .lobby-shell,html[data-theme="pink"] .auth-card,html[data-theme="pink"] .pending-card,html[data-theme="pink"] .admin-card,html[data-theme="pink"] .modal,html[data-theme="pink"] .lobby-panel,html[data-theme="pink"] .room-item,html[data-theme="pink"] .chat-input-wrap,html[data-theme="pink"] .reaction-picker,html[data-theme="pink"] .chat-emoji-picker { background:var(--panel); }
     html[data-theme="red"] .sidebar,html[data-theme="red"] .lobby-shell,html[data-theme="red"] .auth-card,html[data-theme="red"] .pending-card,html[data-theme="red"] .admin-card,html[data-theme="red"] .modal,html[data-theme="red"] .lobby-panel,html[data-theme="red"] .room-item,html[data-theme="red"] .chat-input-wrap,html[data-theme="red"] .reaction-picker,html[data-theme="red"] .chat-emoji-picker { background:var(--panel); }
     html[data-event] body,html[data-event] .lobby-shell,html[data-event] .gate { background:var(--event-background); }
-    @media (max-width: 820px) { body { overflow:auto; } .app { min-height:100dvh; height:auto; grid-template-columns:1fr; grid-template-rows:minmax(360px,58dvh) minmax(320px,42dvh); } header { height:58px; padding:0 12px; } .stage { padding:10px 12px 6px; } .video-wrap { min-height:220px; } .player-controls { height:52px; } .sidebar { border-left:0; border-top:1px solid var(--line); } .status span:last-child { display:none; } .floating-reaction { right:20px; } .lobby-shell { height:auto; min-height:100dvh; overflow:visible; } .lobby-grid { grid-template-columns:1fr; } .lobby-header { padding:0 12px; } .lobby-content { padding:24px 12px 50px; } .birthday-button { width:38px; padding:0; } .birthday-button span { display:none; } #birthday-button-room { display:none; } }
+    @media (max-width: 820px) { body { overflow:auto; } .app { min-height:100dvh; height:auto; grid-template-columns:1fr; grid-template-rows:minmax(360px,58dvh) minmax(320px,42dvh); } .layout-splitter { display:none; } header { height:58px; padding:0 12px; } .stage { padding:10px 12px 6px; } .video-wrap { min-height:220px; } .player-controls { height:52px; } .sidebar { border-left:0; border-top:1px solid var(--line); } .status span:last-child { display:none; } .floating-reaction { right:20px; } .lobby-shell { height:auto; min-height:100dvh; overflow:visible; } .lobby-grid { grid-template-columns:1fr; } .lobby-header { padding:0 12px; } .lobby-content { padding:24px 12px 50px; } .birthday-button { width:38px; padding:0; } .birthday-button span { display:none; } #birthday-button-room { display:none; } }
   </style>
 </head>
 <body>
@@ -374,6 +379,7 @@
         </div>
       </section>
     </main>
+    <button id="layout-splitter" class="layout-splitter" type="button" role="separator" aria-label="Điều chỉnh kích thước khung chat" aria-controls="chat-panel" aria-orientation="vertical" aria-valuemin="260" aria-valuemax="640" aria-valuenow="330" title="Kéo để thay đổi kích thước khung chat"></button>
     <aside class="sidebar">
       <div class="room-head"><div><div class="room-name-row"><div id="room-name" class="room-name">Phòng xem</div><button id="rename-room-button" class="room-name-edit" title="Sửa tên phòng" hidden>✎</button></div><div class="member-count"><span id="member-count">1</span> online</div></div><div class="room-actions"><button id="room-password-button" class="btn" type="button" title="Xem hoặc đổi mật khẩu phòng" hidden>🔑</button><button id="delete-room-button" class="btn icon-btn" type="button" title="Xoá phòng" aria-label="Xoá phòng" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v7m6-7v7"/></svg></button><button class="copy-code" id="copy-room" title="Sao chép mã phòng"><span>Mã</span><b id="room-code">----</b></button></div></div>
       <div class="sidebar-tabs">

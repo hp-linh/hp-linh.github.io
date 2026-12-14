@@ -84,6 +84,12 @@ const joinPasswordModal = document.getElementById('join-password-modal');
 const themeSelects = [document.getElementById('theme-select-lobby'),document.getElementById('theme-select-room')];
 const chatFontSelect = document.getElementById('chat-font-select');
 const chatNotificationButton = document.getElementById('chat-notification-button');
+const layoutApp = roomView.querySelector('.app');
+const layoutSplitter = document.getElementById('layout-splitter');
+const sidebarWidthStorageKey = 'rap-dem-sidebar-width';
+const minSidebarWidth = 260;
+let sidebarWidth = Number(localStorage.getItem(sidebarWidthStorageKey)) || 330;
+let resizePointerId = null;
 const themeColors = { dark:'#090a10',light:'#eef1f5',blue:'#07111f',pink:'#1b0b14',red:'#190909' };
 const chatFontFamilies = {
   default: '"DM Sans",sans-serif',
@@ -91,6 +97,50 @@ const chatFontFamilies = {
   georgia: 'Georgia,serif',
   mono: '"Courier New",monospace'
 };
+
+function updateSidebarWidth(width,persist = false) {
+  const maxWidth = window.innerWidth <= 820 ? 640 : Math.max(minSidebarWidth,Math.min(640,window.innerWidth - 428));
+  sidebarWidth = Math.max(minSidebarWidth,Math.min(maxWidth,width));
+  layoutApp.style.setProperty('--sidebar-width',`${sidebarWidth}px`);
+  layoutSplitter.setAttribute('aria-valuenow',String(Math.round(sidebarWidth)));
+  layoutSplitter.setAttribute('aria-valuemax',String(Math.round(maxWidth)));
+  layoutSplitter.setAttribute('aria-valuetext',`Khung chat rộng ${Math.round(sidebarWidth)} pixel`);
+  if (persist) localStorage.setItem(sidebarWidthStorageKey,String(sidebarWidth));
+}
+
+function finishSidebarResize() {
+  if (resizePointerId === null) return;
+  resizePointerId = null;
+  layoutSplitter.classList.remove('dragging');
+  document.body.classList.remove('layout-resizing');
+  updateSidebarWidth(sidebarWidth,true);
+}
+
+layoutSplitter.addEventListener('pointerdown',event => {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  resizePointerId = event.pointerId;
+  layoutSplitter.setPointerCapture(event.pointerId);
+  layoutSplitter.classList.add('dragging');
+  document.body.classList.add('layout-resizing');
+});
+layoutSplitter.addEventListener('pointermove',event => {
+  if (resizePointerId === event.pointerId) {
+    updateSidebarWidth(window.innerWidth - event.clientX - layoutSplitter.offsetWidth / 2);
+  }
+});
+layoutSplitter.addEventListener('pointerup',finishSidebarResize);
+layoutSplitter.addEventListener('pointercancel',finishSidebarResize);
+layoutSplitter.addEventListener('keydown',event => {
+  if (event.key === 'ArrowLeft') updateSidebarWidth(sidebarWidth + 16,true);
+  else if (event.key === 'ArrowRight') updateSidebarWidth(sidebarWidth - 16,true);
+  else if (event.key === 'Home') updateSidebarWidth(minSidebarWidth,true);
+  else if (event.key === 'End') updateSidebarWidth(640,true);
+  else return;
+  event.preventDefault();
+});
+window.addEventListener('resize',() => updateSidebarWidth(sidebarWidth));
+updateSidebarWidth(sidebarWidth);
 
 function applyTheme(theme,save = true) {
   const selectedTheme = themeColors[theme] ? theme : 'dark';
@@ -1082,7 +1132,7 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
     const reactors = Object.entries(reactions?.[button.dataset.emoji] || {}).map(([reactorId,reactorName]) =>
       typeof reactorName === 'string' ? reactorName : roomMemberNames[reactorId] || 'Người xem (tên chưa lưu)'
     );
-    button.title = reactors.length ? `Thả bởi: ${[...new Set(reactors)].join(', ')}` : `React ${button.dataset.emoji}`;
+    button.title = reactors.length ? [...new Set(reactors)].join(', ') : `React ${button.dataset.emoji}`;
     button.onclick = () => reactToMessage(button.dataset.message,button.dataset.emoji);
   });
   const likeButton = row.querySelector('.message-like-button');
