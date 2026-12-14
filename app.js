@@ -183,7 +183,9 @@ const annualSeasonalEvents = [
   { id:'halloween',month:10,day:31,leadDays:30 },
   { id:'valentine',month:2,day:14,leadDays:7 },
   { id:'womens-day',month:3,day:8,leadDays:7 },
-  { id:'vietnamese-womens-day',month:10,day:20,leadDays:7 }
+  { id:'vietnamese-womens-day',month:10,day:20,leadDays:7 },
+  { id:'reunification-day',month:4,day:30,leadDays:7 },
+  { id:'national-day',month:9,day:2,leadDays:7 }
 ];
 const selectableSeasonalEvents = new Set([...annualSeasonalEvents.map(event => event.id),'tet','birthday']);
 const seasonalPreviewStorageKey = 'rap-dem-event-preview';
