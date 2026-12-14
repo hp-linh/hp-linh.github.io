@@ -64,6 +64,7 @@ let playlists = {};
 let activePlaylistId = '';
 let activePlaylistIndex = -1;
 let playlistAutoPlay = false;
+let playlistFailedItemKeys = new Set();
 let playlistShuffle = false;
 let historyItems = [];
 let roomMemberNames = {};
@@ -192,6 +193,18 @@ const englishTranslations = {
   'Chưa có playlist nào.':'No playlists yet.',
   'Không có video phù hợp.':'No matching videos.',
   'Xoá khỏi playlist':'Remove from playlist',
+  'Phát video':'Play video',
+  'Sửa tên video':'Rename video',
+  'Tên playlist':'Playlist name',
+  'Tên video':'Video name',
+  'Đã cập nhật tên video.':'Video name updated.',
+  'Không thể cập nhật tên video.':'Could not rename the video.',
+  'Playlist này chưa có video.':'This playlist has no videos.',
+  'Không thể xoá video khỏi playlist.':'Could not remove the video from the playlist.',
+  'Không thể xoá playlist.':'Could not delete the playlist.',
+  'Không thể tự phát video trong playlist.':'Could not autoplay the playlist video.',
+  'Không thể phát video nào trong playlist.':'Could not play any videos in this playlist.',
+  'Video lỗi, đang chuyển sang video tiếp theo.':'Video failed. Skipping to the next one.',
   'Chưa có lịch sử phát.':'No playback history yet.',
   'Luồng trực tiếp':'Live stream',
   'Quản trị tài khoản':'Account administration',
@@ -1072,6 +1085,7 @@ function enterRoom(code) {
   activePlaylistId = '';
   activePlaylistIndex = -1;
   playlistAutoPlay = false;
+  playlistFailedItemKeys = new Set();
   historyItems = [];
   document.getElementById('room-code').textContent = code;
   document.getElementById('messages').innerHTML = '<div class="system-message">Tin nhắn được lưu trong phòng</div>';
@@ -1907,7 +1921,7 @@ function renderPlaylistItems() {
   playlistShuffle = !!playlist.shuffle;
   document.getElementById('playlist-shuffle-button').classList.toggle('primary',playlistShuffle);
 
-  const items = Object.entries(playlist.items || {}).map(([id,item]) => ({ id,...item }));
+  const items = Object.entries(playlist.items || {}).map(([itemKey,item]) => ({ ...item,itemKey }));
   const visibleItems = items.filter(item => (item.title || item.url || '').toLowerCase().includes(search));
   if (!visibleItems.length) {
     list.innerHTML = '<div class="playlist-empty">Không có video phù hợp.</div>';
@@ -1919,18 +1933,19 @@ function renderPlaylistItems() {
     const thumb = item.type === 'youtube'
       ? `<img class="playlist-thumb" src="https://i.ytimg.com/vi/${encodeURIComponent(item.id)}/mqdefault.jpg" alt="">`
       : '<div class="playlist-thumb">HLS</div>';
-    return `<div class="playlist-item" data-item-id="${escapeHtml(item.id)}">
+    return `<div class="playlist-item" data-item-key="${escapeHtml(item.itemKey)}">
       ${thumb}
-      <button class="playlist-info playlist-play-item" data-item-id="${escapeHtml(item.id)}" style="border:0;background:transparent;color:inherit;padding:0;text-align:left">
+      <button class="playlist-info playlist-play-item" data-item-key="${escapeHtml(item.itemKey)}" type="button" style="border:0;background:transparent;color:inherit;padding:0;text-align:left">
         <div class="playlist-title">${escapeHtml(item.title || 'Video')}</div>
         <div class="playlist-url">${escapeHtml(item.url || '')}</div>
       </button>
-      <div class="playlist-item-actions">${canEdit ? `<button class="playlist-item-btn playlist-remove-item" data-item-id="${escapeHtml(item.id)}" title="Xoá khỏi playlist">×</button>` : ''}</div>
+      <div class="playlist-item-actions"><button class="playlist-item-btn playlist-play-button" data-item-key="${escapeHtml(item.itemKey)}" type="button" title="Phát video" aria-label="Phát video">▶</button>${canEdit ? `<button class="playlist-item-btn playlist-rename-item" data-item-key="${escapeHtml(item.itemKey)}" type="button" title="Sửa tên video" aria-label="Sửa tên video">✎</button><button class="playlist-item-btn playlist-remove-item" data-item-key="${escapeHtml(item.itemKey)}" type="button" title="Xoá khỏi playlist" aria-label="Xoá khỏi playlist">×</button>` : ''}</div>
     </div>`;
   }).join('');
 
-  list.querySelectorAll('.playlist-play-item').forEach(button => button.onclick = () => playPlaylistItem(activePlaylistId,button.dataset.itemId));
-  list.querySelectorAll('.playlist-remove-item').forEach(button => button.onclick = () => removeItemFromPlaylist(activePlaylistId,button.dataset.itemId));
+  list.querySelectorAll('.playlist-play-item,.playlist-play-button').forEach(button => button.onclick = () => playPlaylistItem(activePlaylistId,button.dataset.itemKey));
+  list.querySelectorAll('.playlist-rename-item').forEach(button => button.onclick = () => openRenamePlaylistItem(activePlaylistId,button.dataset.itemKey));
+  list.querySelectorAll('.playlist-remove-item').forEach(button => button.onclick = () => removeItemFromPlaylist(activePlaylistId,button.dataset.itemKey));
 }
 
 async function addItemToPlaylist(playlistId,media,url) {
@@ -1941,45 +1956,87 @@ async function addItemToPlaylist(playlistId,media,url) {
 
 async function removeItemFromPlaylist(playlistId,itemId) {
   if (!canEditRoomContent()) return toast('Chỉ trưởng phòng hoặc admin mới sửa playlist.');
-  await remove(ref(database, `rooms/${currentRoomCode}/playlists/${playlistId}/items/${itemId}`));
+  try {
+    await remove(ref(database, `rooms/${currentRoomCode}/playlists/${playlistId}/items/${itemId}`));
+  } catch (error) {
+    console.error(error);
+    toast('Không thể xoá video khỏi playlist.');
+  }
 }
 
 async function playPlaylistItem(playlistId,itemId) {
   const playlist = playlists[playlistId];
-  const items = Object.entries(playlist?.items || {}).map(([id,item]) => ({ id,...item }));
-  const index = items.findIndex(item => item.id === itemId);
+  const items = Object.entries(playlist?.items || {}).map(([itemKey,item]) => ({ ...item,itemKey }));
+  const index = items.findIndex(item => item.itemKey === itemId);
   if (index < 0) return;
   activePlaylistId = playlistId;
   activePlaylistIndex = index;
-  playlistAutoPlay = true;
-  loadMedia(items[index],true);
+  playlistFailedItemKeys.clear();
+  playPlaylistMedia(items[index]);
 }
 
 function getPlaylistItems() {
   const playlist = activePlaylistId ? playlists[activePlaylistId] : null;
-  return Object.entries(playlist?.items || {}).map(([id,item]) => ({ id,...item }));
+  return Object.entries(playlist?.items || {}).map(([itemKey,item]) => ({ ...item,itemKey }));
 }
 
 async function playPlaylistNext(skipCurrent = false) {
   if (!activePlaylistId || !playlists[activePlaylistId]) return;
   const items = getPlaylistItems();
-  if (!items.length) return;
+  if (!items.length) return toast('Playlist này chưa có video.');
   let nextIndex;
+  const availableItems = items.filter(item => !playlistFailedItemKeys.has(item.itemKey));
+  if (!availableItems.length) {
+    playlistAutoPlay = false;
+    return toast('Không thể phát video nào trong playlist.');
+  }
   if (playlists[activePlaylistId].shuffle) {
-    if (items.length === 1) nextIndex = 0;
-    else {
-      do nextIndex = Math.floor(Math.random() * items.length);
-      while (nextIndex === activePlaylistIndex);
-    }
+    const candidates = availableItems.filter(item => item.itemKey !== items[activePlaylistIndex]?.itemKey);
+    const selection = candidates.length ? candidates : availableItems;
+    nextIndex = items.findIndex(item => item.itemKey === selection[Math.floor(Math.random() * selection.length)].itemKey);
   } else {
-    nextIndex = skipCurrent
+    const startIndex = skipCurrent
       ? (activePlaylistIndex >= 0 ? activePlaylistIndex + 1 : 0)
       : (activePlaylistIndex >= 0 ? activePlaylistIndex : 0);
-    if (nextIndex >= items.length) nextIndex = 0;
+    nextIndex = -1;
+    for (let offset = 0; offset < items.length; offset++) {
+      const index = (startIndex + offset) % items.length;
+      if (!playlistFailedItemKeys.has(items[index].itemKey)) {
+        nextIndex = index;
+        break;
+      }
+    }
+    if (nextIndex < 0) {
+      playlistAutoPlay = false;
+      return toast('Không thể phát video nào trong playlist.');
+    }
   }
   activePlaylistIndex = nextIndex;
+  playPlaylistMedia(items[nextIndex]);
+}
+
+function playPlaylistMedia(media) {
   playlistAutoPlay = true;
-  loadMedia(items[nextIndex],true);
+  if (media.type === 'youtube' && !window.ytReady) window.pendingYouTubeAutoplay = true;
+  loadMedia(media,true);
+  if (media.type === 'youtube') {
+    if (window.ytReady && window.ytPlayer) window.ytPlayer.loadVideoById(media.id);
+    return;
+  }
+  const playRequest = document.getElementById('hls-video').play();
+  if (playRequest && typeof playRequest.catch === 'function') {
+    playRequest.catch(error => {
+      console.error(error);
+      toast('Không thể tự phát video trong playlist.');
+    });
+  }
+}
+
+function skipFailedPlaylistItem() {
+  if (!playlistAutoPlay || activePlaylistIndex < 0) return;
+  const item = getPlaylistItems()[activePlaylistIndex];
+  if (item) playlistFailedItemKeys.add(item.itemKey);
+  playPlaylistNext(true);
 }
 
 function setHistory(media) {
@@ -2010,6 +2067,7 @@ document.getElementById('create-playlist-button').onclick = () => {
   if (!canEditRoomContent()) return toast('Chỉ trưởng phòng hoặc admin mới tạo playlist.');
   document.getElementById('playlist-modal-title').textContent = 'Tạo playlist';
   document.getElementById('playlist-name').value = '';
+  document.getElementById('playlist-name-label').textContent = translatePhrase('Tên playlist');
   document.getElementById('playlist-delete').hidden = true;
   playlistModal.dataset.mode = 'create';
   playlistModal.classList.add('open');
@@ -2019,9 +2077,25 @@ document.getElementById('create-playlist-button').onclick = () => {
 document.getElementById('playlist-settings-button').onclick = () => {
   if (!canEditRoomContent() || !activePlaylistId) return;
   document.getElementById('playlist-modal-title').textContent = 'Sửa playlist';
+  document.getElementById('playlist-name-label').textContent = translatePhrase('Tên playlist');
   document.getElementById('playlist-name').value = playlists[activePlaylistId]?.name || '';
   document.getElementById('playlist-delete').hidden = false;
   playlistModal.dataset.mode = 'edit';
+  playlistModal.classList.add('open');
+  document.getElementById('playlist-name').focus();
+};
+
+function openRenamePlaylistItem(playlistId,itemId) {
+  if (!canEditRoomContent()) return toast('Chỉ trưởng phòng hoặc admin mới sửa playlist.');
+  const item = playlists[playlistId]?.items?.[itemId];
+  if (!item) return;
+  document.getElementById('playlist-modal-title').textContent = translatePhrase('Sửa tên video');
+  document.getElementById('playlist-name-label').textContent = translatePhrase('Tên video');
+  document.getElementById('playlist-name').value = item.title || 'Video';
+  document.getElementById('playlist-delete').hidden = true;
+  playlistModal.dataset.mode = 'rename-item';
+  playlistModal.dataset.playlistId = playlistId;
+  playlistModal.dataset.itemId = itemId;
   playlistModal.classList.add('open');
   document.getElementById('playlist-name').focus();
 };
@@ -2040,6 +2114,12 @@ document.getElementById('playlist-form').onsubmit = async event => {
       const playlistRef = push(ref(database, `rooms/${currentRoomCode}/playlists`));
       await set(playlistRef,{ name,shuffle:false,items:{} });
       activePlaylistId = playlistRef.key;
+    } else if (playlistModal.dataset.mode === 'rename-item') {
+      const playlistId = playlistModal.dataset.playlistId;
+      const itemId = playlistModal.dataset.itemId;
+      if (!playlistId || !itemId || !playlists[playlistId]?.items?.[itemId]) return toast('Không tìm thấy video trong playlist.');
+      await update(ref(database, `rooms/${currentRoomCode}/playlists/${playlistId}/items/${itemId}`),{ title:name });
+      toast('Đã cập nhật tên video.');
     } else if (activePlaylistId) {
       await update(ref(database, `rooms/${currentRoomCode}/playlists/${activePlaylistId}`),{ name });
     }
@@ -2053,13 +2133,21 @@ document.getElementById('playlist-form').onsubmit = async event => {
 document.getElementById('playlist-delete').onclick = async () => {
   if (!canEditRoomContent() || !activePlaylistId) return;
   if (!confirm(translatePhrase('Xoá playlist này?'))) return;
-  await remove(ref(database, `rooms/${currentRoomCode}/playlists/${activePlaylistId}`));
-  activePlaylistId = '';
-  closePlaylistModal();
+  const playlistId = activePlaylistId;
+  try {
+    await remove(ref(database, `rooms/${currentRoomCode}/playlists/${playlistId}`));
+    activePlaylistId = '';
+    closePlaylistModal();
+  } catch (error) {
+    console.error(error);
+    toast('Không thể xoá playlist.');
+  }
 };
 
 document.getElementById('playlist-first-button').onclick = async () => {
   if (!activePlaylistId) return toast('Hãy chọn một playlist.');
+  activePlaylistIndex = -1;
+  playlistFailedItemKeys.clear();
   await playPlaylistNext(false);
 };
 document.getElementById('playlist-next-button').onclick = async () => {
@@ -2070,7 +2158,12 @@ document.getElementById('playlist-shuffle-button').onclick = async () => {
   if (!activePlaylistId) return toast('Hãy chọn một playlist.');
   if (!canEditRoomContent()) return toast('Chỉ trưởng phòng hoặc admin mới bật shuffle.');
   const nextShuffle = !playlists[activePlaylistId]?.shuffle;
-  await update(ref(database, `rooms/${currentRoomCode}/playlists/${activePlaylistId}`),{ shuffle:nextShuffle });
+  try {
+    await update(ref(database, `rooms/${currentRoomCode}/playlists/${activePlaylistId}`),{ shuffle:nextShuffle });
+  } catch (error) {
+    console.error(error);
+    toast('Không thể lưu playlist.');
+  }
 };
 
 const mediaModal = document.getElementById('media-modal');
@@ -2121,6 +2214,7 @@ function clearMediaPlayer() {
   currentMedia = null;
   playlistAutoPlay = false;
   window.pendingYouTubeId = null;
+  window.pendingYouTubeAutoplay = false;
 
   if (window.ytReady && window.ytPlayer) {
     try {
@@ -2141,6 +2235,7 @@ function clearMediaPlayer() {
   video.onpause = null;
   video.onseeked = null;
   video.onended = null;
+  video.onerror = null;
   video.pause();
   video.removeAttribute('src');
   video.load();
@@ -2160,7 +2255,7 @@ function loadYouTube(id) {
 }
 
 window.onYouTubeIframeAPIReady = function () {
-  window.ytPlayer = new YT.Player('player',{videoId:window.pendingYouTubeId || '',host:'https://www.youtube-nocookie.com',playerVars:{autoplay:0,controls:1,rel:0,modestbranding:1,enablejsapi:1,fs:0},events:{onReady:()=>{window.ytReady=true;if(window.pendingYouTubeId) window.ytPlayer.cueVideoById(window.pendingYouTubeId);},onStateChange:onYouTubeStateChange}});
+  window.ytPlayer = new YT.Player('player',{videoId:window.pendingYouTubeId || '',host:'https://www.youtube-nocookie.com',playerVars:{autoplay:0,controls:1,rel:0,modestbranding:1,enablejsapi:1,fs:0},events:{onReady:()=>{window.ytReady=true;if(window.pendingYouTubeId){const id=window.pendingYouTubeId;window.pendingYouTubeId=null;if(window.pendingYouTubeAutoplay){window.pendingYouTubeAutoplay=false;window.ytPlayer.loadVideoById(id);}else window.ytPlayer.cueVideoById(id);}},onStateChange:onYouTubeStateChange,onError:()=>{if(playlistAutoPlay){toast('Video lỗi, đang chuyển sang video tiếp theo.');skipFailedPlaylistItem();}}}});
 };
 
 function onYouTubeStateChange(event) {
@@ -2172,15 +2267,16 @@ function onYouTubeStateChange(event) {
   } else if (event.data === YT.PlayerState.PAUSED) {
     broadcastSync('pause');
   } else if (event.data === YT.PlayerState.ENDED) {
-    if (playlistAutoPlay && canEditRoomContent()) playPlaylistNext(true);
+    if (playlistAutoPlay) playPlaylistNext(true);
   } else if ([100,101,150].includes(event.data)) {
-    if (playlistAutoPlay && canEditRoomContent()) playPlaylistNext(true);
+    if (playlistAutoPlay) skipFailedPlaylistItem();
   }
 }
 
 function loadHLS(url) {
   document.getElementById('player').style.display = 'none';
   const video = document.getElementById('hls-video');
+  video.onerror = null;
   video.style.display = 'block';
   if (window.hls) window.hls.destroy();
   if (window.Hls && Hls.isSupported()) {
@@ -2190,17 +2286,24 @@ function loadHLS(url) {
     window.hls.on(Hls.Events.ERROR,(event,data) => {
       if (!data.fatal) return;
       toast('Không thể phát luồng này, đang chuyển video tiếp theo');
-      if (playlistAutoPlay && canEditRoomContent()) playPlaylistNext(true);
+      if (playlistAutoPlay) skipFailedPlaylistItem();
     });
   } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
     video.src = url;
+    video.onerror = () => {
+      if (playlistAutoPlay) {
+        toast('Không thể phát luồng này, đang chuyển video tiếp theo');
+        skipFailedPlaylistItem();
+      }
+    };
   } else {
     toast('Trình duyệt không hỗ trợ M3U8');
+    if (playlistAutoPlay) skipFailedPlaylistItem();
   }
   video.onplay = () => { if (!isApplyingRemote) broadcastSync('play'); };
   video.onpause = () => { if (!isApplyingRemote) broadcastSync('pause'); };
   video.onseeked = () => { if (!isApplyingRemote) scheduleSync(); };
-  video.onended = () => { if (playlistAutoPlay && canEditRoomContent()) playPlaylistNext(true); };
+  video.onended = () => { if (playlistAutoPlay) playPlaylistNext(true); };
 }
 
 function writeState(values) {
