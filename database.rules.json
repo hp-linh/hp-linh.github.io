@@ -48,27 +48,40 @@
     },
     "rooms": {
       "$room": {
-        ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
         ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (root.child('users/' + auth.uid + '/role').val() == 'admin' || !data.exists() || (root.child('users/' + auth.uid + '/role').val() != 'moderator' && data.child('meta/creatorUid').val() == auth.uid))",
         "meta": {
+          ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
           ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (root.child('users/' + auth.uid + '/role').val() == 'admin' || !data.exists() || (root.child('users/' + auth.uid + '/role').val() != 'moderator' && data.child('creatorUid').val() == auth.uid))"
         },
         "state": {
+          ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
           ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true"
         },
         "messages": {
+          ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
           ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true"
         },
         "playlists": {
-          ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
-          ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (root.child('users/' + auth.uid + '/role').val() == 'admin' || (root.child('users/' + auth.uid + '/role').val() != 'moderator' && data.parent().child('meta/creatorUid').val() == auth.uid))"
+          ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && root.child('rooms/' + $room + '/meta/creatorUid').val() == auth.uid",
+          "public": {
+            ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
+            ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (root.child('users/' + auth.uid + '/role').val() == 'admin' || (root.child('users/' + auth.uid + '/role').val() != 'moderator' && root.child('rooms/' + $room + '/meta/creatorUid').val() == auth.uid))"
+          },
+          "private": {
+            "$uid": {
+              ".read": "auth != null && auth.uid == $uid && root.child('users/' + auth.uid + '/approved').val() == true && root.child('rooms/' + $room + '/meta/creatorUid').val() == auth.uid",
+              ".write": "auth != null && auth.uid == $uid && root.child('users/' + auth.uid + '/approved').val() == true && root.child('rooms/' + $room + '/meta/creatorUid').val() == auth.uid"
+            }
+          }
         },
         "members": {
+          ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
           "$uid": {
             ".write": "auth != null && auth.uid == $uid && root.child('users/' + auth.uid + '/approved').val() == true"
           }
         },
         "reactions": {
+          ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
           ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true"
         }
       }

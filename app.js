@@ -61,6 +61,8 @@ let isApplyingRemote = false;
 let syncTimer = null;
 let activityTimer = null;
 let playlists = {};
+let playlistPaths = {};
+let playlistSourceIds = {};
 let activePlaylistId = '';
 let activePlaylistIndex = -1;
 let playlistAutoPlay = false;
@@ -300,6 +302,10 @@ const englishTranslations = {
   'Hãy chọn một playlist.':'Select a playlist.',
   'Không thể lưu playlist.':'Could not save the playlist.',
   'Xoá playlist này?':'Delete this playlist?',
+  'Chế độ hiển thị':'Visibility',
+  'Riêng tư (chỉ chủ phòng)':'Private (room owner only)',
+  'Công khai (mọi người)':'Public (everyone)',
+  'Không thể tải playlist.':'Could not load playlists.',
   'Xoá phòng này? Tin nhắn và video sẽ bị xoá.':'Delete this room? Messages and videos will be deleted.',
   'Chưa nhận diện được liên kết video':'Could not recognize the video link.',
   'Không thể phát luồng này, đang chuyển video tiếp theo':'Could not play this stream. Skipping to the next video.',
@@ -980,7 +986,7 @@ document.getElementById('create-room-form').onsubmit = async event => {
     let code = '';
     for (let attempt = 0; attempt < 8; attempt++) {
       code = Math.random().toString(36).slice(2,8).toUpperCase();
-      const exists = await get(ref(database, `rooms/${code}`));
+      const exists = await get(ref(database, `rooms/${code}/meta`));
       if (!exists.exists()) break;
       code = '';
     }
@@ -1082,6 +1088,8 @@ function enterRoom(code) {
   document.getElementById('reply-preview').hidden = true;
   document.getElementById('fullscreen-messages').replaceChildren();
   playlists = {};
+  playlistPaths = {};
+  playlistSourceIds = {};
   activePlaylistId = '';
   activePlaylistIndex = -1;
   playlistAutoPlay = false;
@@ -1098,7 +1106,8 @@ function enterRoom(code) {
   const messagesRef = ref(database, `rooms/${code}/messages`);
   const membersRef = ref(database, `rooms/${code}/members`);
   const reactionsRef = ref(database, `rooms/${code}/reactions`);
-  const playlistsRef = ref(database, `rooms/${code}/playlists`);
+  let playlistListenerPath = '';
+  let playlistUnsubscribe = null;
 
   roomListeners.push(onValue(metaRef, snapshot => {
     currentRoomMeta = snapshot.val();
@@ -1114,6 +1123,21 @@ function enterRoom(code) {
     document.getElementById('rename-room-button').hidden = !canRenameRoom;
     document.getElementById('delete-room-button').hidden = !canDeleteRoom;
     document.getElementById('room-password-button').hidden = !canManageRoom;
+    const canReadPrivatePlaylists = currentRoomMeta.creatorUid === currentUser.uid;
+    const playlistPath = canReadPrivatePlaylists
+      ? `rooms/${code}/playlists`
+      : `rooms/${code}/playlists/public`;
+    if (playlistPath !== playlistListenerPath) {
+      if (playlistUnsubscribe) playlistUnsubscribe();
+      playlistListenerPath = playlistPath;
+      playlistUnsubscribe = onValue(ref(database,playlistPath),playlistSnapshot => {
+        renderPlaylists(playlistSnapshot,canReadPrivatePlaylists);
+      },error => {
+        console.error(error);
+        toast('Không thể tải playlist.');
+      });
+      roomListeners.push(playlistUnsubscribe);
+    }
   }));
 
   roomListeners.push(onValue(stateRef, snapshot => {
@@ -1129,7 +1153,6 @@ function enterRoom(code) {
 
   roomListeners.push(onValue(messagesRef, renderMessages));
   roomListeners.push(onValue(membersRef, renderOnlineMembers));
-  roomListeners.push(onValue(playlistsRef, renderPlaylists));
   roomListeners.push(onValue(reactionsRef, snapshot => {
     const isInitial = !reactionsInitialized;
     snapshot.forEach(child => {
@@ -1889,8 +1912,37 @@ function canEditRoomContent() {
   return currentProfile?.role === 'admin' || (currentProfile?.role !== 'moderator' && currentRoomMeta?.creatorUid === currentUser?.uid);
 }
 
-function renderPlaylists(snapshot) {
-  playlists = snapshot.val() || {};
+function playlistClientId(visibility,id,legacy = false) {
+  return `${legacy ? 'legacy' : visibility}:${id}`;
+}
+
+function renderPlaylists(snapshot,isRoomOwner = false) {
+  const data = snapshot.val() || {};
+  const roomPlaylistPath = `rooms/${currentRoomCode}/playlists`;
+  playlists = {};
+  playlistPaths = {};
+  playlistSourceIds = {};
+  const addPlaylist = (id,playlist,visibility,storagePath,legacy = false) => {
+    const clientId = playlistClientId(visibility,id,legacy);
+    playlists[clientId] = { ...playlist,visibility };
+    playlistPaths[clientId] = `${roomPlaylistPath}/${storagePath}`;
+    playlistSourceIds[clientId] = id;
+  };
+  if (isRoomOwner) {
+    Object.entries(data.public || {}).forEach(([id,playlist]) => {
+      addPlaylist(id,playlist,'public',`public/${id}`);
+    });
+    Object.entries(data.private?.[currentUser.uid] || {}).forEach(([id,playlist]) => {
+      addPlaylist(id,playlist,'private',`private/${currentUser.uid}/${id}`);
+    });
+    Object.entries(data).forEach(([id,playlist]) => {
+      if (id !== 'public' && id !== 'private') addPlaylist(id,playlist,'private',id,true);
+    });
+  } else {
+    Object.entries(data).forEach(([id,playlist]) => {
+      addPlaylist(id,playlist,'public',`public/${id}`);
+    });
+  }
   const select = document.getElementById('playlist-select');
   const mediaSelect = document.getElementById('media-playlist');
   const canEdit = canEditRoomContent();
@@ -1949,15 +2001,16 @@ function renderPlaylistItems() {
 }
 
 async function addItemToPlaylist(playlistId,media,url) {
-  if (!playlistId || !playlists[playlistId]) return;
-  const itemRef = push(ref(database, `rooms/${currentRoomCode}/playlists/${playlistId}/items`));
+  if (!playlistId || !playlists[playlistId] || !playlistPaths[playlistId]) return;
+  const itemRef = push(ref(database, `${playlistPaths[playlistId]}/items`));
   await set(itemRef,{ ...media,url,title:media.title || 'Video',addedAt:serverTimestamp() });
 }
 
 async function removeItemFromPlaylist(playlistId,itemId) {
   if (!canEditRoomContent()) return toast('Chỉ trưởng phòng hoặc admin mới sửa playlist.');
+  if (!playlistPaths[playlistId]) return;
   try {
-    await remove(ref(database, `rooms/${currentRoomCode}/playlists/${playlistId}/items/${itemId}`));
+    await remove(ref(database, `${playlistPaths[playlistId]}/items/${itemId}`));
   } catch (error) {
     console.error(error);
     toast('Không thể xoá video khỏi playlist.');
@@ -2059,6 +2112,18 @@ document.getElementById('playlist-select').onchange = event => {
 document.getElementById('playlist-search').oninput = renderPlaylistItems;
 
 const playlistModal = document.getElementById('playlist-modal');
+const playlistVisibilitySelect = document.getElementById('playlist-visibility');
+const privatePlaylistOption = playlistVisibilitySelect.querySelector('option[value="private"]');
+
+function canManagePrivatePlaylists() {
+  return currentRoomMeta?.creatorUid === currentUser?.uid;
+}
+
+function playlistCollectionPath(visibility) {
+  const root = `rooms/${currentRoomCode}/playlists`;
+  return visibility === 'public' ? `${root}/public` : `${root}/private/${currentUser.uid}`;
+}
+
 function closePlaylistModal() {
   playlistModal.classList.remove('open');
 }
@@ -2068,6 +2133,9 @@ document.getElementById('create-playlist-button').onclick = () => {
   document.getElementById('playlist-modal-title').textContent = 'Tạo playlist';
   document.getElementById('playlist-name').value = '';
   document.getElementById('playlist-name-label').textContent = translatePhrase('Tên playlist');
+  privatePlaylistOption.hidden = !canManagePrivatePlaylists();
+  playlistVisibilitySelect.value = canManagePrivatePlaylists() ? 'private' : 'public';
+  document.getElementById('playlist-visibility-field').hidden = false;
   document.getElementById('playlist-delete').hidden = true;
   playlistModal.dataset.mode = 'create';
   playlistModal.classList.add('open');
@@ -2079,6 +2147,9 @@ document.getElementById('playlist-settings-button').onclick = () => {
   document.getElementById('playlist-modal-title').textContent = 'Sửa playlist';
   document.getElementById('playlist-name-label').textContent = translatePhrase('Tên playlist');
   document.getElementById('playlist-name').value = playlists[activePlaylistId]?.name || '';
+  privatePlaylistOption.hidden = !canManagePrivatePlaylists();
+  playlistVisibilitySelect.value = playlists[activePlaylistId]?.visibility || 'private';
+  document.getElementById('playlist-visibility-field').hidden = !canManagePrivatePlaylists();
   document.getElementById('playlist-delete').hidden = false;
   playlistModal.dataset.mode = 'edit';
   playlistModal.classList.add('open');
@@ -2092,6 +2163,7 @@ function openRenamePlaylistItem(playlistId,itemId) {
   document.getElementById('playlist-modal-title').textContent = translatePhrase('Sửa tên video');
   document.getElementById('playlist-name-label').textContent = translatePhrase('Tên video');
   document.getElementById('playlist-name').value = item.title || 'Video';
+  document.getElementById('playlist-visibility-field').hidden = true;
   document.getElementById('playlist-delete').hidden = true;
   playlistModal.dataset.mode = 'rename-item';
   playlistModal.dataset.playlistId = playlistId;
@@ -2111,17 +2183,29 @@ document.getElementById('playlist-form').onsubmit = async event => {
   if (!name) return toast('Vui lòng nhập tên playlist.');
   try {
     if (playlistModal.dataset.mode === 'create') {
-      const playlistRef = push(ref(database, `rooms/${currentRoomCode}/playlists`));
-      await set(playlistRef,{ name,shuffle:false,items:{} });
-      activePlaylistId = playlistRef.key;
+      const visibility = canManagePrivatePlaylists() ? playlistVisibilitySelect.value : 'public';
+      const playlistRef = push(ref(database,playlistCollectionPath(visibility)));
+      await set(playlistRef,{ name,visibility,shuffle:false,items:{} });
+      activePlaylistId = playlistClientId(visibility,playlistRef.key);
     } else if (playlistModal.dataset.mode === 'rename-item') {
       const playlistId = playlistModal.dataset.playlistId;
       const itemId = playlistModal.dataset.itemId;
       if (!playlistId || !itemId || !playlists[playlistId]?.items?.[itemId]) return toast('Không tìm thấy video trong playlist.');
-      await update(ref(database, `rooms/${currentRoomCode}/playlists/${playlistId}/items/${itemId}`),{ title:name });
+      await update(ref(database, `${playlistPaths[playlistId]}/items/${itemId}`),{ title:name });
       toast('Đã cập nhật tên video.');
     } else if (activePlaylistId) {
-      await update(ref(database, `rooms/${currentRoomCode}/playlists/${activePlaylistId}`),{ name });
+      const playlist = playlists[activePlaylistId];
+      const oldPath = playlistPaths[activePlaylistId];
+      const sourceId = playlistSourceIds[activePlaylistId];
+      const visibility = canManagePrivatePlaylists() ? playlistVisibilitySelect.value : 'public';
+      const newPath = `${playlistCollectionPath(visibility)}/${sourceId}`;
+      const updatedPlaylist = { ...playlist,name,visibility };
+      if (newPath !== oldPath) {
+        await update(ref(database),{ [oldPath]:null,[newPath]:updatedPlaylist });
+        activePlaylistId = playlistClientId(visibility,sourceId);
+      } else {
+        await update(ref(database,oldPath),{ name,visibility });
+      }
     }
     closePlaylistModal();
   } catch (error) {
@@ -2135,7 +2219,7 @@ document.getElementById('playlist-delete').onclick = async () => {
   if (!confirm(translatePhrase('Xoá playlist này?'))) return;
   const playlistId = activePlaylistId;
   try {
-    await remove(ref(database, `rooms/${currentRoomCode}/playlists/${playlistId}`));
+    await remove(ref(database,playlistPaths[playlistId]));
     activePlaylistId = '';
     closePlaylistModal();
   } catch (error) {
@@ -2159,7 +2243,7 @@ document.getElementById('playlist-shuffle-button').onclick = async () => {
   if (!canEditRoomContent()) return toast('Chỉ trưởng phòng hoặc admin mới bật shuffle.');
   const nextShuffle = !playlists[activePlaylistId]?.shuffle;
   try {
-    await update(ref(database, `rooms/${currentRoomCode}/playlists/${activePlaylistId}`),{ shuffle:nextShuffle });
+    await update(ref(database,playlistPaths[activePlaylistId]),{ shuffle:nextShuffle });
   } catch (error) {
     console.error(error);
     toast('Không thể lưu playlist.');
