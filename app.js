@@ -1086,26 +1086,47 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
     button.onclick = () => reactToMessage(button.dataset.message,button.dataset.emoji);
   });
   const likeButton = row.querySelector('.message-like-button');
+  let pickerCloseTimer = null;
+  const setPickerOpen = isOpen => {
+    clearTimeout(pickerCloseTimer);
+    if (isOpen) {
+      messagesContainer.querySelectorAll('.message.reaction-picker-open').forEach(openMessage => {
+        openMessage.classList.remove('reaction-picker-open');
+        openMessage.querySelector('.message-like-button')?.setAttribute('aria-expanded','false');
+      });
+    }
+    row.classList.toggle('reaction-picker-open',isOpen);
+    likeButton.setAttribute('aria-expanded',String(isOpen));
+  };
+  const schedulePickerClose = () => {
+    clearTimeout(pickerCloseTimer);
+    pickerCloseTimer = setTimeout(() => setPickerOpen(false),180);
+  };
+  likeButton.addEventListener('pointerenter',event => {
+    if (event.pointerType === 'mouse' || event.pointerType === 'pen') setPickerOpen(true);
+  });
+  likeButton.addEventListener('pointerleave',event => {
+    if (event.pointerType === 'mouse' || event.pointerType === 'pen') schedulePickerClose();
+  });
+  const reactionPicker = row.querySelector('.message-reactions');
+  reactionPicker.addEventListener('pointerenter',event => {
+    if (event.pointerType === 'mouse' || event.pointerType === 'pen') clearTimeout(pickerCloseTimer);
+  });
+  reactionPicker.addEventListener('pointerleave',event => {
+    if (event.pointerType === 'mouse' || event.pointerType === 'pen') schedulePickerClose();
+  });
   likeButton.onclick = event => {
     event.stopPropagation();
-    const shouldOpen = !row.classList.contains('reaction-picker-open');
-    messagesContainer.querySelectorAll('.message.reaction-picker-open').forEach(openMessage => {
-      openMessage.classList.remove('reaction-picker-open');
-      openMessage.querySelector('.message-like-button')?.setAttribute('aria-expanded','false');
-    });
-    row.classList.toggle('reaction-picker-open',shouldOpen);
-    likeButton.setAttribute('aria-expanded',String(shouldOpen));
+    setPickerOpen(true);
   };
   row.querySelectorAll('.message-reaction').forEach(button => {
     button.addEventListener('click',() => {
-      row.classList.remove('reaction-picker-open');
-      likeButton.setAttribute('aria-expanded','false');
+      setPickerOpen(false);
     });
   });
   row.querySelector('.message-reply-button').onclick = event => {
     event.stopPropagation();
-    row.classList.remove('reaction-picker-open');
-    likeButton.setAttribute('aria-expanded','false');
+    setPickerOpen(false);
     setReplyDraft({ messageId,name,text,uid });
   };
   box.scrollTop = box.scrollHeight;
