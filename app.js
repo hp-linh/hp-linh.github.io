@@ -4,6 +4,9 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
@@ -131,8 +134,14 @@ const englishTranslations = {
   'Vào phòng':'Join room',
   'Phòng đã truy cập':'Recently visited rooms',
   'Chọn theme':'Choose theme',
-  'Khai báo ngày sinh':'Set birthday',
   'Ngày sinh':'Birthday',
+  'Thông tin':'Profile',
+  'Thông tin tài khoản':'Account details',
+  'Quản lý tên hiển thị, ngày sinh và mật khẩu.':'Manage your display name, birthday, and password.',
+  'Nhập mật khẩu hiện tại để xác nhận danh tính.':'Enter your current password to verify your identity.',
+  'Nhập lại mật khẩu mới':'Confirm new password',
+  'Lưu thông tin':'Save details',
+  'Đổi mật khẩu':'Change password',
   'Chào mừng đến phòng xem!':'Welcome to the watch room!',
   'Chưa có video':'No video selected',
   'Thêm liên kết YouTube hoặc HLS để bắt đầu':'Add a YouTube or HLS link to get started',
@@ -216,9 +225,7 @@ const englishTranslations = {
   'Lưu mật khẩu':'Save password',
   'Tên mới sẽ hiển thị cho mọi người trong phòng.':'The new name will be visible to everyone in the room.',
   'Lưu tên':'Save name',
-  'Ngày sinh nhật':'Birthday',
   'Chỉ lưu ngày và tháng để tạo giao diện sinh nhật hằng năm.':'Only the month and day are saved for the annual birthday theme.',
-  'Xoá ngày sinh':'Clear birthday',
   'Lưu':'Save',
   'Playlist':'Playlist',
   'Chỉ trưởng phòng hoặc admin có thể thay đổi.':'Only the room owner or an admin can make changes.',
@@ -292,9 +299,17 @@ const englishTranslations = {
   'Bạn chưa cho phép thông báo tin nhắn.':'You have not allowed message notifications.',
   'Đã bật thông báo tin nhắn.':'Message notifications enabled.',
   'Không thể bật thông báo tin nhắn.':'Could not enable message notifications.',
-  'Không thể lưu ngày sinh.':'Could not save the birthday.',
-  'Đã lưu ngày sinh.':'Birthday saved.',
-  'Đã xoá ngày sinh.':'Birthday cleared.',
+  'Hãy nhập tên hiển thị.':'Enter a display name.',
+  'Đã lưu thông tin tài khoản.':'Account details saved.',
+  'Đã lưu thông tin nhưng không thể cập nhật tên trong phòng.':'Account details saved, but the room name could not be updated.',
+  'Không thể lưu thông tin tài khoản.':'Could not save account details.',
+  'Hãy nhập mật khẩu hiện tại.':'Enter your current password.',
+  'Mật khẩu mới phải có ít nhất 6 ký tự.':'The new password must be at least 6 characters.',
+  'Mật khẩu xác nhận không khớp.':'The password confirmation does not match.',
+  'Mật khẩu hiện tại không đúng.':'The current password is incorrect.',
+  'Cần đăng nhập lại để đổi mật khẩu.':'Sign in again before changing your password.',
+  'Không thể đổi mật khẩu.':'Could not change the password.',
+  'Đã đổi mật khẩu.':'Password changed.',
   'Không thể lưu ngôn ngữ.':'Could not save the language preference.',
   'Đã sao chép liên kết phòng':'Room link copied.',
   'Không kết nối được Firebase':'Could not connect to Firebase.',
@@ -1333,46 +1348,124 @@ document.getElementById('room-password-form').onsubmit = async event => {
   }
 };
 
-const birthdayModal = document.getElementById('birthday-modal');
-const birthdayInput = document.getElementById('birthday-date');
+const profileModal = document.getElementById('profile-modal');
+const profileForm = document.getElementById('profile-form');
+const profileNameInput = document.getElementById('profile-display-name');
+const profileBirthdayInput = document.getElementById('profile-birthday');
+const currentPasswordInput = document.getElementById('profile-current-password');
+const newPasswordInput = document.getElementById('profile-new-password');
+const confirmPasswordInput = document.getElementById('profile-confirm-password');
 
-function openBirthdayModal() {
+function openProfileModal() {
   const birthday = /^(\d{2})-(\d{2})$/.exec(currentProfile?.birthday || '');
-  birthdayInput.value = birthday ? `2000-${birthday[0]}-${birthday[1]}` : '';
-  birthdayModal.classList.add('open');
-  birthdayInput.focus();
+  profileNameInput.value = currentProfile?.displayName || '';
+  profileBirthdayInput.value = birthday ? `2000-${birthday[0]}-${birthday[1]}` : '';
+  currentPasswordInput.value = '';
+  newPasswordInput.value = '';
+  confirmPasswordInput.value = '';
+  profileModal.classList.add('open');
+  profileNameInput.focus();
 }
 
-function closeBirthdayModal() {
-  birthdayModal.classList.remove('open');
+function closeProfileModal() {
+  profileModal.classList.remove('open');
+  currentPasswordInput.value = '';
+  newPasswordInput.value = '';
+  confirmPasswordInput.value = '';
 }
 
-async function saveBirthday(dateValue) {
+document.getElementById('profile-button-lobby').onclick = openProfileModal;
+document.getElementById('profile-button-room').onclick = openProfileModal;
+document.getElementById('profile-close').onclick = closeProfileModal;
+document.getElementById('profile-cancel').onclick = closeProfileModal;
+profileModal.onclick = event => {
+  if (event.target === profileModal) closeProfileModal();
+};
+
+profileForm.onsubmit = async event => {
+  event.preventDefault();
   if (!currentUser) return;
-  const birthday = dateValue ? dateValue.slice(5) : null;
+  const displayName = profileNameInput.value.trim();
+  if (!displayName) {
+    toast('Hãy nhập tên hiển thị.');
+    profileNameInput.focus();
+    return;
+  }
+  const birthday = profileBirthdayInput.value ? profileBirthdayInput.value.slice(5) : null;
+  const saveButton = profileForm.querySelector('button[type="submit"]');
+  saveButton.disabled = true;
   try {
-    await set(ref(database,`users/${currentUser.uid}/birthday`),birthday);
-    currentProfile = { ...currentProfile,birthday };
+    await update(ref(database), {
+      [`users/${currentUser.uid}/displayName`]:displayName,
+      [`users/${currentUser.uid}/birthday`]:birthday
+    });
+    currentProfile = { ...currentProfile,displayName,birthday };
     updateSeasonalBackground();
-    closeBirthdayModal();
-    toast(birthday ? 'Đã lưu ngày sinh.' : 'Đã xoá ngày sinh.');
+    if (currentRoomCode) {
+      try {
+        await set(ref(database,`rooms/${currentRoomCode}/members/${currentUser.uid}/name`),displayName);
+      } catch (error) {
+        console.error(error);
+        closeProfileModal();
+        toast('Đã lưu thông tin nhưng không thể cập nhật tên trong phòng.');
+        return;
+      }
+    }
+    closeProfileModal();
+    toast('Đã lưu thông tin tài khoản.');
   } catch (error) {
     console.error(error);
-    toast('Không thể lưu ngày sinh.');
+    toast('Không thể lưu thông tin tài khoản.');
+  } finally {
+    saveButton.disabled = false;
   }
-}
-
-document.getElementById('birthday-button-lobby').onclick = openBirthdayModal;
-document.getElementById('birthday-button-room').onclick = openBirthdayModal;
-document.getElementById('birthday-close').onclick = closeBirthdayModal;
-document.getElementById('birthday-cancel').onclick = closeBirthdayModal;
-document.getElementById('birthday-clear').onclick = () => saveBirthday('');
-birthdayModal.onclick = event => {
-  if (event.target === birthdayModal) closeBirthdayModal();
 };
-document.getElementById('birthday-form').onsubmit = event => {
-  event.preventDefault();
-  saveBirthday(birthdayInput.value);
+
+document.getElementById('profile-change-password').onclick = async () => {
+  if (!currentUser?.email) {
+    toast('Không thể đổi mật khẩu.');
+    return;
+  }
+  const currentPassword = currentPasswordInput.value;
+  const newPassword = newPasswordInput.value;
+  if (!currentPassword) {
+    toast('Hãy nhập mật khẩu hiện tại.');
+    currentPasswordInput.focus();
+    return;
+  }
+  if (newPassword.length < 6) {
+    toast('Mật khẩu mới phải có ít nhất 6 ký tự.');
+    newPasswordInput.focus();
+    return;
+  }
+  if (newPassword !== confirmPasswordInput.value) {
+    toast('Mật khẩu xác nhận không khớp.');
+    confirmPasswordInput.focus();
+    return;
+  }
+
+  const button = document.getElementById('profile-change-password');
+  button.disabled = true;
+  try {
+    const credential = EmailAuthProvider.credential(currentUser.email,currentPassword);
+    await reauthenticateWithCredential(currentUser,credential);
+    await updatePassword(currentUser,newPassword);
+    currentPasswordInput.value = '';
+    newPasswordInput.value = '';
+    confirmPasswordInput.value = '';
+    toast('Đã đổi mật khẩu.');
+  } catch (error) {
+    console.error(error);
+    if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+      toast('Mật khẩu hiện tại không đúng.');
+    } else if (error.code === 'auth/requires-recent-login') {
+      toast('Cần đăng nhập lại để đổi mật khẩu.');
+    } else {
+      toast('Không thể đổi mật khẩu.');
+    }
+  } finally {
+    button.disabled = false;
+  }
 };
 
 document.getElementById('room-logout').onclick = async () => {
