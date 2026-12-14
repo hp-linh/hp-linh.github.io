@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#090a10" />
-  <title>Tụ tập — Xem cùng nhau</title>
+  <title>HuHi — Hú hí xem cùng nhau</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/huhu.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -29,8 +30,8 @@
     header { position:relative; z-index:2; height:68px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 24px; border-bottom:1px solid var(--line); }
     .brand { display:flex; align-items:center; gap:11px; font-family:"Manrope",sans-serif; font-weight:800; letter-spacing:-.4px; }
     .brand.clickable { cursor:pointer; }
-    .brand-mark { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(135deg,var(--accent),#ff7657); box-shadow:0 8px 24px rgba(255,77,103,.22); }
-    .brand-mark svg { width:16px; fill:white; }
+    .brand-mark { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:url("./assets/huhu.svg") center/contain no-repeat; }
+    .brand-mark svg { display:none; }
     .header-actions { display:flex; align-items:center; gap:8px; }
     .theme-select { height:38px; border:1px solid var(--line); border-radius:9px; background:var(--panel2); color:var(--text); padding:0 9px; outline:0; }
     .language-select { width:58px; padding:0 6px; }
@@ -179,6 +180,8 @@
     .playlist-toolbar { display:flex; align-items:center; gap:7px; padding:10px 12px 7px; }
     .playlist-select { min-width:0; flex:1; height:38px; border:1px solid var(--line); border-radius:9px; background:var(--panel2); color:var(--text); padding:0 10px; }
     .playlist-icon-btn { width:38px; height:38px; flex:none; border:1px solid var(--line); border-radius:9px; background:var(--panel2); color:var(--text); }
+    .playlist-icon-btn.primary { border-color:var(--accent); background:var(--accent); color:#fff; }
+    .playlist-icon-btn.primary:hover { filter:brightness(1.08); }
     .playlist-actions { display:flex; gap:7px; padding:0 12px 9px; }
     .playlist-actions .playlist-icon-btn { display:grid; place-items:center; }
     .playlist-search { width:100%; height:34px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); padding:0 9px; outline:0; }
@@ -329,7 +332,7 @@
   </div>
   <div id="auth-view" class="gate">
     <div class="auth-card">
-      <h1>Tụ tập</h1>
+      <h1>HuHi</h1>
       <p class="sub">Đăng nhập để tạo hoặc tham gia phòng xem cùng.</p>
       <div class="auth-tabs" role="tablist" aria-label="Tài khoản"><button type="button" role="tab" aria-selected="true" data-auth-mode="login" class="active">Đăng nhập</button><button type="button" role="tab" aria-selected="false" data-auth-mode="signup">Tạo tài khoản</button></div>
       <form id="login-form" class="auth-form">
@@ -357,7 +360,7 @@
   </div>
 
   <div id="lobby-view" class="lobby-shell" hidden>
-    <header class="lobby-header"><div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-2.9-3.8A5 5 0 0 0 10.9 7.2 3 3 0 1 0 8 12a3 3 0 0 0 2.9-2.2 3 3 0 0 0 2.2 0A3 3 0 0 0 16 11ZM8 14c-3.3 0-6 1.7-6 3.8V21h12v-3.2C14 15.7 11.3 14 8 14Zm8 0c-.5 0-1 .04-1.5.12 1.1.9 1.7 2 1.7 3.3V21h6v-3.2c0-2.1-2.7-3.8-6.2-3.8Z"/></svg></div>Tụ tập</div><div class="room-actions"><select id="language-select-lobby" class="theme-select language-select" title="Ngôn ngữ" aria-label="Ngôn ngữ"><option value="vi">VI</option><option value="en">EN</option></select><select id="theme-select-lobby" class="theme-select" title="Chọn theme"><option value="dark">Dark</option><option value="light">Light</option><option value="blue">Blue</option><option value="pink">Pink</option><option value="red">Red</option></select><button id="profile-button-lobby" class="btn profile-button" type="button" aria-label="Thông tin tài khoản" title="Thông tin tài khoản"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Thông tin</span></button><button id="admin-button" class="btn" hidden>Quản trị</button><button id="lobby-logout" class="btn">Đăng xuất</button></div></header>
+    <header class="lobby-header"><div class="brand"><div class="brand-mark" aria-hidden="true"></div>HuHi</div><div class="room-actions"><select id="language-select-lobby" class="theme-select language-select" title="Ngôn ngữ" aria-label="Ngôn ngữ"><option value="vi">VI</option><option value="en">EN</option></select><select id="theme-select-lobby" class="theme-select" title="Chọn theme"><option value="dark">Dark</option><option value="light">Light</option><option value="blue">Blue</option><option value="pink">Pink</option><option value="red">Red</option></select><button id="profile-button-lobby" class="btn profile-button" type="button" aria-label="Thông tin tài khoản" title="Thông tin tài khoản"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Thông tin</span></button><button id="admin-button" class="btn" hidden>Quản trị</button><button id="lobby-logout" class="btn">Đăng xuất</button></div></header>
     <main class="lobby-content"><h1 class="lobby-title">Chọn phòng xem</h1><div class="lobby-grid">
       <section class="lobby-panel"><h2>Tạo phòng mới</h2><form id="create-room-form" class="lobby-form"><input id="create-room-name" maxlength="40" placeholder="Tên phòng" required><input id="create-room-password" type="password" placeholder="Mật khẩu phòng (không bắt buộc)"><button class="btn primary" type="submit">Tạo phòng</button></form></section>
       <section class="lobby-panel"><h2>Vào bằng mã</h2><form id="join-room-form" class="lobby-form"><input id="join-room-code" maxlength="8" placeholder="Mã phòng" required><button class="btn primary" type="submit">Vào phòng</button></form></section>
@@ -370,7 +373,7 @@
   <div class="app">
     <main class="main">
       <header>
-        <div class="brand clickable" id="room-brand" role="button" tabindex="0" title="Về trang chủ"><div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-2.9-3.8A5 5 0 0 0 10.9 7.2 3 3 0 1 0 8 12a3 3 0 0 0 2.9-2.2 3 3 0 0 0 2.2 0A3 3 0 0 0 16 11ZM8 14c-3.3 0-6 1.7-6 3.8V21h12v-3.2C14 15.7 11.3 14 8 14Zm8 0c-.5 0-1 .04-1.5.12 1.1.9 1.7 2 1.7 3.3V21h6v-3.2c0-2.1-2.7-3.8-6.2-3.8Z"/></svg></div>Tụ tập</div>
+        <div class="brand clickable" id="room-brand" role="button" tabindex="0" title="Về trang chủ"><div class="brand-mark" aria-hidden="true"></div>HuHi</div>
         <div class="header-actions">
           <div class="status" id="connection-status"><i class="status-dot"></i><span id="status-text">Đã kết nối</span></div>
           <select id="language-select-room" class="theme-select language-select" title="Ngôn ngữ" aria-label="Ngôn ngữ"><option value="vi">VI</option><option value="en">EN</option></select>
@@ -429,7 +432,7 @@
         </div>
         <div class="playlist-actions">
           <button id="playlist-first-button" class="playlist-icon-btn" title="Phát playlist">▶</button>
-          <button id="playlist-shuffle-button" class="playlist-icon-btn" title="Bật/tắt shuffle">🔀</button>
+          <button id="playlist-shuffle-button" class="playlist-icon-btn" title="Bật/tắt shuffle" aria-pressed="false">🔀</button>
           <button id="playlist-next-button" class="playlist-icon-btn" title="Video tiếp theo">▶|</button>
           <input id="playlist-search" class="playlist-search" placeholder="Tìm video..." autocomplete="off">
         </div>
@@ -452,7 +455,7 @@
 
   <div id="playlist-modal" class="modal-backdrop"><form id="playlist-form" class="modal"><div class="modal-head"><div><h3 id="playlist-modal-title">Tạo playlist</h3><div class="modal-sub">Chỉ trưởng phòng hoặc admin có thể thay đổi.</div></div><button id="playlist-modal-close" type="button" class="close">✕</button></div><div class="field"><label id="playlist-name-label" for="playlist-name">Tên playlist</label><input id="playlist-name" maxlength="40" required></div><div class="field" id="playlist-visibility-field"><label for="playlist-visibility">Chế độ hiển thị</label><select id="playlist-visibility" class="playlist-select"><option value="private">Riêng tư (chỉ chủ phòng)</option><option value="public">Công khai (mọi người)</option></select></div><div class="modal-actions"><button id="playlist-delete" type="button" class="btn" hidden>Xoá playlist</button><button id="playlist-modal-cancel" type="button" class="btn">Hủy</button><button class="btn primary" type="submit">Lưu</button></div></form></div>
 
-  <div class="modal-backdrop" id="media-modal"><div class="modal"><div class="modal-head"><div><h3>Thêm video</h3><div class="modal-sub">YouTube hoặc liên kết phát trực tiếp M3U8</div></div><button class="close" data-close="media-modal">✕</button></div><div class="field"><label for="media-url">Liên kết</label><input id="media-url" placeholder="https://youtube.com/watch?v=... hoặc https://.../index.m3u8"></div><div class="field"><label for="media-playlist">Thêm vào playlist</label><select id="media-playlist" class="playlist-select"><option value="">Không thêm</option></select></div><div class="modal-actions"><button class="btn" data-close="media-modal">Hủy</button><button class="btn primary" id="play-media">Phát video</button></div></div></div>
+  <div class="modal-backdrop" id="media-modal"><div class="modal"><div class="modal-head"><div><h3>Thêm video</h3><div class="modal-sub">YouTube hoặc liên kết phát trực tiếp M3U8</div></div><button class="close" data-close="media-modal">✕</button></div><div class="field"><label for="media-url">Liên kết</label><input id="media-url" placeholder="https://youtube.com/watch?v=... hoặc https://.../index.m3u8"></div><div class="field"><label for="media-playlist">Thêm vào playlist</label><select id="media-playlist" class="playlist-select"><option value="">Không thêm</option></select></div><div class="modal-actions"><button class="btn" type="button" data-close="media-modal">Hủy</button><button class="btn" type="button" id="add-playlist-only" hidden disabled>Chỉ thêm vào playlist</button><button class="btn primary" type="button" id="play-media">Phát video</button></div></div></div>
   <div class="modal-backdrop" id="name-modal"><div class="modal"><div class="modal-head"><div><h3>Đăng nhập phòng</h3><div class="modal-sub">Chọn tên hiển thị để chat và đồng bộ</div></div></div><div class="field"><label for="display-name">Tên của bạn</label><input id="display-name" maxlength="24" placeholder="Ví dụ: Linh"></div><div class="modal-actions"><button class="btn primary" id="save-name">Vào phòng</button></div></div></div>
   <div class="toast" id="toast">Đã sao chép</div>
 
