@@ -54,7 +54,9 @@
     .fullscreen-toggle:hover { background:rgba(30,33,42,.92); }
     .lights-toggle { position:absolute; z-index:15; top:12px; right:58px; width:38px; height:38px; border:1px solid rgba(255,255,255,.18); border-radius:9px; background:rgba(12,14,20,.72); color:white; font-size:19px; backdrop-filter:blur(8px); opacity:0; pointer-events:none; transition:opacity .18s ease,background .18s ease; }
     .lights-toggle:hover { background:rgba(30,33,42,.92); }
-    .video-wrap:hover .fullscreen-toggle,.video-wrap:hover .lights-toggle,.video-wrap:focus-within .fullscreen-toggle,.video-wrap:focus-within .lights-toggle { opacity:1; pointer-events:auto; }
+    .video-wrap:not(.is-fullscreen):hover .fullscreen-toggle,.video-wrap:not(.is-fullscreen):hover .lights-toggle,.video-wrap:not(.is-fullscreen):focus-within .fullscreen-toggle,.video-wrap:not(.is-fullscreen):focus-within .lights-toggle { opacity:1; pointer-events:auto; }
+    .video-wrap.is-fullscreen .fullscreen-toggle,.video-wrap.is-fullscreen .lights-toggle { opacity:0; pointer-events:none; }
+    .video-wrap.is-fullscreen.fullscreen-controls-visible .fullscreen-toggle,.video-wrap.is-fullscreen.fullscreen-controls-visible .lights-toggle { opacity:1; pointer-events:auto; }
     .fullscreen-messages { position:absolute; z-index:14; top:62%; right:8%; transform:translateY(-50%); width:min(380px,calc(100% - 40px)); display:flex; flex-direction:column; align-items:flex-end; gap:7px; pointer-events:none; }
     .fullscreen-message { max-width:100%; border:1px solid rgba(255,255,255,.12); border-radius:12px; background:rgba(12,14,20,.58); backdrop-filter:blur(8px); color:white; padding:7px 11px; opacity:1; transition:opacity .25s ease; }
     .fullscreen-message.own { align-self:flex-end; }
@@ -302,7 +304,7 @@
     @keyframes sparksrise { to { background-position:-50px -440px,70px -600px,40px -360px; } }
     @media (prefers-reduced-motion:reduce) { .seasonal-snowfall,.seasonal-particles,.seasonal-sparks { animation:none; } }
     @media (max-width:820px) { .seasonal-art { top:0; right:8px; width:clamp(140px,40vw,260px); opacity:.5; } }
-    @media (hover:none) { .fullscreen-toggle,.lights-toggle { opacity:1; pointer-events:auto; } }
+    @media (hover:none) { .video-wrap:not(.is-fullscreen) .fullscreen-toggle,.video-wrap:not(.is-fullscreen) .lights-toggle { opacity:1; pointer-events:auto; } }
     html[data-theme="light"] .sidebar,html[data-theme="light"] .lobby-shell,html[data-theme="light"] .auth-card,html[data-theme="light"] .pending-card,html[data-theme="light"] .admin-card,html[data-theme="light"] .modal,html[data-theme="light"] .lobby-panel,html[data-theme="light"] .room-item,html[data-theme="light"] .chat-input-wrap,html[data-theme="light"] .reaction-picker,html[data-theme="light"] .chat-emoji-picker { background:var(--panel); }
     html[data-theme="light"] .btn,html[data-theme="light"] .copy-code,html[data-theme="light"] .reaction,html[data-theme="light"] .reaction-picker-button,html[data-theme="light"] .message-reaction { background:var(--panel2); color:var(--text); }
     html[data-theme="light"] .auth-form input,html[data-theme="light"] .lobby-form input,html[data-theme="light"] .field input { background:#fff; color:var(--text); }

@@ -1580,7 +1580,7 @@ function notifyNewMessage(message,messageId) {
       ? `${message.name || 'Viewer'} sent a message`
       : `${message.name || 'Người xem'} nhắn tin`;
     const notification = new Notification(notificationTitle, {
-      body: (message.text || '').slice(0,160),
+      body: convertChatEmoticons(message.text || '').slice(0,160),
       tag: `chat-${currentRoomCode}-${messageId}`
     });
     notification.onclick = () => {
@@ -1603,7 +1603,7 @@ function showFullscreenMessage(message) {
   name.textContent = message.name || 'Người xem';
   const text = document.createElement('div');
   text.className = 'fullscreen-message-text';
-  text.textContent = message.text || '';
+  text.textContent = convertChatEmoticons(message.text || '');
   card.append(name,text);
   container.appendChild(card);
   while (container.children.length > 4) container.firstElementChild.remove();
@@ -1621,7 +1621,7 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
   }
   if (uid && uid === currentUser.uid) row.classList.add('own-message');
   const safeName = escapeHtml(name || 'Người xem');
-  const safeText = escapeHtml(text || '');
+  const safeText = escapeHtml(convertChatEmoticons(text || ''));
   const allowedEmojis = currentProfile.vip ? allReactionEmojis : basicReactionEmojis;
   let hasVisibleReaction = false;
   const reactionButtons = allowedEmojis.map(emoji => {
@@ -1636,7 +1636,7 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
     (!replyTo.uid && replyTo.name === name)
   );
   const quote = replyTo
-    ? `<div class="message-quote">${quoteAuthorIsSame ? '' : `<span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span>`}<div>${escapeHtml(replyTo.text || '')}</div></div>`
+    ? `<div class="message-quote">${quoteAuthorIsSame ? '' : `<span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span>`}<div>${escapeHtml(convertChatEmoticons(replyTo.text || ''))}</div></div>`
     : '';
   const timeMarkup = showTime ? `<span class="message-time">${escapeHtml(time || '')}</span>` : '';
   row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div class="message-content"><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}</div>${quote}<div class="message-content-row"><div class="message-text">${safeText}</div><div class="message-actions"><button class="message-action-button message-like-button" type="button" title="Chọn cảm xúc" aria-label="Chọn cảm xúc" aria-expanded="false">👍</button><button class="message-action-button message-reply-button" type="button" title="Trả lời tin nhắn" aria-label="Trả lời tin nhắn">❞</button></div></div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
@@ -1727,16 +1727,28 @@ function setReplyDraft(message) {
   preview.hidden = !message;
   if (message) {
     document.getElementById('reply-preview-name').textContent = message.name || 'Người xem';
-    document.getElementById('reply-preview-text').textContent = message.text || '';
+    document.getElementById('reply-preview-text').textContent = convertChatEmoticons(message.text || '');
     document.getElementById('chat-input').focus();
   }
 }
 
 document.getElementById('reply-preview-close').onclick = () => setReplyDraft(null);
 
+function convertChatEmoticons(text) {
+  return text
+    .replace(/:'-?\(/g,'😢')
+    .replace(/(?:x|X)[dD]|:-D|:D|=D/g,'😄')
+    .replace(/;-\)|;\)|;-\]|;\]/g,'😉')
+    .replace(/:-[pP]|:[pP]|=[pP]/g,'😛')
+    .replace(/:-[oO]|:[oO]/g,'😮')
+    .replace(/:-\)|:\)|:-\]|:\]|=\)|=\]/g,'🙂')
+    .replace(/:-\(|:\(|:-\[|:\[|=\(/g,'🙁')
+    .replace(/<3/g,'❤️');
+}
+
 async function sendChat() {
   const input = document.getElementById('chat-input');
-  const text = input.value.trim();
+  const text = convertChatEmoticons(input.value.trim());
   if (!text || !currentRoomCode) return;
   const now = new Date().toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'vi-VN',{hour:'2-digit',minute:'2-digit'});
   const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
@@ -1835,6 +1847,7 @@ const lightsDimmer = document.getElementById('lights-dimmer');
 const lightsToggle = document.getElementById('lights-toggle');
 const roomSidebar = document.querySelector('.sidebar');
 const roomHeader = document.querySelector('.room-head');
+let fullscreenControlsTimer = null;
 
 function setLightsOff(isOff) {
   lightsDimmer.hidden = !isOff;
@@ -1854,8 +1867,33 @@ function isVideoFullscreen() {
   return document.fullscreenElement === videoWrap || document.webkitFullscreenElement === videoWrap;
 }
 
+function showFullscreenControls() {
+  if (!isVideoFullscreen()) return;
+  videoWrap.classList.add('fullscreen-controls-visible');
+  clearTimeout(fullscreenControlsTimer);
+  fullscreenControlsTimer = setTimeout(() => {
+    videoWrap.classList.remove('fullscreen-controls-visible');
+  },3000);
+}
+
+function handleFullscreenActivity(event) {
+  if (!isVideoFullscreen()) return;
+  if (event.type === 'keydown') return showFullscreenControls();
+  const pointer = event.touches?.[0] || event;
+  const bounds = videoWrap.getBoundingClientRect();
+  const isInsideVideo = pointer.clientX >= bounds.left && pointer.clientX <= bounds.right &&
+    pointer.clientY >= bounds.top && pointer.clientY <= bounds.bottom;
+  if (isInsideVideo) showFullscreenControls();
+}
+
 function updateFullscreenToggle() {
   const isFullscreen = isVideoFullscreen();
+  videoWrap.classList.toggle('is-fullscreen',isFullscreen);
+  if (isFullscreen) showFullscreenControls();
+  else {
+    clearTimeout(fullscreenControlsTimer);
+    videoWrap.classList.remove('fullscreen-controls-visible');
+  }
   fullscreenToggle.textContent = isFullscreen ? '×' : '⛶';
   fullscreenToggle.title = isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình';
   fullscreenToggle.setAttribute('aria-label',fullscreenToggle.title);
@@ -1883,6 +1921,10 @@ fullscreenToggle.onclick = async () => {
 
 document.addEventListener('fullscreenchange',updateFullscreenToggle);
 document.addEventListener('webkitfullscreenchange',updateFullscreenToggle);
+document.addEventListener('pointermove',handleFullscreenActivity);
+document.addEventListener('pointerdown',handleFullscreenActivity);
+document.addEventListener('touchstart',handleFullscreenActivity,{passive:true});
+document.addEventListener('keydown',handleFullscreenActivity);
 
 function hashColor(name) {
   let hash = 0;
