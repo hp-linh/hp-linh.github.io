@@ -76,8 +76,26 @@
     .fullscreen-mini-chat-drag-handle { height:12px; flex:none; display:grid; place-items:center; cursor:grab; touch-action:none; }
     .fullscreen-mini-chat-drag-handle span { width:30px; height:3px; border-radius:2px; background:rgba(255,255,255,.38); }
     .fullscreen-mini-chat-messages { min-height:0; flex:1; display:flex; flex-direction:column; gap:5px; overflow-y:auto; scrollbar-width:thin; }
-    .fullscreen-mini-chat-message { padding:5px 7px; border-radius:7px; background:rgba(12,14,20,.34); color:rgba(255,255,255,.88); font-size:11px; line-height:1.35; overflow-wrap:anywhere; white-space:pre-wrap; }
-    .fullscreen-mini-chat-message-name { display:block; margin-bottom:2px; color:rgba(255,255,255,.68); font-size:10px; font-weight:700; }
+    .fullscreen-mini-chat-message-row.message { grid-template-columns:26px minmax(0,1fr); gap:6px; margin:0; padding:5px 7px; border-radius:7px; background:rgba(12,14,20,.34); color:rgba(255,255,255,.88); }
+    .fullscreen-mini-chat-message-row .avatar-wrap,.fullscreen-mini-chat-message-row .avatar { width:26px; height:26px; }
+    .fullscreen-mini-chat-message-row .avatar { border-radius:7px; font-size:10px; }
+    .fullscreen-mini-chat-message-row .vip-badge { width:14px; height:14px; font-size:8px; }
+    .fullscreen-mini-chat-message-row .message-head { min-height:18px; gap:5px; }
+    .fullscreen-mini-chat-message-row .message-name { font-size:10px; }
+    .fullscreen-mini-chat-message-row .message-time { font-size:9px; }
+    .fullscreen-mini-chat-message-row .message-text { margin-top:1px; font-size:11px; line-height:1.35; }
+    .fullscreen-mini-chat-message-row .message-quote { font-size:9px; padding:4px 6px; }
+    .fullscreen-mini-chat-message-row .message-actions { gap:3px; opacity:1; pointer-events:auto; }
+    .fullscreen-mini-chat-message-row .message-action-button { width:23px; height:23px; font-size:12px; }
+    .fullscreen-mini-chat-message-row .message-reactions.has-visible-reaction { margin-top:4px; }
+    .fullscreen-mini-chat-message-row.message.reaction-picker-open .message-reactions { grid-template-columns:repeat(5,26px); max-width:150px; max-height:90px; overflow-y:auto; }
+    .fullscreen-mini-chat-message-row .message-reaction { height:22px; min-width:26px; padding:0 4px; font-size:10px; }
+    .fullscreen-mini-chat-reply-preview { min-width:0; display:flex; align-items:center; gap:6px; padding:5px 7px; border-left:2px solid var(--accent); border-radius:6px; background:rgba(255,255,255,.07); }
+    .fullscreen-mini-chat-reply-preview[hidden] { display:none; }
+    .fullscreen-mini-chat-reply-content { min-width:0; flex:1; display:flex; flex-direction:column; gap:2px; overflow:hidden; }
+    .fullscreen-mini-chat-reply-name { color:rgba(255,255,255,.8); font-size:10px; font-weight:700; }
+    .fullscreen-mini-chat-reply-text { overflow:hidden; color:rgba(255,255,255,.65); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+    .fullscreen-mini-chat-reply-preview button { width:22px; height:22px; flex:none; border:0; border-radius:6px; background:rgba(255,255,255,.1); color:white; }
     .fullscreen-mini-chat-composer { display:flex; align-items:center; gap:6px; }
     .fullscreen-mini-chat-composer input { min-width:0; flex:1; height:32px; border:0; outline:0; background:transparent; color:white; padding:0 6px; font-family:var(--chat-font-family,"DM Sans",sans-serif); font-size:var(--fullscreen-chat-font-size,var(--chat-font-size,13px)); }
     .fullscreen-mini-chat-composer input::placeholder { color:rgba(255,255,255,.5); font:inherit; }
@@ -417,7 +435,7 @@
           <div class="playback-notice" id="playback-notice"></div>
           <button id="lights-toggle" class="lights-toggle" type="button" title="Tắt đèn" aria-label="Tắt đèn" aria-pressed="false">💡</button>
           <button id="fullscreen-toggle" class="fullscreen-toggle" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button>
-          <div class="fullscreen-messages" id="fullscreen-messages"><div class="fullscreen-mini-chat" id="fullscreen-mini-chat" title="Kéo thanh trên để di chuyển, kéo góc dưới phải để đổi kích thước" hidden><div class="fullscreen-mini-chat-drag-handle" title="Kéo để di chuyển"><span></span></div><div class="fullscreen-mini-chat-messages" id="fullscreen-mini-chat-messages" aria-live="polite"></div><div class="fullscreen-mini-chat-composer"><input id="fullscreen-mini-chat-input" maxlength="300" placeholder="Nhắn tin..." autocomplete="off"><button id="fullscreen-mini-chat-send" type="button" title="Gửi" aria-label="Gửi">➤</button></div></div></div>
+          <div class="fullscreen-messages" id="fullscreen-messages"><div class="fullscreen-mini-chat" id="fullscreen-mini-chat" title="Kéo thanh trên để di chuyển, kéo góc dưới phải để đổi kích thước" hidden><div class="fullscreen-mini-chat-drag-handle" title="Kéo để di chuyển"><span></span></div><div class="fullscreen-mini-chat-messages" id="fullscreen-mini-chat-messages" aria-live="polite"></div><div class="fullscreen-mini-chat-reply-preview" id="fullscreen-mini-chat-reply-preview" hidden><div class="fullscreen-mini-chat-reply-content"><span class="fullscreen-mini-chat-reply-name" id="fullscreen-mini-chat-reply-name"></span><span class="fullscreen-mini-chat-reply-text" id="fullscreen-mini-chat-reply-text"></span></div><button id="fullscreen-mini-chat-reply-close" type="button" title="Hủy trả lời" aria-label="Hủy trả lời">✕</button></div><div class="fullscreen-mini-chat-composer"><input id="fullscreen-mini-chat-input" maxlength="300" placeholder="Nhắn tin..." autocomplete="off"><button id="fullscreen-mini-chat-send" type="button" title="Gửi" aria-label="Gửi">➤</button></div></div></div>
           <div class="empty" id="empty-state">
             <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
             <h2>Chưa có video</h2>

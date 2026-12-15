@@ -117,6 +117,7 @@ const englishTranslations = {
   'Cỡ chữ':'Font size',
   'Chat hiển thị trong full screen':'Fullscreen chat',
   'Luôn hiển thị ô chat thu nhỏ':'Always show compact chat in fullscreen',
+  'Trả lời':'Reply to',
   'Đóng':'Close',
   'Đăng nhập để tạo hoặc tham gia phòng xem cùng.':'Sign in to create or join a watch room.',
   'Tài khoản':'Account',
@@ -1714,6 +1715,10 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
   const box = document.getElementById('messages');
   const row = document.createElement('div');
   row.className = 'message';
+  row.dataset.messageId = messageId;
+  row.dataset.senderName = name || 'Người xem';
+  row.dataset.senderText = text || '';
+  row.dataset.senderUid = uid || '';
   if (grouped) {
     row.classList.add('grouped-message');
     if (showTime) row.classList.add('grouped-message-with-time');
@@ -1824,6 +1829,7 @@ function setReplyDraft(message,focusInput = true) {
   replyDraft = message;
   const preview = document.getElementById('reply-preview');
   preview.hidden = !message;
+  fullscreenMiniChatReplyPreview.hidden = !message;
   if (!message) {
     document.querySelectorAll('.fullscreen-message.reply-selected').forEach(card => {
       card.querySelector('.fullscreen-inline-reply')?.remove();
@@ -1834,6 +1840,8 @@ function setReplyDraft(message,focusInput = true) {
   if (message) {
     document.getElementById('reply-preview-name').textContent = message.name || 'Người xem';
     document.getElementById('reply-preview-text').textContent = convertChatEmoticons(message.text || '');
+    document.getElementById('fullscreen-mini-chat-reply-name').textContent = `${translatePhrase('Trả lời')} ${message.name || 'Người xem'}`;
+    document.getElementById('fullscreen-mini-chat-reply-text').textContent = convertChatEmoticons(message.text || '');
     if (focusInput) document.getElementById('chat-input').focus();
   }
 }
@@ -1852,6 +1860,7 @@ function openFullscreenReply(card) {
   });
   replyDraft = null;
   document.getElementById('reply-preview').hidden = true;
+  fullscreenMiniChatReplyPreview.hidden = true;
   clearTimeout(card.hideTimer);
   clearTimeout(card.removeTimer);
   card.classList.remove('hiding');
@@ -2009,7 +2018,15 @@ const fullscreenMiniChatSizeStoragePrefix = 'rap-dem-fullscreen-mini-chat-size:'
 const fullscreenMiniChat = document.getElementById('fullscreen-mini-chat');
 const fullscreenMiniChatMessages = document.getElementById('fullscreen-mini-chat-messages');
 const fullscreenMiniChatInput = document.getElementById('fullscreen-mini-chat-input');
+const fullscreenMiniChatReplyPreview = document.getElementById('fullscreen-mini-chat-reply-preview');
 const fullscreenChatAlwaysVisibleToggle = document.getElementById('settings-fullscreen-chat-always-visible');
+document.addEventListener('click',event => {
+  if (event.target.closest('#fullscreen-mini-chat-messages .message-like-button,#fullscreen-mini-chat-messages .message-reaction')) return;
+  fullscreenMiniChatMessages.querySelectorAll('.message.reaction-picker-open').forEach(message => {
+    message.classList.remove('reaction-picker-open');
+    message.querySelector('.message-like-button')?.setAttribute('aria-expanded','false');
+  });
+});
 let fullscreenControlsTimer = null;
 let fullscreenMessagesDrag = null;
 let fullscreenMessagesPositionRestored = false;
@@ -2023,19 +2040,48 @@ function renderFullscreenMiniChatMessages() {
   fullscreenMiniChatMessages.replaceChildren();
   if (!fullscreenChatAlwaysVisible || !isVideoFullscreen()) return;
 
-  const messages = document.querySelectorAll('#messages .message');
-  messages.forEach(row => {
-    const item = document.createElement('div');
-    item.className = 'fullscreen-mini-chat-message';
-    const name = document.createElement('span');
-    name.className = 'fullscreen-mini-chat-message-name';
-    name.textContent = row.querySelector('.message-name')?.textContent || 'Người xem';
-    const text = document.createElement('div');
-    text.textContent = row.querySelector('.message-text')?.textContent || '';
-    item.append(name,text);
-    fullscreenMiniChatMessages.appendChild(item);
+  document.querySelectorAll('#messages .message').forEach(message => {
+    const miniMessage = message.cloneNode(true);
+    miniMessage.classList.add('fullscreen-mini-chat-message-row');
+    bindFullscreenMiniChatMessage(miniMessage);
+    fullscreenMiniChatMessages.appendChild(miniMessage);
   });
   fullscreenMiniChatMessages.scrollTop = fullscreenMiniChatMessages.scrollHeight;
+}
+
+function bindFullscreenMiniChatMessage(message) {
+  const likeButton = message.querySelector('.message-like-button');
+  const setPickerOpen = isOpen => {
+    if (isOpen) {
+      fullscreenMiniChatMessages.querySelectorAll('.message.reaction-picker-open').forEach(openMessage => {
+        openMessage.classList.remove('reaction-picker-open');
+        openMessage.querySelector('.message-like-button')?.setAttribute('aria-expanded','false');
+      });
+    }
+    message.classList.toggle('reaction-picker-open',isOpen);
+    likeButton.setAttribute('aria-expanded',String(isOpen));
+  };
+  likeButton.onclick = event => {
+    event.stopPropagation();
+    setPickerOpen(!message.classList.contains('reaction-picker-open'));
+  };
+  message.querySelectorAll('.message-reaction').forEach(button => {
+    button.onclick = () => {
+      reactToMessage(button.dataset.message,button.dataset.emoji);
+      setPickerOpen(false);
+    };
+  });
+  message.querySelector('.message-reply-button').onclick = event => {
+    event.stopPropagation();
+    setPickerOpen(false);
+    setReplyDraft({
+      messageId:message.dataset.messageId,
+      name:message.dataset.senderName,
+      text:message.dataset.senderText,
+      uid:message.dataset.senderUid
+    },false);
+    fullscreenMiniChatInput.focus();
+  };
 }
 
 function restoreFullscreenMiniChatSize() {
@@ -2167,12 +2213,11 @@ fullscreenChatAlwaysVisibleToggle.addEventListener('change',() => {
 applyFullscreenChatAlwaysVisible(fullscreenChatAlwaysVisible,false);
 
 async function sendFullscreenMiniChat() {
-  replyDraft = null;
-  document.getElementById('reply-preview').hidden = true;
   await sendChat(fullscreenMiniChatInput);
 }
 
 document.getElementById('fullscreen-mini-chat-send').onclick = sendFullscreenMiniChat;
+document.getElementById('fullscreen-mini-chat-reply-close').onclick = () => setReplyDraft(null,false);
 fullscreenMiniChatInput.addEventListener('keydown',event => {
   if (event.key === 'Enter') sendFullscreenMiniChat();
 });
