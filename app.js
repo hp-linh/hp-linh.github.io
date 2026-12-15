@@ -939,7 +939,7 @@ onAuthStateChanged(auth, user => {
       showPending();
       return;
     }
-    showLobby();
+    if (!currentRoomCode) showLobby();
     syncReactionPermissions();
     const canManageUsers = profile.role === 'admin' || profile.role === 'moderator';
     adminButton.hidden = !canManageUsers;
