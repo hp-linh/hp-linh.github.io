@@ -55,7 +55,8 @@
     .video-wrap.is-fullscreen .fullscreen-toggle,.video-wrap.is-fullscreen .lights-toggle { opacity:0; pointer-events:none; }
     .video-wrap.is-fullscreen.fullscreen-controls-visible .fullscreen-toggle,.video-wrap.is-fullscreen.fullscreen-controls-visible .lights-toggle { opacity:1; pointer-events:auto; }
     .fullscreen-messages { position:absolute; z-index:14; top:50%; right:2%; transform:translateY(-50%); width:min(380px,calc(100% - 40px)); display:flex; flex-direction:column; align-items:flex-end; gap:7px; pointer-events:none; }
-    .fullscreen-message { position:relative; max-width:100%; border:1px solid rgba(255,255,255,.12); border-radius:12px; background:rgba(12,14,20,.58); backdrop-filter:blur(8px); color:white; padding:7px 34px 7px 11px; opacity:1; pointer-events:auto; transition:opacity .25s ease; }
+    .fullscreen-message { position:relative; max-width:100%; border:1px solid rgba(255,255,255,.12); border-radius:12px; background:rgba(12,14,20,.58); backdrop-filter:blur(8px); color:white; padding:7px 34px 7px 11px; opacity:1; pointer-events:auto; touch-action:none; cursor:grab; transition:opacity .25s ease; }
+    .fullscreen-message:active { cursor:grabbing; }
     .fullscreen-message.own { align-self:flex-end; }
     .fullscreen-message.hiding { opacity:0; }
     .fullscreen-message-name { margin-bottom:2px; color:rgba(255,255,255,.72); font-size:11px; font-weight:700; }

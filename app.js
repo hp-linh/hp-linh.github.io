@@ -1132,6 +1132,7 @@ function enterRoom(code) {
   setLightsOff(false);
   roomMemberNames = {};
   setReplyDraft(null);
+  resetFullscreenMessagesPosition();
   knownMessageIds = new Set();
   messagesInitialized = false;
   knownReactionIds = new Set();
@@ -1696,6 +1697,7 @@ function showFullscreenMessage(message) {
   card.addEventListener('pointerleave',() => scheduleFullscreenMessageRemoval(card));
   card.append(replyButton,name,text);
   container.appendChild(card);
+  restoreFullscreenMessagesPosition();
   while (container.children.length > 4) container.firstElementChild.remove();
   scheduleFullscreenMessageRemoval(card);
 }
@@ -1987,12 +1989,16 @@ function showReaction(reaction) {
 }
 
 const videoWrap = document.getElementById('video-wrap');
+const fullscreenMessages = document.getElementById('fullscreen-messages');
 const fullscreenToggle = document.getElementById('fullscreen-toggle');
 const lightsDimmer = document.getElementById('lights-dimmer');
 const lightsToggle = document.getElementById('lights-toggle');
 const roomSidebar = document.querySelector('.sidebar');
 const roomHeader = document.querySelector('.room-head');
+const fullscreenMessagesPositionStoragePrefix = 'rap-dem-fullscreen-messages-position:';
 let fullscreenControlsTimer = null;
+let fullscreenMessagesDrag = null;
+let fullscreenMessagesPositionRestored = false;
 
 function setLightsOff(isOff) {
   lightsDimmer.hidden = !isOff;
@@ -2011,6 +2017,108 @@ lightsDimmer.onclick = () => setLightsOff(false);
 function isVideoFullscreen() {
   return document.fullscreenElement === videoWrap || document.webkitFullscreenElement === videoWrap;
 }
+
+function resetFullscreenMessagesPosition() {
+  fullscreenMessagesPositionRestored = false;
+  fullscreenMessagesDrag = null;
+  fullscreenMessages.style.removeProperty('left');
+  fullscreenMessages.style.removeProperty('top');
+  fullscreenMessages.style.removeProperty('right');
+  fullscreenMessages.style.removeProperty('transform');
+}
+
+function getFullscreenMessagesPosition() {
+  const bounds = videoWrap.getBoundingClientRect();
+  const popupBounds = fullscreenMessages.getBoundingClientRect();
+  return {
+    bounds,
+    popupBounds,
+    maxLeft:Math.max(0,bounds.width - popupBounds.width),
+    maxTop:Math.max(0,bounds.height - popupBounds.height)
+  };
+}
+
+function setFullscreenMessagesPosition(left,top) {
+  const { maxLeft,maxTop } = getFullscreenMessagesPosition();
+  const clampedLeft = Math.max(0,Math.min(maxLeft,left));
+  const clampedTop = Math.max(0,Math.min(maxTop,top));
+  fullscreenMessages.style.left = `${clampedLeft}px`;
+  fullscreenMessages.style.top = `${clampedTop}px`;
+  fullscreenMessages.style.right = 'auto';
+  fullscreenMessages.style.transform = 'none';
+  fullscreenMessagesPositionRestored = true;
+}
+
+function restoreFullscreenMessagesPosition() {
+  if (fullscreenMessagesPositionRestored || !currentRoomCode) return;
+  fullscreenMessagesPositionRestored = true;
+  const savedPosition = localStorage.getItem(`${fullscreenMessagesPositionStoragePrefix}${currentRoomCode}`);
+  if (!savedPosition) return;
+  const [xRatio,yRatio] = savedPosition.split(',').map(Number);
+  if (!Number.isFinite(xRatio) || !Number.isFinite(yRatio)) return;
+  const { maxLeft,maxTop } = getFullscreenMessagesPosition();
+  setFullscreenMessagesPosition(xRatio * maxLeft,yRatio * maxTop);
+}
+
+function saveFullscreenMessagesPosition() {
+  if (!currentRoomCode) return;
+  const { bounds,popupBounds,maxLeft,maxTop } = getFullscreenMessagesPosition();
+  const xRatio = maxLeft ? (popupBounds.left - bounds.left) / maxLeft : 0;
+  const yRatio = maxTop ? (popupBounds.top - bounds.top) / maxTop : 0;
+  localStorage.setItem(
+    `${fullscreenMessagesPositionStoragePrefix}${currentRoomCode}`,
+    `${Math.max(0,Math.min(1,xRatio))},${Math.max(0,Math.min(1,yRatio))}`
+  );
+}
+
+fullscreenMessages.addEventListener('pointerdown',event => {
+  const card = event.target.closest('.fullscreen-message');
+  if (!isVideoFullscreen() || !card || event.button !== 0 || event.target.closest('button,input')) return;
+  const { bounds,popupBounds } = getFullscreenMessagesPosition();
+  fullscreenMessagesDrag = {
+    pointerId:event.pointerId,
+    startX:event.clientX,
+    startY:event.clientY,
+    left:popupBounds.left - bounds.left,
+    top:popupBounds.top - bounds.top,
+    moved:false
+  };
+  card.setPointerCapture(event.pointerId);
+});
+
+document.addEventListener('pointermove',event => {
+  if (!fullscreenMessagesDrag || event.pointerId !== fullscreenMessagesDrag.pointerId) return;
+  const deltaX = event.clientX - fullscreenMessagesDrag.startX;
+  const deltaY = event.clientY - fullscreenMessagesDrag.startY;
+  if (!fullscreenMessagesDrag.moved && Math.hypot(deltaX,deltaY) < 4) return;
+  fullscreenMessagesDrag.moved = true;
+  fullscreenMessages.querySelectorAll('.fullscreen-message').forEach(card => {
+    clearTimeout(card.hideTimer);
+    clearTimeout(card.removeTimer);
+  });
+  setFullscreenMessagesPosition(fullscreenMessagesDrag.left + deltaX,fullscreenMessagesDrag.top + deltaY);
+});
+
+function finishFullscreenMessagesDrag(event) {
+  if (!fullscreenMessagesDrag || event.pointerId !== fullscreenMessagesDrag.pointerId) return;
+  const moved = fullscreenMessagesDrag.moved;
+  fullscreenMessagesDrag = null;
+  if (!moved) return;
+  saveFullscreenMessagesPosition();
+  fullscreenMessages.querySelectorAll('.fullscreen-message').forEach(scheduleFullscreenMessageRemoval);
+}
+
+document.addEventListener('pointerup',finishFullscreenMessagesDrag);
+document.addEventListener('pointercancel',finishFullscreenMessagesDrag);
+window.addEventListener('resize',() => {
+  if (!isVideoFullscreen() || !fullscreenMessagesPositionRestored || fullscreenMessagesDrag || !currentRoomCode) return;
+  const savedPosition = localStorage.getItem(`${fullscreenMessagesPositionStoragePrefix}${currentRoomCode}`);
+  if (!savedPosition) return;
+  const [xRatio,yRatio] = savedPosition.split(',').map(Number);
+  if (!Number.isFinite(xRatio) || !Number.isFinite(yRatio)) return;
+  const { maxLeft,maxTop } = getFullscreenMessagesPosition();
+  setFullscreenMessagesPosition(xRatio * maxLeft,yRatio * maxTop);
+});
 
 function showFullscreenControls() {
   if (!isVideoFullscreen()) return;
@@ -2034,7 +2142,10 @@ function handleFullscreenActivity(event) {
 function updateFullscreenToggle() {
   const isFullscreen = isVideoFullscreen();
   videoWrap.classList.toggle('is-fullscreen',isFullscreen);
-  if (isFullscreen) showFullscreenControls();
+  if (isFullscreen) {
+    resetFullscreenMessagesPosition();
+    showFullscreenControls();
+  }
   else {
     clearTimeout(fullscreenControlsTimer);
     videoWrap.classList.remove('fullscreen-controls-visible');
