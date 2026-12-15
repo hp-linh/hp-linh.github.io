@@ -71,7 +71,8 @@
     .fullscreen-inline-reply-close { background:rgba(255,255,255,.1); }
     .fullscreen-inline-reply-send { background:var(--accent); font-size:16px; }
     .fullscreen-message.reply-selected { width:min(320px,100%); }
-    .fullscreen-mini-chat { width:min(380px,calc(100vw - 40px)); height:min(50vh,420px); min-width:min(220px,calc(100vw - 40px)); min-height:160px; max-width:calc(100vw - 40px); max-height:calc(100vh - 32px); display:flex; flex-direction:column; align-items:stretch; gap:7px; padding:8px; border:1px solid rgba(255,255,255,.14); border-radius:10px; background:rgba(12,14,20,.58); backdrop-filter:blur(8px); pointer-events:auto; resize:both; overflow:auto; }
+    .fullscreen-mini-chat { width:min(380px,calc(100vw - 40px)); height:min(50vh,420px); min-width:min(220px,calc(100vw - 40px)); min-height:160px; max-width:calc(100vw - 40px); max-height:calc(100vh - 32px); display:flex; flex-direction:column; align-items:stretch; gap:7px; padding:8px; border:1px solid rgba(255,255,255,.14); border-radius:10px; background:rgba(12,14,20,.58); backdrop-filter:blur(8px); pointer-events:auto; resize:both; overflow:auto; opacity:.38; transition:opacity .2s ease; }
+    .fullscreen-mini-chat:hover,.fullscreen-mini-chat:focus-within { opacity:1; }
     .fullscreen-mini-chat[hidden] { display:none; }
     .fullscreen-mini-chat-drag-handle { height:12px; flex:none; display:grid; place-items:center; cursor:grab; touch-action:none; }
     .fullscreen-mini-chat-drag-handle span { width:30px; height:3px; border-radius:2px; background:rgba(255,255,255,.38); }

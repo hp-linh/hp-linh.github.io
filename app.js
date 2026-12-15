@@ -76,6 +76,10 @@ let messagesInitialized = false;
 let knownReactionIds = new Set();
 let reactionsInitialized = false;
 let chatNotificationsEnabled = localStorage.getItem('rap-dem-chat-notifications') === 'true';
+const fullscreenChatAlwaysVisibleKey = 'rap-dem-fullscreen-chat-always-visible';
+let fullscreenChatAlwaysVisible = false;
+let fullscreenChatPreferenceInitialized = false;
+let fullscreenChatPreferenceSaveRequest = 0;
 
 const authView = document.getElementById('auth-view');
 const pendingView = document.getElementById('pending-view');
@@ -117,6 +121,8 @@ const englishTranslations = {
   'Cỡ chữ':'Font size',
   'Chat hiển thị trong full screen':'Fullscreen chat',
   'Luôn hiển thị ô chat thu nhỏ':'Always show compact chat in fullscreen',
+  'Không thể lưu cài đặt chat.':'Could not save chat settings.',
+  'Đăng nhập để lưu cài đặt chat.':'Sign in to save chat settings.',
   'Trả lời':'Reply to',
   'Đóng':'Close',
   'Đăng nhập để tạo hoặc tham gia phòng xem cùng.':'Sign in to create or join a watch room.',
@@ -896,6 +902,8 @@ onAuthStateChanged(auth, user => {
   currentUser = user;
   if (!user) {
     currentProfile = null;
+    fullscreenChatPreferenceInitialized = false;
+    applyFullscreenChatAlwaysVisible(false);
     updateSeasonalBackground();
     showAuth(accountDeleted ? 'Tài khoản này đã bị xoá.' : '');
     return;
@@ -909,6 +917,16 @@ onAuthStateChanged(auth, user => {
       return;
     }
     currentProfile = profile;
+    const savedFullscreenChatPreference = profile.settings?.fullscreenChatAlwaysVisible;
+    if (typeof savedFullscreenChatPreference === 'boolean') {
+      applyFullscreenChatAlwaysVisible(savedFullscreenChatPreference);
+    } else if (!fullscreenChatPreferenceInitialized) {
+      const legacyPreference = localStorage.getItem(fullscreenChatAlwaysVisibleKey);
+      const enabled = legacyPreference === 'true';
+      applyFullscreenChatAlwaysVisible(enabled);
+      if (legacyPreference !== null) saveFullscreenChatPreference(enabled,enabled);
+    }
+    fullscreenChatPreferenceInitialized = true;
     applyLanguage(profile.language === 'en' ? 'en' : 'vi');
     adminEventControl.hidden = profile.role !== 'admin';
     adminEventMode.value = getSeasonalPreviewMode();
@@ -2013,7 +2031,6 @@ const lightsToggle = document.getElementById('lights-toggle');
 const roomSidebar = document.querySelector('.sidebar');
 const roomHeader = document.querySelector('.room-head');
 const fullscreenMessagesPositionStoragePrefix = 'rap-dem-fullscreen-messages-position:';
-const fullscreenChatAlwaysVisibleKey = 'rap-dem-fullscreen-chat-always-visible';
 const fullscreenMiniChatSizeStoragePrefix = 'rap-dem-fullscreen-mini-chat-size:';
 const fullscreenMiniChat = document.getElementById('fullscreen-mini-chat');
 const fullscreenMiniChatMessages = document.getElementById('fullscreen-mini-chat-messages');
@@ -2030,7 +2047,6 @@ document.addEventListener('click',event => {
 let fullscreenControlsTimer = null;
 let fullscreenMessagesDrag = null;
 let fullscreenMessagesPositionRestored = false;
-let fullscreenChatAlwaysVisible = localStorage.getItem(fullscreenChatAlwaysVisibleKey) === 'true';
 
 function clearFullscreenMessageCards() {
   fullscreenMessages.querySelectorAll('.fullscreen-message').forEach(message => message.remove());
@@ -2189,7 +2205,7 @@ function restoreFullscreenMessagesPosition() {
   setFullscreenMessagesPosition(xRatio * maxLeft,yRatio * maxTop);
 }
 
-function applyFullscreenChatAlwaysVisible(enabled,save = true) {
+function applyFullscreenChatAlwaysVisible(enabled) {
   fullscreenChatAlwaysVisible = enabled;
   fullscreenChatAlwaysVisibleToggle.checked = enabled;
   const isFullscreen = isVideoFullscreen();
@@ -2204,13 +2220,42 @@ function applyFullscreenChatAlwaysVisible(enabled,save = true) {
     fullscreenMiniChat.style.removeProperty('width');
     fullscreenMiniChat.style.removeProperty('height');
   }
-  if (save) localStorage.setItem(fullscreenChatAlwaysVisibleKey,String(enabled));
+}
+
+async function saveFullscreenChatPreference(enabled,previousValue = fullscreenChatAlwaysVisible) {
+  if (!currentUser) {
+    applyFullscreenChatAlwaysVisible(previousValue);
+    toast('Đăng nhập để lưu cài đặt chat.');
+    return;
+  }
+  const uid = currentUser.uid;
+  const request = ++fullscreenChatPreferenceSaveRequest;
+  try {
+    await set(ref(database,`users/${uid}/settings/fullscreenChatAlwaysVisible`),enabled);
+    localStorage.removeItem(fullscreenChatAlwaysVisibleKey);
+    if (request === fullscreenChatPreferenceSaveRequest && currentUser?.uid === uid) {
+      currentProfile = {
+        ...currentProfile,
+        settings:{ ...currentProfile.settings,fullscreenChatAlwaysVisible:enabled }
+      };
+    }
+  } catch (error) {
+    console.error(error);
+    if (request === fullscreenChatPreferenceSaveRequest && currentUser?.uid === uid) {
+      const savedValue = currentProfile?.settings?.fullscreenChatAlwaysVisible;
+      applyFullscreenChatAlwaysVisible(typeof savedValue === 'boolean' ? savedValue : previousValue);
+      toast('Không thể lưu cài đặt chat.');
+    }
+  }
 }
 
 fullscreenChatAlwaysVisibleToggle.addEventListener('change',() => {
-  applyFullscreenChatAlwaysVisible(fullscreenChatAlwaysVisibleToggle.checked);
+  const previousValue = fullscreenChatAlwaysVisible;
+  const enabled = fullscreenChatAlwaysVisibleToggle.checked;
+  applyFullscreenChatAlwaysVisible(enabled);
+  saveFullscreenChatPreference(enabled,previousValue);
 });
-applyFullscreenChatAlwaysVisible(fullscreenChatAlwaysVisible,false);
+applyFullscreenChatAlwaysVisible(fullscreenChatAlwaysVisible);
 
 async function sendFullscreenMiniChat() {
   await sendChat(fullscreenMiniChatInput);
