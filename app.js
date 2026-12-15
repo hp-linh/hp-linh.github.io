@@ -1140,6 +1140,8 @@ function enterRoom(code) {
   reactionsInitialized = false;
   clearFullscreenMessageCards();
   fullscreenMiniChatMessages.replaceChildren();
+  fullscreenMiniChat.style.removeProperty('width');
+  fullscreenMiniChat.style.removeProperty('height');
   playlists = {};
   playlistPaths = {};
   playlistSourceIds = {};
@@ -1581,7 +1583,7 @@ function renderMessages(snapshot) {
   snapshot.forEach(child => {
     const message = child.val();
     if (!isInitial && !knownMessageIds.has(child.key)) {
-      showFullscreenMessage(message);
+      if (!fullscreenChatAlwaysVisible) showFullscreenMessage(message);
       notifyNewMessage(message,child.key);
     }
     knownMessageIds.add(child.key);
@@ -1648,7 +1650,7 @@ function scheduleFullscreenMessageRemoval(card) {
 }
 
 function showFullscreenMessage(message) {
-  if (!isVideoFullscreen()) return;
+  if (!isVideoFullscreen() || fullscreenChatAlwaysVisible) return;
   const container = document.getElementById('fullscreen-messages');
   const cards = container.querySelectorAll('.fullscreen-message');
   const previousCard = cards[cards.length - 1];
@@ -2003,6 +2005,7 @@ const roomSidebar = document.querySelector('.sidebar');
 const roomHeader = document.querySelector('.room-head');
 const fullscreenMessagesPositionStoragePrefix = 'rap-dem-fullscreen-messages-position:';
 const fullscreenChatAlwaysVisibleKey = 'rap-dem-fullscreen-chat-always-visible';
+const fullscreenMiniChatSizeStoragePrefix = 'rap-dem-fullscreen-mini-chat-size:';
 const fullscreenMiniChat = document.getElementById('fullscreen-mini-chat');
 const fullscreenMiniChatMessages = document.getElementById('fullscreen-mini-chat-messages');
 const fullscreenMiniChatInput = document.getElementById('fullscreen-mini-chat-input');
@@ -2033,6 +2036,51 @@ function renderFullscreenMiniChatMessages() {
     fullscreenMiniChatMessages.appendChild(item);
   });
   fullscreenMiniChatMessages.scrollTop = fullscreenMiniChatMessages.scrollHeight;
+}
+
+function restoreFullscreenMiniChatSize() {
+  fullscreenMiniChat.style.removeProperty('width');
+  fullscreenMiniChat.style.removeProperty('height');
+  if (!currentRoomCode) return;
+  const savedSize = localStorage.getItem(`${fullscreenMiniChatSizeStoragePrefix}${currentRoomCode}`);
+  if (!savedSize) return;
+  const [widthRatio,heightRatio] = savedSize.split(',').map(Number);
+  if (!Number.isFinite(widthRatio) || !Number.isFinite(heightRatio)) return;
+  const bounds = videoWrap.getBoundingClientRect();
+  const maxWidth = Math.max(160,bounds.width - 40);
+  const maxHeight = Math.max(120,bounds.height - 32);
+  const width = Math.max(Math.min(220,maxWidth),Math.min(maxWidth,widthRatio * bounds.width));
+  const height = Math.max(Math.min(160,maxHeight),Math.min(maxHeight,heightRatio * bounds.height));
+  fullscreenMiniChat.style.width = `${width}px`;
+  fullscreenMiniChat.style.height = `${height}px`;
+}
+
+function saveFullscreenMiniChatSize() {
+  if (!fullscreenChatAlwaysVisible || fullscreenMiniChat.hidden || !isVideoFullscreen() || !currentRoomCode) return;
+  const chatBounds = fullscreenMiniChat.getBoundingClientRect();
+  const videoBounds = videoWrap.getBoundingClientRect();
+  if (!videoBounds.width || !videoBounds.height) return;
+  localStorage.setItem(
+    `${fullscreenMiniChatSizeStoragePrefix}${currentRoomCode}`,
+    `${chatBounds.width / videoBounds.width},${chatBounds.height / videoBounds.height}`
+  );
+}
+
+if ('ResizeObserver' in window) {
+  const fullscreenMiniChatResizeObserver = new ResizeObserver(() => {
+    if (!fullscreenChatAlwaysVisible || fullscreenMiniChat.hidden || !isVideoFullscreen()) return;
+    if (fullscreenMessagesPositionRestored) {
+      const { bounds,popupBounds,maxLeft,maxTop } = getFullscreenMessagesPosition();
+      const left = Math.max(0,Math.min(maxLeft,popupBounds.left - bounds.left));
+      const top = Math.max(0,Math.min(maxTop,popupBounds.top - bounds.top));
+      if (left !== popupBounds.left - bounds.left || top !== popupBounds.top - bounds.top) {
+        setFullscreenMessagesPosition(left,top);
+        saveFullscreenMessagesPosition();
+      }
+    }
+    saveFullscreenMiniChatSize();
+  });
+  fullscreenMiniChatResizeObserver.observe(fullscreenMiniChat);
 }
 
 function setLightsOff(isOff) {
@@ -2098,11 +2146,17 @@ function restoreFullscreenMessagesPosition() {
 function applyFullscreenChatAlwaysVisible(enabled,save = true) {
   fullscreenChatAlwaysVisible = enabled;
   fullscreenChatAlwaysVisibleToggle.checked = enabled;
-  fullscreenMiniChat.hidden = !enabled || !isVideoFullscreen();
-  fullscreenMessages.classList.toggle('always-visible',enabled);
-  if (enabled && isVideoFullscreen()) {
-    restoreFullscreenMessagesPosition();
+  const isFullscreen = isVideoFullscreen();
+  fullscreenMiniChat.hidden = !enabled || !isFullscreen;
+  fullscreenMessages.classList.toggle('always-visible',enabled && isFullscreen);
+  if (enabled && isFullscreen) {
+    clearFullscreenMessageCards();
+    restoreFullscreenMiniChatSize();
     renderFullscreenMiniChatMessages();
+    restoreFullscreenMessagesPosition();
+  } else {
+    fullscreenMiniChat.style.removeProperty('width');
+    fullscreenMiniChat.style.removeProperty('height');
   }
   if (save) localStorage.setItem(fullscreenChatAlwaysVisibleKey,String(enabled));
 }
@@ -2135,8 +2189,8 @@ function saveFullscreenMessagesPosition() {
 }
 
 fullscreenMessages.addEventListener('pointerdown',event => {
-  const card = event.target.closest('.fullscreen-message');
-  if (!isVideoFullscreen() || !card || event.button !== 0 || event.target.closest('button,input')) return;
+  const dragTarget = event.target.closest('.fullscreen-message,.fullscreen-mini-chat-drag-handle');
+  if (!isVideoFullscreen() || !dragTarget || event.button !== 0 || event.target.closest('button,input')) return;
   const { bounds,popupBounds } = getFullscreenMessagesPosition();
   fullscreenMessagesDrag = {
     pointerId:event.pointerId,
@@ -2146,7 +2200,7 @@ fullscreenMessages.addEventListener('pointerdown',event => {
     top:popupBounds.top - bounds.top,
     moved:false
   };
-  card.setPointerCapture(event.pointerId);
+  dragTarget.setPointerCapture(event.pointerId);
 });
 
 document.addEventListener('pointermove',event => {
@@ -2206,14 +2260,21 @@ function updateFullscreenToggle() {
   const isFullscreen = isVideoFullscreen();
   videoWrap.classList.toggle('is-fullscreen',isFullscreen);
   fullscreenMiniChat.hidden = !fullscreenChatAlwaysVisible || !isFullscreen;
+  fullscreenMessages.classList.toggle('always-visible',fullscreenChatAlwaysVisible && isFullscreen);
   if (isFullscreen) {
     resetFullscreenMessagesPosition();
-    renderFullscreenMiniChatMessages();
+    if (fullscreenChatAlwaysVisible) {
+      restoreFullscreenMiniChatSize();
+      renderFullscreenMiniChatMessages();
+      restoreFullscreenMessagesPosition();
+    }
     showFullscreenControls();
   }
   else {
     clearTimeout(fullscreenControlsTimer);
     videoWrap.classList.remove('fullscreen-controls-visible');
+    fullscreenMiniChat.style.removeProperty('width');
+    fullscreenMiniChat.style.removeProperty('height');
     const fullscreenReplyInput = videoWrap.querySelector('.fullscreen-inline-reply-input');
     if (fullscreenReplyInput) document.getElementById('chat-input').value = fullscreenReplyInput.value;
     if (fullscreenMiniChatInput.value && !document.getElementById('chat-input').value) {
