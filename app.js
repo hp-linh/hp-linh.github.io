@@ -92,6 +92,7 @@ const joinPasswordModal = document.getElementById('join-password-modal');
 const themeSelects = [document.getElementById('theme-select-lobby'),document.getElementById('theme-select-room')];
 const languageSelects = [document.getElementById('language-select-lobby'),document.getElementById('language-select-room')];
 const chatFontSelect = document.getElementById('chat-font-select');
+const chatSizeSelect = document.getElementById('chat-size-select');
 const chatNotificationButton = document.getElementById('chat-notification-button');
 const layoutApp = roomView.querySelector('.app');
 const layoutSplitter = document.getElementById('layout-splitter');
@@ -181,6 +182,7 @@ const englishTranslations = {
   'Đang trả lời':'Replying to',
   'Huỷ trả lời':'Cancel reply',
   'Kiểu chữ chat':'Chat font',
+  'Cỡ chữ chat':'Chat font size',
   'Bật thông báo tin nhắn':'Enable chat notifications',
   '🔔 Thông báo':'🔔 Notifications',
   '🔔 Đang bật':'🔔 Enabled',
@@ -544,6 +546,16 @@ function applyChatFont(font,save = true) {
 
 chatFontSelect.addEventListener('change',() => applyChatFont(chatFontSelect.value));
 applyChatFont(localStorage.getItem('rap-dem-chat-font') || 'default',false);
+
+function applyChatSize(size,save = true) {
+  const selectedSize = ['13','15','17','19'].includes(size) ? size : '13';
+  document.documentElement.style.setProperty('--chat-font-size',`${selectedSize}px`);
+  chatSizeSelect.value = selectedSize;
+  if (save) localStorage.setItem('rap-dem-chat-size',selectedSize);
+}
+
+chatSizeSelect.addEventListener('change',() => applyChatSize(chatSizeSelect.value));
+applyChatSize(localStorage.getItem('rap-dem-chat-size') || '13',false);
 
 const annualSeasonalEvents = [
   { id:'christmas',month:12,day:25,leadDays:30 },
