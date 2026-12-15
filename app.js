@@ -1131,12 +1131,11 @@ function enterRoom(code) {
   clearMediaPlayer();
   setLightsOff(false);
   roomMemberNames = {};
-  replyDraft = null;
+  setReplyDraft(null);
   knownMessageIds = new Set();
   messagesInitialized = false;
   knownReactionIds = new Set();
   reactionsInitialized = false;
-  document.getElementById('reply-preview').hidden = true;
   document.getElementById('fullscreen-messages').replaceChildren();
   playlists = {};
   playlistPaths = {};
@@ -1252,8 +1251,7 @@ function leaveRoom() {
   setLightsOff(false);
   currentRoomCode = null;
   currentRoomMeta = null;
-  replyDraft = null;
-  document.getElementById('reply-preview').hidden = true;
+  setReplyDraft(null);
   history.replaceState({},'',location.pathname);
   showLobby();
 }
@@ -1580,7 +1578,7 @@ function renderMessages(snapshot) {
   snapshot.forEach(child => {
     const message = child.val();
     if (!isInitial && !knownMessageIds.has(child.key)) {
-      showFullscreenMessage(message);
+      showFullscreenMessage(message,child.key);
       notifyNewMessage(message,child.key);
     }
     knownMessageIds.add(child.key);
@@ -1637,11 +1635,20 @@ function notifyNewMessage(message,messageId) {
   }
 }
 
-function showFullscreenMessage(message) {
+function scheduleFullscreenMessageRemoval(card) {
+  clearTimeout(card.hideTimer);
+  clearTimeout(card.removeTimer);
+  if (card.classList.contains('reply-selected')) return;
+  card.hideTimer = setTimeout(() => card.classList.add('hiding'),2700);
+  card.removeTimer = setTimeout(() => card.remove(),3000);
+}
+
+function showFullscreenMessage(message,messageId) {
   if (!isVideoFullscreen()) return;
   const container = document.getElementById('fullscreen-messages');
   const card = document.createElement('div');
   card.className = 'fullscreen-message';
+  card.dataset.messageId = messageId;
   if (message.uid === currentUser.uid) card.classList.add('own');
   const name = document.createElement('div');
   name.className = 'fullscreen-message-name';
@@ -1649,11 +1656,34 @@ function showFullscreenMessage(message) {
   const text = document.createElement('div');
   text.className = 'fullscreen-message-text';
   text.textContent = convertChatEmoticons(message.text || '');
-  card.append(name,text);
+  const replyButton = document.createElement('button');
+  replyButton.type = 'button';
+  replyButton.className = 'fullscreen-message-reply';
+  replyButton.title = 'Trả lời tin nhắn';
+  replyButton.setAttribute('aria-label','Trả lời tin nhắn');
+  replyButton.textContent = '↩';
+  replyButton.onclick = event => {
+    event.stopPropagation();
+    container.querySelectorAll('.fullscreen-message.reply-selected').forEach(selected => {
+      selected.classList.remove('reply-selected');
+      scheduleFullscreenMessageRemoval(selected);
+    });
+    clearTimeout(card.hideTimer);
+    clearTimeout(card.removeTimer);
+    card.classList.remove('hiding');
+    card.classList.add('reply-selected');
+    openFullscreenReply({ messageId,name:message.name,text:message.text,uid:message.uid });
+  };
+  card.addEventListener('pointerenter',() => {
+    clearTimeout(card.hideTimer);
+    clearTimeout(card.removeTimer);
+    card.classList.remove('hiding');
+  });
+  card.addEventListener('pointerleave',() => scheduleFullscreenMessageRemoval(card));
+  card.append(replyButton,name,text);
   container.appendChild(card);
   while (container.children.length > 4) container.firstElementChild.remove();
-  setTimeout(() => card.classList.add('hiding'),2700);
-  setTimeout(() => card.remove(),3000);
+  scheduleFullscreenMessageRemoval(card);
 }
 
 function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid = '',replyTo = null,grouped = false,showTime = true) {
@@ -1766,18 +1796,38 @@ async function reactToMessage(messageId,emoji) {
   else await set(reactionRef,currentProfile.displayName || 'Người xem');
 }
 
-function setReplyDraft(message) {
+function setReplyDraft(message,focusInput = true) {
   replyDraft = message;
   const preview = document.getElementById('reply-preview');
   preview.hidden = !message;
+  if (!message) {
+    const fullscreenReply = document.getElementById('fullscreen-chat-reply');
+    fullscreenReply.hidden = true;
+    document.getElementById('fullscreen-chat-input').value = '';
+    document.querySelectorAll('.fullscreen-message.reply-selected').forEach(card => {
+      card.classList.remove('reply-selected');
+      scheduleFullscreenMessageRemoval(card);
+    });
+  }
   if (message) {
     document.getElementById('reply-preview-name').textContent = message.name || 'Người xem';
     document.getElementById('reply-preview-text').textContent = convertChatEmoticons(message.text || '');
-    document.getElementById('chat-input').focus();
+    if (focusInput) document.getElementById('chat-input').focus();
   }
 }
 
+function openFullscreenReply(message) {
+  setReplyDraft(message,false);
+  const composer = document.getElementById('fullscreen-chat-reply');
+  document.getElementById('fullscreen-chat-reply-name').textContent = message.name || 'Người xem';
+  document.getElementById('fullscreen-chat-reply-text').textContent = convertChatEmoticons(message.text || '');
+  composer.hidden = false;
+  const fullscreenInput = document.getElementById('fullscreen-chat-input');
+  fullscreenInput.focus();
+}
+
 document.getElementById('reply-preview-close').onclick = () => setReplyDraft(null);
+document.getElementById('fullscreen-chat-reply-close').onclick = () => setReplyDraft(null);
 
 function convertChatEmoticons(text) {
   return text
@@ -1791,8 +1841,7 @@ function convertChatEmoticons(text) {
     .replace(/<3/g,'❤️');
 }
 
-async function sendChat() {
-  const input = document.getElementById('chat-input');
+async function sendChat(input = document.getElementById('chat-input')) {
   const text = convertChatEmoticons(input.value.trim());
   if (!text || !currentRoomCode) return;
   const now = new Date().toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'vi-VN',{hour:'2-digit',minute:'2-digit'});
@@ -1809,10 +1858,15 @@ async function sendChat() {
   }
 }
 
-document.getElementById('send-btn').onclick = sendChat;
+document.getElementById('send-btn').onclick = () => sendChat();
 const chatInput = document.getElementById('chat-input');
 chatInput.addEventListener('keydown',event => {
   if (event.key === 'Enter') sendChat();
+});
+const fullscreenChatInput = document.getElementById('fullscreen-chat-input');
+document.getElementById('fullscreen-chat-reply-send').onclick = () => sendChat(fullscreenChatInput);
+fullscreenChatInput.addEventListener('keydown',event => {
+  if (event.key === 'Enter') sendChat(fullscreenChatInput);
 });
 
 const chatEmojiPicker = document.getElementById('chat-emoji-picker');
@@ -1938,6 +1992,11 @@ function updateFullscreenToggle() {
   else {
     clearTimeout(fullscreenControlsTimer);
     videoWrap.classList.remove('fullscreen-controls-visible');
+    const fullscreenReply = document.getElementById('fullscreen-chat-reply');
+    if (!fullscreenReply.hidden) {
+      document.getElementById('chat-input').value = document.getElementById('fullscreen-chat-input').value;
+      fullscreenReply.hidden = true;
+    }
   }
   fullscreenToggle.textContent = isFullscreen ? '×' : '⛶';
   fullscreenToggle.title = isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình';
