@@ -60,6 +60,7 @@
     .fullscreen-message.hiding { opacity:0; }
     .fullscreen-message-name { margin-bottom:2px; color:rgba(255,255,255,.72); font-size:11px; font-weight:700; }
     .fullscreen-message-text { font-size:var(--fullscreen-chat-font-size,var(--chat-font-size,13px)); line-height:1.35; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .fullscreen-message-line + .fullscreen-message-line { margin-top:4px; }
     .fullscreen-message-reply { position:absolute; top:4px; right:5px; width:24px; height:24px; display:grid; place-items:center; border:0; border-radius:7px; background:rgba(255,255,255,.08); color:white; opacity:1; pointer-events:auto; }
     .fullscreen-inline-reply { display:flex; align-items:center; gap:6px; margin-top:8px; }
     .fullscreen-inline-reply-input { min-width:0; width:0; height:32px; flex:1; border:1px solid rgba(255,255,255,.15); border-radius:8px; outline:0; background:rgba(255,255,255,.08); color:white; padding:0 9px; font-family:var(--chat-font-family,"DM Sans",sans-serif); font-size:var(--fullscreen-chat-font-size,var(--chat-font-size,13px)); }

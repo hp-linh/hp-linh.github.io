@@ -1646,15 +1646,38 @@ function scheduleFullscreenMessageRemoval(card) {
 function showFullscreenMessage(message) {
   if (!isVideoFullscreen()) return;
   const container = document.getElementById('fullscreen-messages');
+  const previousCard = container.lastElementChild;
+  const sameSender = previousCard && (
+    message.uid && previousCard.dataset.senderUid
+      ? message.uid === previousCard.dataset.senderUid
+      : !message.uid && !previousCard.dataset.senderUid && (message.name || '') === previousCard.dataset.senderName
+  );
+  if (sameSender) {
+    const textContainer = previousCard.querySelector('.fullscreen-message-text');
+    if (textContainer) {
+      const line = document.createElement('div');
+      line.className = 'fullscreen-message-line';
+      line.textContent = convertChatEmoticons(message.text || '');
+      textContainer.appendChild(line);
+      scheduleFullscreenMessageRemoval(previousCard);
+      return;
+    }
+  }
+
   const card = document.createElement('div');
   card.className = 'fullscreen-message';
+  card.dataset.senderUid = message.uid || '';
+  card.dataset.senderName = message.name || '';
   if (message.uid === currentUser.uid) card.classList.add('own');
   const name = document.createElement('div');
   name.className = 'fullscreen-message-name';
   name.textContent = message.name || 'Người xem';
   const text = document.createElement('div');
   text.className = 'fullscreen-message-text';
-  text.textContent = convertChatEmoticons(message.text || '');
+  const line = document.createElement('div');
+  line.className = 'fullscreen-message-line';
+  line.textContent = convertChatEmoticons(message.text || '');
+  text.appendChild(line);
   const replyButton = document.createElement('button');
   replyButton.type = 'button';
   replyButton.className = 'fullscreen-message-reply';
