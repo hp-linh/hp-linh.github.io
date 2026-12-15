@@ -92,7 +92,8 @@ const joinPasswordModal = document.getElementById('join-password-modal');
 const themeSelects = [document.getElementById('theme-select-lobby'),document.getElementById('theme-select-room')];
 const languageSelects = [document.getElementById('language-select-lobby'),document.getElementById('language-select-room')];
 const chatFontSelect = document.getElementById('chat-font-select');
-const chatSizeSelect = document.getElementById('chat-size-select');
+const chatSizeSelect = document.getElementById('settings-chat-size');
+const fullscreenChatSizeSelect = document.getElementById('settings-fullscreen-chat-size');
 const chatNotificationButton = document.getElementById('chat-notification-button');
 const layoutApp = roomView.querySelector('.app');
 const layoutSplitter = document.getElementById('layout-splitter');
@@ -111,6 +112,10 @@ const chatFontFamilies = {
 };
 const englishTranslations = {
   'Ngôn ngữ':'Language',
+  'Cài đặt':'Settings',
+  'Cỡ chữ':'Font size',
+  'Chat hiển thị trong full screen':'Fullscreen chat',
+  'Đóng':'Close',
   'Đăng nhập để tạo hoặc tham gia phòng xem cùng.':'Sign in to create or join a watch room.',
   'Tài khoản':'Account',
   'Đăng nhập phòng':'Join a room',
@@ -556,6 +561,37 @@ function applyChatSize(size,save = true) {
 
 chatSizeSelect.addEventListener('change',() => applyChatSize(chatSizeSelect.value));
 applyChatSize(localStorage.getItem('rap-dem-chat-size') || '13',false);
+
+function applyFullscreenChatSize(size,save = true) {
+  const selectedSize = ['13','15','17','19'].includes(size) ? size : '13';
+  document.documentElement.style.setProperty('--fullscreen-chat-font-size',`${selectedSize}px`);
+  fullscreenChatSizeSelect.value = selectedSize;
+  if (save) localStorage.setItem('rap-dem-fullscreen-chat-size',selectedSize);
+}
+
+fullscreenChatSizeSelect.addEventListener('change',() => applyFullscreenChatSize(fullscreenChatSizeSelect.value));
+applyFullscreenChatSize(
+  localStorage.getItem('rap-dem-fullscreen-chat-size') || localStorage.getItem('rap-dem-chat-size') || '13',
+  false
+);
+
+const settingsModal = document.getElementById('settings-modal');
+function openSettingsModal() {
+  settingsModal.classList.add('open');
+  chatSizeSelect.focus();
+}
+
+function closeSettingsModal() {
+  settingsModal.classList.remove('open');
+}
+
+document.getElementById('settings-button-lobby').onclick = openSettingsModal;
+document.getElementById('settings-button-room').onclick = openSettingsModal;
+document.getElementById('settings-close').onclick = closeSettingsModal;
+document.getElementById('settings-done').onclick = closeSettingsModal;
+settingsModal.onclick = event => {
+  if (event.target === settingsModal) closeSettingsModal();
+};
 
 const annualSeasonalEvents = [
   { id:'christmas',month:12,day:25,leadDays:30 },
