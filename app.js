@@ -1138,7 +1138,7 @@ function enterRoom(code) {
   messagesInitialized = false;
   knownReactionIds = new Set();
   reactionsInitialized = false;
-  document.getElementById('fullscreen-messages').replaceChildren();
+  clearFullscreenMessageCards();
   playlists = {};
   playlistPaths = {};
   playlistSourceIds = {};
@@ -2009,6 +2009,10 @@ let fullscreenMessagesDrag = null;
 let fullscreenMessagesPositionRestored = false;
 let fullscreenChatAlwaysVisible = localStorage.getItem(fullscreenChatAlwaysVisibleKey) === 'true';
 
+function clearFullscreenMessageCards() {
+  fullscreenMessages.querySelectorAll('.fullscreen-message').forEach(message => message.remove());
+}
+
 function setLightsOff(isOff) {
   lightsDimmer.hidden = !isOff;
   videoWrap.classList.toggle('lights-focus',isOff);
@@ -2195,7 +2199,7 @@ function updateFullscreenToggle() {
   fullscreenToggle.title = isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình';
   fullscreenToggle.setAttribute('aria-label',fullscreenToggle.title);
   if (!isFullscreen) {
-    document.getElementById('fullscreen-messages').replaceChildren();
+    clearFullscreenMessageCards();
     videoWrap.querySelectorAll('.fullscreen-reaction').forEach(element => element.remove());
   }
 }
