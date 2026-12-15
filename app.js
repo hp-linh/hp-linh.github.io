@@ -89,8 +89,8 @@ const adminEventControl = document.getElementById('admin-event-control');
 const adminEventMode = document.getElementById('admin-event-mode');
 const roomList = document.getElementById('rooms-list');
 const joinPasswordModal = document.getElementById('join-password-modal');
-const themeSelects = [document.getElementById('theme-select-lobby'),document.getElementById('theme-select-room')];
-const languageSelects = [document.getElementById('language-select-lobby'),document.getElementById('language-select-room')];
+const themeSelects = [document.getElementById('settings-theme-select')];
+const languageSelects = [document.getElementById('settings-language-select')];
 const chatFontSelect = document.getElementById('chat-font-select');
 const chatSizeSelect = document.getElementById('settings-chat-size');
 const fullscreenChatSizeSelect = document.getElementById('settings-fullscreen-chat-size');
@@ -113,6 +113,7 @@ const chatFontFamilies = {
 const englishTranslations = {
   'Ngôn ngữ':'Language',
   'Cài đặt':'Settings',
+  'Giao diện':'Appearance',
   'Cỡ chữ':'Font size',
   'Chat hiển thị trong full screen':'Fullscreen chat',
   'Đóng':'Close',
@@ -141,7 +142,6 @@ const englishTranslations = {
   'Vào bằng mã':'Join with a code',
   'Mã phòng':'Room code',
   'Vào phòng':'Join room',
-  '← Phòng':'← Lobby',
   'Phòng đã truy cập':'Recently visited rooms',
   'Chọn theme':'Choose theme',
   'Ngày sinh':'Birthday',
@@ -796,8 +796,6 @@ function showLobby() {
 
 function showRoom() {
   showView('room');
-  document.getElementById('connection-status').classList.add('connected');
-  document.getElementById('status-text').textContent = 'Đã kết nối';
 }
 
 function setAuthError(message) {
@@ -1260,7 +1258,6 @@ function leaveRoom() {
   showLobby();
 }
 
-document.getElementById('leave-room-button').onclick = leaveRoom;
 const roomBrand = document.getElementById('room-brand');
 roomBrand.onclick = leaveRoom;
 roomBrand.onkeydown = event => {
