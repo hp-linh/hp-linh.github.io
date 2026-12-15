@@ -71,11 +71,15 @@
     .fullscreen-inline-reply-close { background:rgba(255,255,255,.1); }
     .fullscreen-inline-reply-send { background:var(--accent); font-size:16px; }
     .fullscreen-message.reply-selected { width:min(320px,100%); }
-    .fullscreen-mini-chat { width:100%; display:flex; align-items:center; gap:6px; padding:6px; border:1px solid rgba(255,255,255,.14); border-radius:10px; background:rgba(12,14,20,.86); backdrop-filter:blur(10px); pointer-events:auto; }
+    .fullscreen-mini-chat { width:100%; max-height:min(65vh,520px); display:flex; flex-direction:column; align-items:stretch; gap:7px; padding:8px; border:1px solid rgba(255,255,255,.14); border-radius:10px; background:rgba(12,14,20,.86); backdrop-filter:blur(10px); pointer-events:auto; }
     .fullscreen-mini-chat[hidden] { display:none; }
-    .fullscreen-mini-chat input { min-width:0; flex:1; height:32px; border:0; outline:0; background:transparent; color:white; padding:0 6px; font-family:var(--chat-font-family,"DM Sans",sans-serif); font-size:var(--fullscreen-chat-font-size,var(--chat-font-size,13px)); }
-    .fullscreen-mini-chat input::placeholder { color:rgba(255,255,255,.5); font:inherit; }
-    .fullscreen-mini-chat button { width:30px; height:30px; flex:none; border:0; border-radius:8px; background:var(--accent); color:white; font-size:15px; }
+    .fullscreen-mini-chat-messages { display:flex; flex-direction:column; gap:5px; max-height:min(42vh,360px); overflow-y:auto; scrollbar-width:thin; }
+    .fullscreen-mini-chat-message { padding:5px 7px; border-radius:7px; background:rgba(255,255,255,.07); color:white; font-size:11px; line-height:1.35; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .fullscreen-mini-chat-message-name { display:block; margin-bottom:2px; color:rgba(255,255,255,.68); font-size:10px; font-weight:700; }
+    .fullscreen-mini-chat-composer { display:flex; align-items:center; gap:6px; }
+    .fullscreen-mini-chat-composer input { min-width:0; flex:1; height:32px; border:0; outline:0; background:transparent; color:white; padding:0 6px; font-family:var(--chat-font-family,"DM Sans",sans-serif); font-size:var(--fullscreen-chat-font-size,var(--chat-font-size,13px)); }
+    .fullscreen-mini-chat-composer input::placeholder { color:rgba(255,255,255,.5); font:inherit; }
+    .fullscreen-mini-chat-composer button { width:30px; height:30px; flex:none; border:0; border-radius:8px; background:var(--accent); color:white; font-size:15px; }
     .fullscreen-reaction { position:absolute; z-index:13; font-size:38px; pointer-events:none; filter:drop-shadow(0 3px 8px rgba(0,0,0,.4)); animation:fullscreenReactionFloat 2.4s ease-out forwards; }
     @keyframes fullscreenReactionFloat { 0% { opacity:0; transform:translateY(12px) scale(.7); } 15% { opacity:.9; } 100% { opacity:0; transform:translateY(-28vh) scale(1.25); } }
     #player,#youtube-player,#hls-video { position:absolute; inset:0; width:100%; height:100%; border:0; }
@@ -411,7 +415,7 @@
           <div class="playback-notice" id="playback-notice"></div>
           <button id="lights-toggle" class="lights-toggle" type="button" title="Tắt đèn" aria-label="Tắt đèn" aria-pressed="false">💡</button>
           <button id="fullscreen-toggle" class="fullscreen-toggle" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button>
-          <div class="fullscreen-messages" id="fullscreen-messages" aria-live="polite"><div class="fullscreen-mini-chat" id="fullscreen-mini-chat" hidden><input id="fullscreen-mini-chat-input" maxlength="300" placeholder="Nhắn tin..." autocomplete="off"><button id="fullscreen-mini-chat-send" type="button" title="Gửi" aria-label="Gửi">➤</button></div></div>
+          <div class="fullscreen-messages" id="fullscreen-messages"><div class="fullscreen-mini-chat" id="fullscreen-mini-chat" hidden><div class="fullscreen-mini-chat-messages" id="fullscreen-mini-chat-messages" aria-live="polite"></div><div class="fullscreen-mini-chat-composer"><input id="fullscreen-mini-chat-input" maxlength="300" placeholder="Nhắn tin..." autocomplete="off"><button id="fullscreen-mini-chat-send" type="button" title="Gửi" aria-label="Gửi">➤</button></div></div></div>
           <div class="empty" id="empty-state">
             <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
             <h2>Chưa có video</h2>

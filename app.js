@@ -1139,6 +1139,7 @@ function enterRoom(code) {
   knownReactionIds = new Set();
   reactionsInitialized = false;
   clearFullscreenMessageCards();
+  fullscreenMiniChatMessages.replaceChildren();
   playlists = {};
   playlistPaths = {};
   playlistSourceIds = {};
@@ -1591,6 +1592,7 @@ function renderMessages(snapshot) {
   });
   messagesInitialized = true;
   box.scrollTop = box.scrollHeight;
+  renderFullscreenMiniChatMessages();
 }
 
 function messagesAreGrouped(previous,message) {
@@ -2002,6 +2004,7 @@ const roomHeader = document.querySelector('.room-head');
 const fullscreenMessagesPositionStoragePrefix = 'rap-dem-fullscreen-messages-position:';
 const fullscreenChatAlwaysVisibleKey = 'rap-dem-fullscreen-chat-always-visible';
 const fullscreenMiniChat = document.getElementById('fullscreen-mini-chat');
+const fullscreenMiniChatMessages = document.getElementById('fullscreen-mini-chat-messages');
 const fullscreenMiniChatInput = document.getElementById('fullscreen-mini-chat-input');
 const fullscreenChatAlwaysVisibleToggle = document.getElementById('settings-fullscreen-chat-always-visible');
 let fullscreenControlsTimer = null;
@@ -2011,6 +2014,25 @@ let fullscreenChatAlwaysVisible = localStorage.getItem(fullscreenChatAlwaysVisib
 
 function clearFullscreenMessageCards() {
   fullscreenMessages.querySelectorAll('.fullscreen-message').forEach(message => message.remove());
+}
+
+function renderFullscreenMiniChatMessages() {
+  fullscreenMiniChatMessages.replaceChildren();
+  if (!fullscreenChatAlwaysVisible || !isVideoFullscreen()) return;
+
+  const messages = document.querySelectorAll('#messages .message');
+  messages.forEach(row => {
+    const item = document.createElement('div');
+    item.className = 'fullscreen-mini-chat-message';
+    const name = document.createElement('span');
+    name.className = 'fullscreen-mini-chat-message-name';
+    name.textContent = row.querySelector('.message-name')?.textContent || 'Người xem';
+    const text = document.createElement('div');
+    text.textContent = row.querySelector('.message-text')?.textContent || '';
+    item.append(name,text);
+    fullscreenMiniChatMessages.appendChild(item);
+  });
+  fullscreenMiniChatMessages.scrollTop = fullscreenMiniChatMessages.scrollHeight;
 }
 
 function setLightsOff(isOff) {
@@ -2078,7 +2100,10 @@ function applyFullscreenChatAlwaysVisible(enabled,save = true) {
   fullscreenChatAlwaysVisibleToggle.checked = enabled;
   fullscreenMiniChat.hidden = !enabled || !isVideoFullscreen();
   fullscreenMessages.classList.toggle('always-visible',enabled);
-  if (enabled && isVideoFullscreen()) restoreFullscreenMessagesPosition();
+  if (enabled && isVideoFullscreen()) {
+    restoreFullscreenMessagesPosition();
+    renderFullscreenMiniChatMessages();
+  }
   if (save) localStorage.setItem(fullscreenChatAlwaysVisibleKey,String(enabled));
 }
 
@@ -2183,6 +2208,7 @@ function updateFullscreenToggle() {
   fullscreenMiniChat.hidden = !fullscreenChatAlwaysVisible || !isFullscreen;
   if (isFullscreen) {
     resetFullscreenMessagesPosition();
+    renderFullscreenMiniChatMessages();
     showFullscreenControls();
   }
   else {
