@@ -116,6 +116,7 @@ const englishTranslations = {
   'Giao diện':'Appearance',
   'Cỡ chữ':'Font size',
   'Chat hiển thị trong full screen':'Fullscreen chat',
+  'Luôn hiển thị ô chat thu nhỏ':'Always show compact chat in fullscreen',
   'Đóng':'Close',
   'Đăng nhập để tạo hoặc tham gia phòng xem cùng.':'Sign in to create or join a watch room.',
   'Tài khoản':'Account',
@@ -1647,7 +1648,8 @@ function scheduleFullscreenMessageRemoval(card) {
 function showFullscreenMessage(message) {
   if (!isVideoFullscreen()) return;
   const container = document.getElementById('fullscreen-messages');
-  const previousCard = container.lastElementChild;
+  const cards = container.querySelectorAll('.fullscreen-message');
+  const previousCard = cards[cards.length - 1];
   const sameSender = previousCard && (
     message.uid && previousCard.dataset.senderUid
       ? message.uid === previousCard.dataset.senderUid
@@ -1696,9 +1698,11 @@ function showFullscreenMessage(message) {
   });
   card.addEventListener('pointerleave',() => scheduleFullscreenMessageRemoval(card));
   card.append(replyButton,name,text);
-  container.appendChild(card);
+  container.insertBefore(card,fullscreenMiniChat);
   restoreFullscreenMessagesPosition();
-  while (container.children.length > 4) container.firstElementChild.remove();
+  while (container.querySelectorAll('.fullscreen-message').length > 4) {
+    container.querySelector('.fullscreen-message')?.remove();
+  }
   scheduleFullscreenMessageRemoval(card);
 }
 
@@ -1996,9 +2000,14 @@ const lightsToggle = document.getElementById('lights-toggle');
 const roomSidebar = document.querySelector('.sidebar');
 const roomHeader = document.querySelector('.room-head');
 const fullscreenMessagesPositionStoragePrefix = 'rap-dem-fullscreen-messages-position:';
+const fullscreenChatAlwaysVisibleKey = 'rap-dem-fullscreen-chat-always-visible';
+const fullscreenMiniChat = document.getElementById('fullscreen-mini-chat');
+const fullscreenMiniChatInput = document.getElementById('fullscreen-mini-chat-input');
+const fullscreenChatAlwaysVisibleToggle = document.getElementById('settings-fullscreen-chat-always-visible');
 let fullscreenControlsTimer = null;
 let fullscreenMessagesDrag = null;
 let fullscreenMessagesPositionRestored = false;
+let fullscreenChatAlwaysVisible = localStorage.getItem(fullscreenChatAlwaysVisibleKey) === 'true';
 
 function setLightsOff(isOff) {
   lightsDimmer.hidden = !isOff;
@@ -2059,6 +2068,31 @@ function restoreFullscreenMessagesPosition() {
   const { maxLeft,maxTop } = getFullscreenMessagesPosition();
   setFullscreenMessagesPosition(xRatio * maxLeft,yRatio * maxTop);
 }
+
+function applyFullscreenChatAlwaysVisible(enabled,save = true) {
+  fullscreenChatAlwaysVisible = enabled;
+  fullscreenChatAlwaysVisibleToggle.checked = enabled;
+  fullscreenMiniChat.hidden = !enabled || !isVideoFullscreen();
+  fullscreenMessages.classList.toggle('always-visible',enabled);
+  if (enabled && isVideoFullscreen()) restoreFullscreenMessagesPosition();
+  if (save) localStorage.setItem(fullscreenChatAlwaysVisibleKey,String(enabled));
+}
+
+fullscreenChatAlwaysVisibleToggle.addEventListener('change',() => {
+  applyFullscreenChatAlwaysVisible(fullscreenChatAlwaysVisibleToggle.checked);
+});
+applyFullscreenChatAlwaysVisible(fullscreenChatAlwaysVisible,false);
+
+async function sendFullscreenMiniChat() {
+  replyDraft = null;
+  document.getElementById('reply-preview').hidden = true;
+  await sendChat(fullscreenMiniChatInput);
+}
+
+document.getElementById('fullscreen-mini-chat-send').onclick = sendFullscreenMiniChat;
+fullscreenMiniChatInput.addEventListener('keydown',event => {
+  if (event.key === 'Enter') sendFullscreenMiniChat();
+});
 
 function saveFullscreenMessagesPosition() {
   if (!currentRoomCode) return;
@@ -2142,6 +2176,7 @@ function handleFullscreenActivity(event) {
 function updateFullscreenToggle() {
   const isFullscreen = isVideoFullscreen();
   videoWrap.classList.toggle('is-fullscreen',isFullscreen);
+  fullscreenMiniChat.hidden = !fullscreenChatAlwaysVisible || !isFullscreen;
   if (isFullscreen) {
     resetFullscreenMessagesPosition();
     showFullscreenControls();
@@ -2151,6 +2186,10 @@ function updateFullscreenToggle() {
     videoWrap.classList.remove('fullscreen-controls-visible');
     const fullscreenReplyInput = videoWrap.querySelector('.fullscreen-inline-reply-input');
     if (fullscreenReplyInput) document.getElementById('chat-input').value = fullscreenReplyInput.value;
+    if (fullscreenMiniChatInput.value && !document.getElementById('chat-input').value) {
+      document.getElementById('chat-input').value = fullscreenMiniChatInput.value;
+      fullscreenMiniChatInput.value = '';
+    }
   }
   fullscreenToggle.textContent = isFullscreen ? '×' : '⛶';
   fullscreenToggle.title = isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình';
