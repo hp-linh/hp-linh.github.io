@@ -110,6 +110,16 @@
     @keyframes fullscreenReactionFloat { 0% { opacity:0; transform:translateY(12px) scale(.7); } 15% { opacity:.9; } 100% { opacity:0; transform:translateY(-28vh) scale(1.25); } }
     #player,#youtube-player,#hls-video { position:absolute; inset:0; width:100%; height:100%; border:0; }
     #hls-video { display:none; object-fit:contain; background:#050609; }
+    #fullscreen-brightness-overlay { display:none; position:absolute; z-index:5; inset:0; background:#000; opacity:0; pointer-events:none; }
+    .video-wrap.is-fullscreen #fullscreen-brightness-overlay { display:block; opacity:calc(1 - var(--fullscreen-brightness,1)); }
+    .fullscreen-gesture-zone { display:none; position:absolute; z-index:11; top:0; bottom:72px; width:25%; touch-action:none; }
+    .video-wrap.is-fullscreen .fullscreen-gesture-zone { display:block; }
+    #fullscreen-gesture-zone-left { left:0; }
+    #fullscreen-gesture-zone-right { right:0; }
+    #fullscreen-gesture-indicator { position:absolute; z-index:16; left:50%; top:50%; transform:translate(-50%,-50%) scale(.92); display:flex; align-items:center; gap:10px; padding:12px 18px; border:1px solid rgba(255,255,255,.14); border-radius:24px; background:rgba(12,14,20,.78); backdrop-filter:blur(10px); color:white; font-size:14px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .18s ease,transform .18s ease; }
+    #fullscreen-gesture-indicator.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    #fullscreen-gesture-icon { font-size:22px; line-height:1; }
+    #fullscreen-gesture-value { min-width:42px; text-align:center; font-variant-numeric:tabular-nums; }
     .empty { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:radial-gradient(circle at 50% 40%,rgba(255,77,103,.11),transparent 14rem),#08090d; }
     .empty-icon { width:76px; height:76px; border-radius:50%; display:grid; place-items:center; margin-bottom:16px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.08); }
     .empty-icon svg { width:28px; fill:white; }
@@ -439,6 +449,10 @@
           <div id="player"></div>
           <video id="hls-video" controls controlslist="nofullscreen" playsinline></video>
           <div class="playback-notice" id="playback-notice"></div>
+          <div id="fullscreen-brightness-overlay" aria-hidden="true"></div>
+          <div id="fullscreen-gesture-zone-left" class="fullscreen-gesture-zone" data-gesture-side="brightness" aria-hidden="true"></div>
+          <div id="fullscreen-gesture-zone-right" class="fullscreen-gesture-zone" data-gesture-side="volume" aria-hidden="true"></div>
+          <div id="fullscreen-gesture-indicator" aria-hidden="true"><span id="fullscreen-gesture-icon">☀</span><span id="fullscreen-gesture-value">100%</span></div>
           <button id="lights-toggle" class="lights-toggle" type="button" title="Tắt đèn" aria-label="Tắt đèn" aria-pressed="false">💡</button>
           <button id="fullscreen-toggle" class="fullscreen-toggle" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button>
           <div class="fullscreen-clock" id="fullscreen-clock" title="Kéo thanh trên để di chuyển, kéo góc dưới phải để đổi kích thước" hidden><div class="fullscreen-clock-drag-handle" title="Kéo để di chuyển"><span></span></div><div class="fullscreen-clock-time" id="fullscreen-clock-time">00:00</div></div>

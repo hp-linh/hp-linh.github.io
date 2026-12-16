@@ -2051,6 +2051,20 @@ const fullscreenMiniChatMessages = document.getElementById('fullscreen-mini-chat
 const fullscreenMiniChatInput = document.getElementById('fullscreen-mini-chat-input');
 const fullscreenMiniChatReplyPreview = document.getElementById('fullscreen-mini-chat-reply-preview');
 const fullscreenChatAlwaysVisibleToggle = document.getElementById('settings-fullscreen-chat-always-visible');
+const fullscreenBrightnessOverlay = document.getElementById('fullscreen-brightness-overlay');
+const fullscreenGestureZones = Array.from(document.querySelectorAll('.fullscreen-gesture-zone'));
+const fullscreenGestureIndicator = document.getElementById('fullscreen-gesture-indicator');
+const fullscreenGestureIcon = document.getElementById('fullscreen-gesture-icon');
+const fullscreenGestureValue = document.getElementById('fullscreen-gesture-value');
+const fullscreenBrightnessStorageKey = 'rap-dem-fullscreen-brightness';
+const fullscreenVolumeStorageKey = 'rap-dem-fullscreen-volume';
+const fullscreenGestureMinBrightness = 0.05;
+const fullscreenGestureMinVolume = 0;
+let fullscreenBrightness = Math.min(1,Math.max(fullscreenGestureMinBrightness,Number(localStorage.getItem(fullscreenBrightnessStorageKey)) || 1));
+let fullscreenVolume = Math.min(1,Math.max(fullscreenGestureMinVolume,Number(localStorage.getItem(fullscreenVolumeStorageKey)) ?? 1));
+let fullscreenGesture = null;
+let fullscreenGestureIndicatorTimer = null;
+let fullscreenGestureVolumeRestoreTimer = null;
 document.addEventListener('click',event => {
   if (event.target.closest('#fullscreen-mini-chat-messages .message-like-button,#fullscreen-mini-chat-messages .message-reaction')) return;
   fullscreenMiniChatMessages.querySelectorAll('.message.reaction-picker-open').forEach(message => {
@@ -2152,6 +2166,97 @@ function saveFullscreenMiniChatSize() {
 function updateFullscreenClock() {
   fullscreenClockTime.textContent = fullscreenClockFormatter.format(new Date());
 }
+
+// Swipe gestures in fullscreen (like the YouTube app): swipe up/down on the
+// left half to raise/lower brightness, on the right half for volume.
+function getFullscreenVideoElement() {
+  return document.getElementById('hls-video');
+}
+
+function applyFullscreenBrightness(value) {
+  fullscreenBrightness = Math.min(1,Math.max(fullscreenGestureMinBrightness,value));
+  fullscreenBrightnessOverlay.style.setProperty('--fullscreen-brightness',fullscreenBrightness);
+  localStorage.setItem(fullscreenBrightnessStorageKey,fullscreenBrightness);
+}
+
+function applyFullscreenVolume(value) {
+  fullscreenVolume = Math.min(1,Math.max(fullscreenGestureMinVolume,value));
+  if (currentMedia?.type === 'youtube' && window.ytReady && window.ytPlayer?.setVolume) {
+    try { window.ytPlayer.setVolume(Math.round(fullscreenVolume * 100)); } catch (error) {}
+  }
+  const video = getFullscreenVideoElement();
+  if (video) video.volume = fullscreenVolume;
+  localStorage.setItem(fullscreenVolumeStorageKey,fullscreenVolume);
+}
+
+function showFullscreenGestureIndicator(icon,text) {
+  fullscreenGestureIcon.textContent = icon;
+  fullscreenGestureValue.textContent = text;
+  fullscreenGestureIndicator.classList.add('show');
+  clearTimeout(fullscreenGestureIndicatorTimer);
+  fullscreenGestureIndicatorTimer = setTimeout(() => fullscreenGestureIndicator.classList.remove('show'),900);
+}
+
+function hideFullscreenGestureIndicator() {
+  clearTimeout(fullscreenGestureIndicatorTimer);
+  fullscreenGestureIndicator.classList.remove('show');
+}
+
+function restoreFullscreenGestureVolume() {
+  // Re-apply the saved volume to the active player (HLS element or YouTube iframe).
+  applyFullscreenVolume(fullscreenVolume);
+}
+
+function resetFullscreenGestureState() {
+  fullscreenGesture = null;
+  hideFullscreenGestureIndicator();
+}
+
+function handleFullscreenGestureStart(event) {
+  if (!isVideoFullscreen() || !currentMedia || fullscreenGesture) return;
+  if (!event.isPrimary) return;
+  const target = event.target.closest?.('.fullscreen-gesture-zone');
+  if (!target) return;
+  const bounds = videoWrap.getBoundingClientRect();
+  fullscreenGesture = {
+    pointerId:event.pointerId,
+    side:target.dataset.gestureSide,
+    startY:event.clientY,
+    startValue:target.dataset.gestureSide === 'brightness' ? fullscreenBrightness : fullscreenVolume,
+    range:Math.max(120,bounds.height * 0.6)
+  };
+  target.setPointerCapture(event.pointerId);
+}
+
+function handleFullscreenGestureMove(event) {
+  if (!fullscreenGesture || event.pointerId !== fullscreenGesture.pointerId) return;
+  const deltaRatio = (fullscreenGesture.startY - event.clientY) / fullscreenGesture.range;
+  const isBrightness = fullscreenGesture.side === 'brightness';
+  const startValue = fullscreenGesture.startValue;
+  const value = Math.min(1,Math.max(isBrightness ? fullscreenGestureMinBrightness : fullscreenGestureMinVolume,startValue + deltaRatio));
+  if (isBrightness) {
+    applyFullscreenBrightness(value);
+    showFullscreenGestureIndicator('☀',`${Math.round(fullscreenBrightness * 100)}%`);
+  } else {
+    applyFullscreenVolume(value);
+    showFullscreenGestureIndicator('🔊',`${Math.round(fullscreenVolume * 100)}%`);
+  }
+}
+
+function handleFullscreenGestureEnd(event) {
+  if (!fullscreenGesture || event.pointerId !== fullscreenGesture.pointerId) return;
+  resetFullscreenGestureState();
+}
+
+fullscreenGestureZones.forEach(zone => {
+  zone.addEventListener('pointerdown',handleFullscreenGestureStart);
+  zone.addEventListener('pointermove',handleFullscreenGestureMove);
+  zone.addEventListener('pointerup',handleFullscreenGestureEnd);
+  zone.addEventListener('pointercancel',handleFullscreenGestureEnd);
+});
+
+applyFullscreenBrightness(fullscreenBrightness);
+restoreFullscreenGestureVolume();
 
 function resetFullscreenClockGeometry() {
   fullscreenClockDrag = null;
@@ -2539,6 +2644,7 @@ function handleFullscreenActivity(event) {
 
 function updateFullscreenToggle() {
   const isFullscreen = isVideoFullscreen();
+  if (!isFullscreen) unlockFullscreenOrientation();
   videoWrap.classList.toggle('is-fullscreen',isFullscreen);
   applyFullscreenClockVisible(fullscreenClockVisible);
   fullscreenMiniChat.hidden = !fullscreenChatAlwaysVisible || !isFullscreen;
@@ -2573,9 +2679,38 @@ function updateFullscreenToggle() {
   }
 }
 
+// When the phone has a portrait rotation lock enabled, entering fullscreen
+// does not rotate the screen automatically, so we must explicitly lock the
+// orientation to landscape using the Screen Orientation API (like YouTube).
+function shouldLockFullscreenOrientation() {
+  // Only apply to touch devices (phones/tablets); desktop does not need it.
+  return window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+}
+
+async function lockFullscreenOrientation() {
+  if (!shouldLockFullscreenOrientation()) return;
+  try {
+    // Chrome Android requires being in fullscreen for the lock to succeed;
+    // iOS does not support lock, so errors are ignored and fullscreen still works.
+    await screen.orientation?.lock?.('landscape');
+  } catch (error) {
+    // Device/browser does not allow locking orientation — fullscreen still works
+    // in the current orientation.
+  }
+}
+
+function unlockFullscreenOrientation() {
+  try {
+    screen.orientation?.unlock?.();
+  } catch (error) {
+    // Ignore — browser does not support it.
+  }
+}
+
 fullscreenToggle.onclick = async () => {
   try {
     if (isVideoFullscreen()) {
+      unlockFullscreenOrientation();
       if (document.exitFullscreen) await document.exitFullscreen();
       else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       return;
@@ -2583,6 +2718,8 @@ fullscreenToggle.onclick = async () => {
     if (videoWrap.requestFullscreen) await videoWrap.requestFullscreen();
     else if (videoWrap.webkitRequestFullscreen) videoWrap.webkitRequestFullscreen();
     else return toast('Trình duyệt không hỗ trợ toàn màn hình.');
+    // Must be called after requestFullscreen succeeds, otherwise Chrome Android rejects the lock.
+    await lockFullscreenOrientation();
   } catch (error) {
     console.error(error);
     toast('Không thể mở toàn màn hình.');
@@ -3102,6 +3239,7 @@ function clearMediaPlayer() {
   video.load();
   video.currentTime = 0;
   video.style.display = 'none';
+  resetFullscreenGestureState();
   document.getElementById('player').style.display = 'block';
   document.getElementById('empty-state').style.display = 'flex';
   document.getElementById('media-title').textContent = 'Chưa chọn video';
@@ -3116,7 +3254,7 @@ function loadYouTube(id) {
 }
 
 window.onYouTubeIframeAPIReady = function () {
-  window.ytPlayer = new YT.Player('player',{videoId:window.pendingYouTubeId || '',host:'https://www.youtube-nocookie.com',playerVars:{autoplay:0,controls:1,rel:0,modestbranding:1,enablejsapi:1,fs:0},events:{onReady:()=>{window.ytReady=true;if(window.pendingYouTubeId){const id=window.pendingYouTubeId;window.pendingYouTubeId=null;if(window.pendingYouTubeAutoplay){window.pendingYouTubeAutoplay=false;window.ytPlayer.loadVideoById(id);}else window.ytPlayer.cueVideoById(id);}},onStateChange:onYouTubeStateChange,onError:()=>{if(playlistAutoPlay){toast('Video lỗi, đang chuyển sang video tiếp theo.');skipFailedPlaylistItem();}}}});
+  window.ytPlayer = new YT.Player('player',{videoId:window.pendingYouTubeId || '',host:'https://www.youtube-nocookie.com',playerVars:{autoplay:0,controls:1,rel:0,modestbranding:1,enablejsapi:1,fs:0},events:{onReady:()=>{window.ytReady=true;try { window.ytPlayer.setVolume(Math.round(fullscreenVolume * 100)); } catch (error) {}if(window.pendingYouTubeId){const id=window.pendingYouTubeId;window.pendingYouTubeId=null;if(window.pendingYouTubeAutoplay){window.pendingYouTubeAutoplay=false;window.ytPlayer.loadVideoById(id);}else window.ytPlayer.cueVideoById(id);}},onStateChange:onYouTubeStateChange,onError:()=>{if(playlistAutoPlay){toast('Video lỗi, đang chuyển sang video tiếp theo.');skipFailedPlaylistItem();}}}});
 };
 
 function onYouTubeStateChange(event) {
@@ -3139,6 +3277,7 @@ function loadHLS(url) {
   const video = document.getElementById('hls-video');
   video.onerror = null;
   video.style.display = 'block';
+  video.volume = fullscreenVolume;
   if (window.hls) window.hls.destroy();
   if (window.Hls && Hls.isSupported()) {
     window.hls = new Hls({enableWorker:true});
