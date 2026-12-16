@@ -1608,6 +1608,7 @@ function renderMessages(snapshot) {
   box.innerHTML = '<div class="system-message">Tin nhắn được lưu trong phòng</div>';
   const isInitial = !messagesInitialized;
   let previousMessage = null;
+  let previousDateKey = '';
   snapshot.forEach(child => {
     const message = child.val();
     if (!isInitial && !knownMessageIds.has(child.key)) {
@@ -1615,14 +1616,68 @@ function renderMessages(snapshot) {
       notifyNewMessage(message,child.key);
     }
     knownMessageIds.add(child.key);
+    const messageTimestamp = getMessageTimestamp(message,child.key);
+    const messageDate = messageTimestamp ? new Date(messageTimestamp) : null;
+    const messageDateKey = messageDate && Number.isFinite(messageDate.getTime())
+      ? `${messageDate.getFullYear()}-${messageDate.getMonth()}-${messageDate.getDate()}`
+      : '';
+    if (messageDateKey && messageDateKey !== previousDateKey) {
+      addMessageDateSeparator(messageDate);
+      previousDateKey = messageDateKey;
+    }
     const grouped = messagesAreGrouped(previousMessage,message);
-    const showTime = !grouped || previousMessage.time !== message.time;
+    const showTime = !grouped || formatChatTime(previousMessage.time) !== formatChatTime(message.time);
     addChat(message.name,message.text,message.time,message.color,child.key,message.reactions,message.vip,message.uid,message.replyTo,grouped,showTime);
     previousMessage = message;
   });
   messagesInitialized = true;
   box.scrollTop = box.scrollHeight;
   renderFullscreenMiniChatMessages();
+}
+
+function getMessageTimestamp(message,messageId) {
+  const createdAt = Number(message?.createdAt);
+  if (Number.isFinite(createdAt) && createdAt > 0) return createdAt;
+  if (typeof messageId !== 'string' || messageId.length !== 20) return 0;
+  const pushIdAlphabet = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+  let timestamp = 0;
+  for (const character of messageId.slice(0,8)) {
+    const digit = pushIdAlphabet.indexOf(character);
+    if (digit < 0) return 0;
+    timestamp = timestamp * 64 + digit;
+  }
+  return timestamp;
+}
+
+function formatChatTime(time) {
+  const value = typeof time === 'string' ? time.trim() : '';
+  const twelveHourTime = value.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!twelveHourTime) return value;
+  const hour = Number(twelveHourTime[1]) % 12 + (twelveHourTime[3].toUpperCase() === 'PM' ? 12 : 0);
+  return `${String(hour).padStart(2,'0')}:${twelveHourTime[2]}`;
+}
+
+function addMessageDateSeparator(date) {
+  const box = document.getElementById('messages');
+  const today = new Date();
+  const dateStart = new Date(date.getFullYear(),date.getMonth(),date.getDate());
+  const todayStart = new Date(today.getFullYear(),today.getMonth(),today.getDate());
+  const dayDifference = Math.round((todayStart - dateStart) / 86400000);
+  let label;
+  if (dayDifference === 0) {
+    label = currentLanguage === 'en' ? 'Today' : 'Hôm nay';
+  } else if (dayDifference === 1) {
+    label = currentLanguage === 'en' ? 'Yesterday' : 'Hôm qua';
+  } else {
+    const locale = currentLanguage === 'en' ? 'en-US' : 'vi-VN';
+    const weekday = new Intl.DateTimeFormat(locale,{weekday:'short'}).format(date);
+    const calendarDate = new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric'}).format(date);
+    label = `${weekday} ${calendarDate}`;
+  }
+  const separator = document.createElement('div');
+  separator.className = 'message-date-separator';
+  separator.textContent = label;
+  box.appendChild(separator);
 }
 
 function messagesAreGrouped(previous,message) {
@@ -1638,7 +1693,7 @@ function messagesAreGrouped(previous,message) {
     const elapsed = messageTime - previousTime;
     return elapsed >= 0 && elapsed <= 5 * 60 * 1000;
   }
-  return previous.time === message.time;
+  return formatChatTime(previous.time) === formatChatTime(message.time);
 }
 
 function notifyNewMessage(message,messageId) {
@@ -1769,7 +1824,7 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
   const quote = replyTo
     ? `<div class="message-quote">${quoteAuthorIsSame ? '' : `<span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span>`}<div>${escapeHtml(convertChatEmoticons(replyTo.text || ''))}</div></div>`
     : '';
-  const timeMarkup = showTime ? `<span class="message-time">${escapeHtml(time || '')}</span>` : '';
+  const timeMarkup = showTime ? `<span class="message-time">${escapeHtml(formatChatTime(time))}</span>` : '';
   row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div class="message-content"><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}</div>${quote}<div class="message-content-row"><div class="message-text">${safeText}</div><div class="message-actions"><button class="message-action-button message-like-button" type="button" title="Chọn cảm xúc" aria-label="Chọn cảm xúc" aria-expanded="false">👍</button><button class="message-action-button message-reply-button" type="button" title="Trả lời tin nhắn" aria-label="Trả lời tin nhắn">❞</button></div></div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
   box.appendChild(row);
   row.querySelectorAll('.message-reaction').forEach(button => {
@@ -1942,7 +1997,7 @@ function convertChatEmoticons(text) {
 async function sendChat(input = document.getElementById('chat-input')) {
   const text = convertChatEmoticons(input.value.trim());
   if (!text || !currentRoomCode) return;
-  const now = new Date().toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'vi-VN',{hour:'2-digit',minute:'2-digit'});
+  const now = new Date().toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'vi-VN',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
   const message = { name:currentProfile.displayName,text,time:now,color:hashColor(currentProfile.displayName),createdAt:serverTimestamp(),uid:currentUser.uid,vip:!!currentProfile.vip };
   if (replyDraft) message.replyTo = { messageId:replyDraft.messageId,name:replyDraft.name,text:replyDraft.text,uid:replyDraft.uid };
@@ -2091,10 +2146,12 @@ function renderFullscreenMiniChatMessages() {
   fullscreenMiniChatMessages.replaceChildren();
   if (!fullscreenChatAlwaysVisible || !isVideoFullscreen()) return;
 
-  document.querySelectorAll('#messages .message').forEach(message => {
+  document.querySelectorAll('#messages .message-date-separator,#messages .message').forEach(message => {
     const miniMessage = message.cloneNode(true);
-    miniMessage.classList.add('fullscreen-mini-chat-message-row');
-    bindFullscreenMiniChatMessage(miniMessage);
+    if (miniMessage.classList.contains('message')) {
+      miniMessage.classList.add('fullscreen-mini-chat-message-row');
+      bindFullscreenMiniChatMessage(miniMessage);
+    }
     fullscreenMiniChatMessages.appendChild(miniMessage);
   });
   fullscreenMiniChatMessages.scrollTop = fullscreenMiniChatMessages.scrollHeight;

@@ -158,6 +158,8 @@
     .copy-code { height:34px; border:1px solid var(--line); border-radius:8px; background:#1a1c25; color:var(--text); padding:0 9px; display:flex; align-items:center; gap:7px; white-space:nowrap; flex:none; }
     .copy-code b { letter-spacing:.12em; white-space:nowrap; }
     .messages { flex:1; min-height:0; overflow-y:auto; padding:14px 16px; scrollbar-width:thin; scrollbar-color:#343745 transparent; }
+    .message-date-separator { width:fit-content; margin:18px auto 16px; padding:5px 13px; border-radius:999px; background:var(--panel2); color:var(--muted); font-size:11px; line-height:1.3; text-align:center; }
+    .fullscreen-mini-chat-messages .message-date-separator { flex:none; margin:8px auto 6px; padding:3px 9px; font-size:9px; }
     .message { display:grid; grid-template-columns:32px 1fr; gap:9px; margin-bottom:13px; }
     .message.own-message { display:flex; flex-direction:row-reverse; }
     .own-message > div:last-child { display:flex; flex:0 1 86%; min-width:0; flex-direction:column; align-items:flex-end; }
@@ -663,7 +665,9 @@
         const count=reactions?.[emoji] ? Object.keys(reactions[emoji]).length : 0;
         return `<button class="message-reaction" data-message="${messageId}" data-emoji="${emoji}" title="React ${emoji}">${emoji}${count?` ${count}`:''}</button>`;
       }).join('');
-      row.innerHTML=`<div class="avatar" style="background:${color||hashColor(name)}">${escapeHtml((name||'N').trim()[0].toUpperCase())}</div><div><div class="message-head"><span class="message-name">${safeName}</span><span class="message-time">${time||''}</span></div><div class="message-text">${safeText}</div><div class="message-reactions">${counts}</div></div>`;
+      const timeParts=(time||'').match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      const displayTime=timeParts?`${String(Number(timeParts[1])%12+(timeParts[3].toUpperCase()==='PM'?12:0)).padStart(2,'0')}:${timeParts[2]}`:(time||'');
+      row.innerHTML=`<div class="avatar" style="background:${color||hashColor(name)}">${escapeHtml((name||'N').trim()[0].toUpperCase())}</div><div><div class="message-head"><span class="message-name">${safeName}</span><span class="message-time">${escapeHtml(displayTime)}</span></div><div class="message-text">${safeText}</div><div class="message-reactions">${counts}</div></div>`;
       box.appendChild(row);
       row.querySelectorAll('.message-reaction').forEach(button => button.onclick=()=>reactToMessage(button.dataset.message,button.dataset.emoji));
       box.scrollTop=box.scrollHeight;
@@ -679,7 +683,7 @@
 
     function sendChat() {
       const input=document.getElementById('chat-input'); const text=input.value.trim(); if(!text || !firebaseReady) return;
-      const now=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+      const now=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
       const messageRef = push(messagesRef);
       set(messageRef,{name:displayName,text,time:now,color:hashColor(displayName),createdAt:serverTimestamp(),uid});
       input.value='';
