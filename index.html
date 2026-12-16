@@ -91,7 +91,8 @@
     .fullscreen-mini-chat-message-row .message-time { font-size:9px; }
     .fullscreen-mini-chat-message-row .message-text { margin-top:1px; font-size:11px; line-height:1.35; }
     .fullscreen-mini-chat-message-row .message-quote { font-size:9px; padding:4px 6px; }
-    .fullscreen-mini-chat-message-row .message-actions { gap:3px; opacity:1; pointer-events:auto; }
+    .fullscreen-mini-chat-message-row .message-actions { gap:3px; opacity:0; pointer-events:none; }
+    .fullscreen-mini-chat-message-row:hover .message-actions,.fullscreen-mini-chat-message-row:focus-within .message-actions { opacity:1; pointer-events:auto; }
     .fullscreen-mini-chat-message-row .message-action-button { width:23px; height:23px; font-size:12px; }
     .fullscreen-mini-chat-message-row .message-reactions.has-visible-reaction { margin-top:4px; }
     .fullscreen-mini-chat-message-row.message.reaction-picker-open .message-reactions { grid-template-columns:repeat(5,26px); max-width:150px; max-height:90px; overflow-y:auto; }
@@ -162,6 +163,7 @@
     .own-message .message-head { flex-direction:row-reverse; gap:8px; width:100%; }
     .own-message .message-text { max-width:100%; align-self:flex-end; padding:7px 10px; border-radius:12px 4px 12px 12px; background:var(--surface); }
     .own-message .message-reactions { justify-content:flex-end; }
+    .message:not(.own-message) .message-text { max-width:100%; padding:7px 10px; border-radius:4px 12px 12px 12px; background:var(--surface); }
     .avatar-wrap { width:32px; height:32px; flex:none; position:relative; }
     .avatar { width:32px; height:32px; border-radius:9px; display:grid; place-items:center; font-size:12px; font-weight:800; color:white; }
     .vip-badge { position:absolute; right:-5px; bottom:-4px; width:17px; height:17px; display:grid; place-items:center; border:2px solid #11131b; border-radius:50%; background:#ffb86b; color:#211400; font-size:10px; font-weight:800; }
