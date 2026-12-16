@@ -2176,6 +2176,7 @@ const fullscreenGestureMinVolume = 0;
 let fullscreenBrightness = Math.min(1,Math.max(fullscreenGestureMinBrightness,Number(localStorage.getItem(fullscreenBrightnessStorageKey)) || 1));
 let fullscreenVolume = Math.min(1,Math.max(fullscreenGestureMinVolume,Number(localStorage.getItem(fullscreenVolumeStorageKey)) ?? 1));
 let fullscreenGesture = null;
+let lastFullscreenSeekTap = null;
 let fullscreenGestureIndicatorTimer = null;
 let fullscreenGestureVolumeRestoreTimer = null;
 document.addEventListener('click',event => {
@@ -2341,15 +2342,21 @@ function handleFullscreenGestureStart(event) {
   fullscreenGesture = {
     pointerId:event.pointerId,
     side:target.dataset.gestureSide,
+    startX:event.clientX,
     startY:event.clientY,
     startValue:target.dataset.gestureSide === 'brightness' ? fullscreenBrightness : fullscreenVolume,
-    range:Math.max(120,bounds.height * 0.6)
+    range:Math.max(120,bounds.height * 0.6),
+    moved:false
   };
   target.setPointerCapture(event.pointerId);
 }
 
 function handleFullscreenGestureMove(event) {
   if (!fullscreenGesture || event.pointerId !== fullscreenGesture.pointerId) return;
+  if (Math.hypot(event.clientX - fullscreenGesture.startX,event.clientY - fullscreenGesture.startY) >= 10) {
+    fullscreenGesture.moved = true;
+  }
+  if (!fullscreenGesture.moved) return;
   const deltaRatio = (fullscreenGesture.startY - event.clientY) / fullscreenGesture.range;
   const isBrightness = fullscreenGesture.side === 'brightness';
   const startValue = fullscreenGesture.startValue;
@@ -2365,7 +2372,41 @@ function handleFullscreenGestureMove(event) {
 
 function handleFullscreenGestureEnd(event) {
   if (!fullscreenGesture || event.pointerId !== fullscreenGesture.pointerId) return;
+  const gesture = fullscreenGesture;
+  if (event.type === 'pointerup' && !gesture.moved && /Android/i.test(navigator.userAgent)) {
+    registerFullscreenSeekTap(gesture.side);
+  }
   resetFullscreenGestureState();
+}
+
+function registerFullscreenSeekTap(side) {
+  const now = performance.now();
+  if (lastFullscreenSeekTap?.side === side && now - lastFullscreenSeekTap.time <= 350) {
+    lastFullscreenSeekTap = null;
+    seekFullscreenVideo(side === 'brightness' ? -10 : 10);
+    return;
+  }
+  lastFullscreenSeekTap = { side,time:now };
+}
+
+function seekFullscreenVideo(offset) {
+  if (!currentMedia) return;
+  try {
+    if (currentMedia.type === 'youtube' && window.ytReady && window.ytPlayer?.getCurrentTime && window.ytPlayer?.seekTo) {
+      const duration = window.ytPlayer.getDuration?.() || Infinity;
+      const time = Math.max(0,Math.min(duration,window.ytPlayer.getCurrentTime() + offset));
+      window.ytPlayer.seekTo(time,true);
+    } else {
+      const video = getFullscreenVideoElement();
+      if (!video || !Number.isFinite(video.currentTime) || video.duration === 0) return;
+      const duration = Number.isFinite(video.duration) ? video.duration : Infinity;
+      video.currentTime = Math.max(0,Math.min(duration,video.currentTime + offset));
+    }
+    showFullscreenGestureIndicator(offset < 0 ? '↶' : '↷',`${Math.abs(offset)}s`);
+    broadcastSync('seek');
+  } catch (error) {
+    console.error('Không thể tua video.',error);
+  }
 }
 
 fullscreenGestureZones.forEach(zone => {
