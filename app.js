@@ -2513,6 +2513,7 @@ fullscreenClock.addEventListener('pointermove',event => {
   const top = Math.max(0,Math.min(maxTop,fullscreenClockDrag.top + event.clientY - fullscreenClockDrag.startY));
   fullscreenClock.style.left = `${left}px`;
   fullscreenClock.style.top = `${top}px`;
+  saveFullscreenClockGeometry();
 });
 
 function finishFullscreenClockDrag(event) {
@@ -2720,6 +2721,7 @@ document.addEventListener('pointermove',event => {
     clearTimeout(card.removeTimer);
   });
   setFullscreenMessagesPosition(fullscreenMessagesDrag.left + deltaX,fullscreenMessagesDrag.top + deltaY);
+  saveFullscreenMessagesPosition();
 });
 
 function finishFullscreenMessagesDrag(event) {
