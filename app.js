@@ -1631,8 +1631,6 @@ function renderMessages(snapshot) {
     previousMessage = message;
   });
   messagesInitialized = true;
-  clearTimeout(chatScrollDateHideTimer);
-  chatScrollDateHideTimer = null;
   chatDateScrollSuppressedUntil = performance.now() + 120;
   box.scrollTop = box.scrollHeight;
   renderFullscreenMiniChatMessages();
@@ -1888,17 +1886,17 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
 }
 
 const messagesContainer = document.getElementById('messages');
-let chatScrollDateHideTimer = null;
+const chatDateIndicatorTimers = new WeakMap();
 let chatDateScrollSuppressedUntil = 0;
-messagesContainer.addEventListener('scroll',handleChatDateScroll,{passive:true});
+messagesContainer.addEventListener('scroll',() => showChatDateIndicator(messagesContainer,chatDateScrollSuppressedUntil),{passive:true});
 
-function handleChatDateScroll() {
-  if (performance.now() < chatDateScrollSuppressedUntil) return;
-  const badge = messagesContainer.querySelector('.chat-scroll-date');
-  const separators = messagesContainer.querySelectorAll('.message-date-separator');
+function showChatDateIndicator(container,suppressedUntil = 0) {
+  if (performance.now() < suppressedUntil) return;
+  const badge = container.querySelector('.chat-scroll-date');
+  const separators = container.querySelectorAll('.message-date-separator');
   if (!badge || !separators.length) return;
 
-  const boxTop = messagesContainer.getBoundingClientRect().top;
+  const boxTop = container.getBoundingClientRect().top;
   let activeSeparator = separators[0];
   for (const separator of separators) {
     if (separator.getBoundingClientRect().top > boxTop + 40) break;
@@ -1910,13 +1908,14 @@ function handleChatDateScroll() {
     if (badge.isConnected) badge.classList.add('visible');
   });
 
-  clearTimeout(chatScrollDateHideTimer);
-  chatScrollDateHideTimer = setTimeout(() => {
+  clearTimeout(chatDateIndicatorTimers.get(container));
+  const hideTimer = setTimeout(() => {
     badge.classList.remove('visible');
     setTimeout(() => {
       if (!badge.classList.contains('visible')) badge.hidden = true;
     },180);
   },3000);
+  chatDateIndicatorTimers.set(container,hideTimer);
 }
 
 messagesContainer.addEventListener('pointerdown',event => {
@@ -2140,6 +2139,12 @@ const fullscreenClockTime = document.getElementById('fullscreen-clock-time');
 const fullscreenClockToggle = document.getElementById('settings-fullscreen-clock-visible');
 const fullscreenMiniChat = document.getElementById('fullscreen-mini-chat');
 const fullscreenMiniChatMessages = document.getElementById('fullscreen-mini-chat-messages');
+let fullscreenMiniChatDateScrollSuppressedUntil = 0;
+fullscreenMiniChatMessages.addEventListener(
+  'scroll',
+  () => showChatDateIndicator(fullscreenMiniChatMessages,fullscreenMiniChatDateScrollSuppressedUntil),
+  { passive:true }
+);
 const fullscreenMiniChatInput = document.getElementById('fullscreen-mini-chat-input');
 const fullscreenMiniChatReplyPreview = document.getElementById('fullscreen-mini-chat-reply-preview');
 const fullscreenChatAlwaysVisibleToggle = document.getElementById('settings-fullscreen-chat-always-visible');
@@ -2180,7 +2185,11 @@ function clearFullscreenMessageCards() {
 }
 
 function renderFullscreenMiniChatMessages() {
-  fullscreenMiniChatMessages.replaceChildren();
+  const dateIndicator = document.createElement('div');
+  dateIndicator.className = 'chat-scroll-date fullscreen-mini-chat-scroll-date';
+  dateIndicator.hidden = true;
+  dateIndicator.appendChild(document.createElement('span'));
+  fullscreenMiniChatMessages.replaceChildren(dateIndicator);
   if (!fullscreenChatAlwaysVisible || !isVideoFullscreen()) return;
 
   document.querySelectorAll('#messages .message-date-separator,#messages .message').forEach(message => {
@@ -2191,6 +2200,7 @@ function renderFullscreenMiniChatMessages() {
     }
     fullscreenMiniChatMessages.appendChild(miniMessage);
   });
+  fullscreenMiniChatDateScrollSuppressedUntil = performance.now() + 120;
   fullscreenMiniChatMessages.scrollTop = fullscreenMiniChatMessages.scrollHeight;
 }
 
