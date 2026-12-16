@@ -1605,7 +1605,7 @@ document.getElementById('copy-room').onclick = async () => {
 
 function renderMessages(snapshot) {
   const box = document.getElementById('messages');
-  box.innerHTML = '<div class="system-message">Tin nhắn được lưu trong phòng</div>';
+  box.innerHTML = '<div id="chat-scroll-date" class="chat-scroll-date" hidden><span></span></div><div class="system-message">Tin nhắn được lưu trong phòng</div>';
   const isInitial = !messagesInitialized;
   let previousMessage = null;
   let previousDateKey = '';
@@ -1631,6 +1631,9 @@ function renderMessages(snapshot) {
     previousMessage = message;
   });
   messagesInitialized = true;
+  clearTimeout(chatScrollDateHideTimer);
+  chatScrollDateHideTimer = null;
+  chatDateScrollSuppressedUntil = performance.now() + 120;
   box.scrollTop = box.scrollHeight;
   renderFullscreenMiniChatMessages();
 }
@@ -1658,7 +1661,13 @@ function formatChatTime(time) {
 }
 
 function addMessageDateSeparator(date) {
-  const box = document.getElementById('messages');
+  const separator = document.createElement('div');
+  separator.className = 'message-date-separator';
+  separator.textContent = formatMessageDateLabel(date);
+  document.getElementById('messages').appendChild(separator);
+}
+
+function formatMessageDateLabel(date) {
   const today = new Date();
   const dateStart = new Date(date.getFullYear(),date.getMonth(),date.getDate());
   const todayStart = new Date(today.getFullYear(),today.getMonth(),today.getDate());
@@ -1674,10 +1683,7 @@ function addMessageDateSeparator(date) {
     const calendarDate = new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric'}).format(date);
     label = `${weekday} ${calendarDate}`;
   }
-  const separator = document.createElement('div');
-  separator.className = 'message-date-separator';
-  separator.textContent = label;
-  box.appendChild(separator);
+  return label;
 }
 
 function messagesAreGrouped(previous,message) {
@@ -1882,6 +1888,37 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
 }
 
 const messagesContainer = document.getElementById('messages');
+let chatScrollDateHideTimer = null;
+let chatDateScrollSuppressedUntil = 0;
+messagesContainer.addEventListener('scroll',handleChatDateScroll,{passive:true});
+
+function handleChatDateScroll() {
+  if (performance.now() < chatDateScrollSuppressedUntil) return;
+  const badge = messagesContainer.querySelector('.chat-scroll-date');
+  const separators = messagesContainer.querySelectorAll('.message-date-separator');
+  if (!badge || !separators.length) return;
+
+  const boxTop = messagesContainer.getBoundingClientRect().top;
+  let activeSeparator = separators[0];
+  for (const separator of separators) {
+    if (separator.getBoundingClientRect().top > boxTop + 40) break;
+    activeSeparator = separator;
+  }
+  badge.querySelector('span').textContent = activeSeparator.textContent;
+  badge.hidden = false;
+  requestAnimationFrame(() => {
+    if (badge.isConnected) badge.classList.add('visible');
+  });
+
+  clearTimeout(chatScrollDateHideTimer);
+  chatScrollDateHideTimer = setTimeout(() => {
+    badge.classList.remove('visible');
+    setTimeout(() => {
+      if (!badge.classList.contains('visible')) badge.hidden = true;
+    },180);
+  },3000);
+}
+
 messagesContainer.addEventListener('pointerdown',event => {
   const message = event.target.closest('.message');
   if (message && event.pointerType !== 'mouse') message.classList.add('message-actions-visible');
