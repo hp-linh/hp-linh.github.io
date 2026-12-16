@@ -122,8 +122,8 @@ const englishTranslations = {
   'Giao diện':'Appearance',
   'Cỡ chữ':'Font size',
   'Chat hiển thị trong full screen':'Fullscreen chat',
-  'Luôn hiển thị ô chat thu nhỏ':'Always show compact chat in fullscreen',
-  'Hiện đồng hồ trong full screen':'Show clock in fullscreen',
+  'Hiển thị ô chat':'Show chat',
+  'Hiển thị đồng hồ':'Show clock',
   'Không thể lưu cài đặt chat.':'Could not save chat settings.',
   'Đăng nhập để lưu cài đặt đồng hồ.':'Sign in to save the clock setting.',
   'Không thể lưu cài đặt đồng hồ.':'Could not save the clock setting.',
@@ -2168,8 +2168,13 @@ function restoreFullscreenClockGeometry() {
   if (savedSize) {
     const [widthRatio,heightRatio] = savedSize.split(',').map(Number);
     if (Number.isFinite(widthRatio) && Number.isFinite(heightRatio)) {
-      fullscreenClock.style.width = `${Math.max(100,Math.min(bounds.width * .45,widthRatio * bounds.width))}px`;
-      fullscreenClock.style.height = `${Math.max(42,Math.min(bounds.height * .2,heightRatio * bounds.height))}px`;
+      const savedWidth = widthRatio * bounds.width;
+      const savedHeight = heightRatio * bounds.height;
+      const wasPreviousDefaultSize = Math.abs(savedWidth - 180) <= 3 && Math.abs(savedHeight - 68) <= 3;
+      if (!wasPreviousDefaultSize) {
+        fullscreenClock.style.width = `${Math.max(100,Math.min(bounds.width * .45,savedWidth))}px`;
+        fullscreenClock.style.height = `${Math.max(42,Math.min(bounds.height * .2,savedHeight))}px`;
+      }
     }
   }
   const savedPosition = localStorage.getItem(`${fullscreenClockPositionStoragePrefix}${currentRoomCode}`);
@@ -2203,7 +2208,7 @@ function saveFullscreenClockGeometry() {
 
 function updateFullscreenClockSize() {
   const { width,height } = fullscreenClock.getBoundingClientRect();
-  const fontSize = Math.max(12,Math.min(96,(width - 24) / 3.65,(height - 20) * .7));
+  const fontSize = Math.max(12,Math.min(96,(width - 12) / 3.65,(height - 8) * .7));
   fullscreenClock.style.fontSize = `${fontSize}px`;
 }
 
