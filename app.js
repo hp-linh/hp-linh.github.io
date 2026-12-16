@@ -2140,9 +2140,25 @@ const fullscreenClockToggle = document.getElementById('settings-fullscreen-clock
 const fullscreenMiniChat = document.getElementById('fullscreen-mini-chat');
 const fullscreenMiniChatMessages = document.getElementById('fullscreen-mini-chat-messages');
 let fullscreenMiniChatDateScrollSuppressedUntil = 0;
+let fullscreenMiniChatScrollInputUntil = 0;
+const markFullscreenMiniChatScrollInput = () => {
+  fullscreenMiniChatScrollInputUntil = performance.now() + 1000;
+};
+fullscreenMiniChatMessages.addEventListener('wheel',markFullscreenMiniChatScrollInput,{ passive:true });
+fullscreenMiniChatMessages.addEventListener('touchmove',markFullscreenMiniChatScrollInput,{ passive:true });
+fullscreenMiniChatMessages.addEventListener('pointerdown',event => {
+  if (event.target === fullscreenMiniChatMessages) markFullscreenMiniChatScrollInput();
+});
+fullscreenMiniChatMessages.addEventListener('pointermove',event => {
+  if (event.buttons) markFullscreenMiniChatScrollInput();
+});
 fullscreenMiniChatMessages.addEventListener(
   'scroll',
-  () => showChatDateIndicator(fullscreenMiniChatMessages,fullscreenMiniChatDateScrollSuppressedUntil),
+  () => {
+    if (performance.now() <= fullscreenMiniChatScrollInputUntil) {
+      showChatDateIndicator(fullscreenMiniChatMessages,fullscreenMiniChatDateScrollSuppressedUntil);
+    }
+  },
   { passive:true }
 );
 const fullscreenMiniChatInput = document.getElementById('fullscreen-mini-chat-input');
