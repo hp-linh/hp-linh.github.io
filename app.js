@@ -121,7 +121,7 @@ const englishTranslations = {
   'Cài đặt':'Settings',
   'Giao diện':'Appearance',
   'Cỡ chữ':'Font size',
-  'Màn hình full screen':'Fullscreen',
+  'Toàn màn hình':'Fullscreen',
   'Cỡ chữ ô chat':'Chat font size',
   'Hiển thị ô chat':'Show chat',
   'Hiển thị đồng hồ':'Show clock',
