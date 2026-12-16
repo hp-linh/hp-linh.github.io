@@ -38,6 +38,10 @@
           "fullscreenChatAlwaysVisible": {
             ".write": "auth != null && auth.uid == $uid",
             ".validate": "newData.isBoolean()"
+          },
+          "fullscreenClockVisible": {
+            ".write": "auth != null && auth.uid == $uid",
+            ".validate": "newData.isBoolean()"
           }
         },
         "roomHistory": {

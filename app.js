@@ -80,6 +80,8 @@ const fullscreenChatAlwaysVisibleKey = 'rap-dem-fullscreen-chat-always-visible';
 let fullscreenChatAlwaysVisible = false;
 let fullscreenChatPreferenceInitialized = false;
 let fullscreenChatPreferenceSaveRequest = 0;
+let fullscreenClockVisible = false;
+let fullscreenClockPreferenceSaveRequest = 0;
 
 const authView = document.getElementById('auth-view');
 const pendingView = document.getElementById('pending-view');
@@ -121,7 +123,10 @@ const englishTranslations = {
   'Cỡ chữ':'Font size',
   'Chat hiển thị trong full screen':'Fullscreen chat',
   'Luôn hiển thị ô chat thu nhỏ':'Always show compact chat in fullscreen',
+  'Hiện đồng hồ trong full screen':'Show clock in fullscreen',
   'Không thể lưu cài đặt chat.':'Could not save chat settings.',
+  'Đăng nhập để lưu cài đặt đồng hồ.':'Sign in to save the clock setting.',
+  'Không thể lưu cài đặt đồng hồ.':'Could not save the clock setting.',
   'Đăng nhập để lưu cài đặt chat.':'Sign in to save chat settings.',
   'Trả lời':'Reply to',
   'Đóng':'Close',
@@ -904,6 +909,7 @@ onAuthStateChanged(auth, user => {
     currentProfile = null;
     fullscreenChatPreferenceInitialized = false;
     applyFullscreenChatAlwaysVisible(false);
+    applyFullscreenClockVisible(false);
     updateSeasonalBackground();
     showAuth(accountDeleted ? 'Tài khoản này đã bị xoá.' : '');
     return;
@@ -917,6 +923,7 @@ onAuthStateChanged(auth, user => {
       return;
     }
     currentProfile = profile;
+    applyFullscreenClockVisible(profile.settings?.fullscreenClockVisible === true);
     const savedFullscreenChatPreference = profile.settings?.fullscreenChatAlwaysVisible;
     if (typeof savedFullscreenChatPreference === 'boolean') {
       applyFullscreenChatAlwaysVisible(savedFullscreenChatPreference);
@@ -1147,6 +1154,7 @@ async function hashPassword(password) {
 function enterRoom(code) {
   cleanupRoom();
   currentRoomCode = code;
+  resetFullscreenClockGeometry();
   updateSidebarWidth(getStoredSidebarWidth(code));
   clearMediaPlayer();
   setLightsOff(false);
@@ -2032,6 +2040,11 @@ const roomSidebar = document.querySelector('.sidebar');
 const roomHeader = document.querySelector('.room-head');
 const fullscreenMessagesPositionStoragePrefix = 'rap-dem-fullscreen-messages-position:';
 const fullscreenMiniChatSizeStoragePrefix = 'rap-dem-fullscreen-mini-chat-size:';
+const fullscreenClockPositionStoragePrefix = 'rap-dem-fullscreen-clock-position:';
+const fullscreenClockSizeStoragePrefix = 'rap-dem-fullscreen-clock-size:';
+const fullscreenClock = document.getElementById('fullscreen-clock');
+const fullscreenClockTime = document.getElementById('fullscreen-clock-time');
+const fullscreenClockToggle = document.getElementById('settings-fullscreen-clock-visible');
 const fullscreenMiniChat = document.getElementById('fullscreen-mini-chat');
 const fullscreenMiniChatMessages = document.getElementById('fullscreen-mini-chat-messages');
 const fullscreenMiniChatInput = document.getElementById('fullscreen-mini-chat-input');
@@ -2047,6 +2060,13 @@ document.addEventListener('click',event => {
 let fullscreenControlsTimer = null;
 let fullscreenMessagesDrag = null;
 let fullscreenMessagesPositionRestored = false;
+let fullscreenClockDrag = null;
+let fullscreenClockTimer = null;
+const fullscreenClockFormatter = new Intl.DateTimeFormat(undefined,{
+  hour:'2-digit',
+  minute:'2-digit',
+  hourCycle:'h23'
+});
 
 function clearFullscreenMessageCards() {
   fullscreenMessages.querySelectorAll('.fullscreen-message').forEach(message => message.remove());
@@ -2126,6 +2146,168 @@ function saveFullscreenMiniChatSize() {
     `${fullscreenMiniChatSizeStoragePrefix}${currentRoomCode}`,
     `${chatBounds.width / videoBounds.width},${chatBounds.height / videoBounds.height}`
   );
+}
+
+function updateFullscreenClock() {
+  fullscreenClockTime.textContent = fullscreenClockFormatter.format(new Date());
+}
+
+function resetFullscreenClockGeometry() {
+  fullscreenClockDrag = null;
+  fullscreenClock.style.removeProperty('left');
+  fullscreenClock.style.removeProperty('top');
+  fullscreenClock.style.removeProperty('width');
+  fullscreenClock.style.removeProperty('height');
+  fullscreenClock.style.removeProperty('font-size');
+}
+
+function restoreFullscreenClockGeometry() {
+  if (!currentRoomCode) return;
+  const bounds = videoWrap.getBoundingClientRect();
+  const savedSize = localStorage.getItem(`${fullscreenClockSizeStoragePrefix}${currentRoomCode}`);
+  if (savedSize) {
+    const [widthRatio,heightRatio] = savedSize.split(',').map(Number);
+    if (Number.isFinite(widthRatio) && Number.isFinite(heightRatio)) {
+      fullscreenClock.style.width = `${Math.max(100,Math.min(bounds.width * .45,widthRatio * bounds.width))}px`;
+      fullscreenClock.style.height = `${Math.max(42,Math.min(bounds.height * .2,heightRatio * bounds.height))}px`;
+    }
+  }
+  const savedPosition = localStorage.getItem(`${fullscreenClockPositionStoragePrefix}${currentRoomCode}`);
+  if (savedPosition) {
+    const [xRatio,yRatio] = savedPosition.split(',').map(Number);
+    if (Number.isFinite(xRatio) && Number.isFinite(yRatio)) {
+      const clockBounds = fullscreenClock.getBoundingClientRect();
+      const maxLeft = Math.max(0,bounds.width - clockBounds.width);
+      const maxTop = Math.max(0,bounds.height - clockBounds.height);
+      fullscreenClock.style.left = `${Math.max(0,Math.min(maxLeft,xRatio * bounds.width))}px`;
+      fullscreenClock.style.top = `${Math.max(0,Math.min(maxTop,yRatio * bounds.height))}px`;
+    }
+  }
+  updateFullscreenClockSize();
+}
+
+function saveFullscreenClockGeometry() {
+  if (!currentRoomCode || fullscreenClock.hidden || !isVideoFullscreen()) return;
+  const videoBounds = videoWrap.getBoundingClientRect();
+  const clockBounds = fullscreenClock.getBoundingClientRect();
+  if (!videoBounds.width || !videoBounds.height) return;
+  localStorage.setItem(
+    `${fullscreenClockPositionStoragePrefix}${currentRoomCode}`,
+    `${(clockBounds.left - videoBounds.left) / videoBounds.width},${(clockBounds.top - videoBounds.top) / videoBounds.height}`
+  );
+  localStorage.setItem(
+    `${fullscreenClockSizeStoragePrefix}${currentRoomCode}`,
+    `${clockBounds.width / videoBounds.width},${clockBounds.height / videoBounds.height}`
+  );
+}
+
+function updateFullscreenClockSize() {
+  const { width,height } = fullscreenClock.getBoundingClientRect();
+  const fontSize = Math.max(12,Math.min(96,(width - 24) / 3.65,(height - 20) * .7));
+  fullscreenClock.style.fontSize = `${fontSize}px`;
+}
+
+function applyFullscreenClockVisible(enabled) {
+  fullscreenClockVisible = enabled;
+  fullscreenClockToggle.checked = enabled;
+  const visible = enabled && isVideoFullscreen();
+  fullscreenClock.hidden = !visible;
+  if (visible) {
+    resetFullscreenClockGeometry();
+    restoreFullscreenClockGeometry();
+    updateFullscreenClock();
+    if (!fullscreenClockTimer) fullscreenClockTimer = setInterval(updateFullscreenClock,15000);
+  } else {
+    clearInterval(fullscreenClockTimer);
+    fullscreenClockTimer = null;
+  }
+}
+
+async function saveFullscreenClockPreference(enabled,previousValue = fullscreenClockVisible) {
+  if (!currentUser) {
+    applyFullscreenClockVisible(previousValue);
+    toast('Đăng nhập để lưu cài đặt đồng hồ.');
+    return;
+  }
+  const uid = currentUser.uid;
+  const request = ++fullscreenClockPreferenceSaveRequest;
+  try {
+    await set(ref(database,`users/${uid}/settings/fullscreenClockVisible`),enabled);
+    if (request === fullscreenClockPreferenceSaveRequest && currentUser?.uid === uid) {
+      currentProfile = {
+        ...currentProfile,
+        settings:{ ...currentProfile.settings,fullscreenClockVisible:enabled }
+      };
+    }
+  } catch (error) {
+    console.error(error);
+    if (request === fullscreenClockPreferenceSaveRequest && currentUser?.uid === uid) {
+      applyFullscreenClockVisible(currentProfile?.settings?.fullscreenClockVisible === true || previousValue);
+      toast('Không thể lưu cài đặt đồng hồ.');
+    }
+  }
+}
+
+fullscreenClockToggle.addEventListener('change',() => {
+  const previousValue = fullscreenClockVisible;
+  const enabled = fullscreenClockToggle.checked;
+  applyFullscreenClockVisible(enabled);
+  saveFullscreenClockPreference(enabled,previousValue);
+});
+
+fullscreenClock.querySelector('.fullscreen-clock-drag-handle').addEventListener('pointerdown',event => {
+  if (!isVideoFullscreen() || event.button !== 0) return;
+  const videoBounds = videoWrap.getBoundingClientRect();
+  const clockBounds = fullscreenClock.getBoundingClientRect();
+  fullscreenClockDrag = {
+    pointerId:event.pointerId,
+    startX:event.clientX,
+    startY:event.clientY,
+    left:clockBounds.left - videoBounds.left,
+    top:clockBounds.top - videoBounds.top
+  };
+  event.currentTarget.setPointerCapture(event.pointerId);
+});
+
+fullscreenClock.addEventListener('pointermove',event => {
+  if (!fullscreenClockDrag || event.pointerId !== fullscreenClockDrag.pointerId) return;
+  const videoBounds = videoWrap.getBoundingClientRect();
+  const clockBounds = fullscreenClock.getBoundingClientRect();
+  const maxLeft = Math.max(0,videoBounds.width - clockBounds.width);
+  const maxTop = Math.max(0,videoBounds.height - clockBounds.height);
+  const left = Math.max(0,Math.min(maxLeft,fullscreenClockDrag.left + event.clientX - fullscreenClockDrag.startX));
+  const top = Math.max(0,Math.min(maxTop,fullscreenClockDrag.top + event.clientY - fullscreenClockDrag.startY));
+  fullscreenClock.style.left = `${left}px`;
+  fullscreenClock.style.top = `${top}px`;
+});
+
+function finishFullscreenClockDrag(event) {
+  if (!fullscreenClockDrag || event.pointerId !== fullscreenClockDrag.pointerId) return;
+  fullscreenClockDrag = null;
+  saveFullscreenClockGeometry();
+}
+
+fullscreenClock.addEventListener('pointerup',finishFullscreenClockDrag);
+fullscreenClock.addEventListener('pointercancel',finishFullscreenClockDrag);
+window.addEventListener('resize',() => {
+  if (!fullscreenClockVisible || fullscreenClock.hidden || !isVideoFullscreen()) return;
+  resetFullscreenClockGeometry();
+  restoreFullscreenClockGeometry();
+});
+
+if ('ResizeObserver' in window) {
+  const fullscreenClockResizeObserver = new ResizeObserver(() => {
+    if (fullscreenClock.hidden || !isVideoFullscreen()) return;
+    updateFullscreenClockSize();
+    const videoBounds = videoWrap.getBoundingClientRect();
+    const clockBounds = fullscreenClock.getBoundingClientRect();
+    const left = Math.max(0,Math.min(videoBounds.width - clockBounds.width,clockBounds.left - videoBounds.left));
+    const top = Math.max(0,Math.min(videoBounds.height - clockBounds.height,clockBounds.top - videoBounds.top));
+    fullscreenClock.style.left = `${left}px`;
+    fullscreenClock.style.top = `${top}px`;
+    saveFullscreenClockGeometry();
+  });
+  fullscreenClockResizeObserver.observe(fullscreenClock);
 }
 
 if ('ResizeObserver' in window) {
@@ -2349,6 +2531,7 @@ function handleFullscreenActivity(event) {
 function updateFullscreenToggle() {
   const isFullscreen = isVideoFullscreen();
   videoWrap.classList.toggle('is-fullscreen',isFullscreen);
+  applyFullscreenClockVisible(fullscreenClockVisible);
   fullscreenMiniChat.hidden = !fullscreenChatAlwaysVisible || !isFullscreen;
   fullscreenMessages.classList.toggle('always-visible',fullscreenChatAlwaysVisible && isFullscreen);
   if (isFullscreen) {
