@@ -121,7 +121,8 @@ const englishTranslations = {
   'Cài đặt':'Settings',
   'Giao diện':'Appearance',
   'Cỡ chữ':'Font size',
-  'Chat hiển thị trong full screen':'Fullscreen chat',
+  'Màn hình full screen':'Fullscreen',
+  'Cỡ chữ ô chat':'Chat font size',
   'Hiển thị ô chat':'Show chat',
   'Hiển thị đồng hồ':'Show clock',
   'Không thể lưu cài đặt chat.':'Could not save chat settings.',
@@ -2170,7 +2171,10 @@ function restoreFullscreenClockGeometry() {
     if (Number.isFinite(widthRatio) && Number.isFinite(heightRatio)) {
       const savedWidth = widthRatio * bounds.width;
       const savedHeight = heightRatio * bounds.height;
-      const wasPreviousDefaultSize = Math.abs(savedWidth - 180) <= 3 && Math.abs(savedHeight - 68) <= 3;
+      const wasPreviousDefaultSize = (
+        (Math.abs(savedWidth - 180) <= 3 && Math.abs(savedHeight - 68) <= 3) ||
+        (Math.abs(savedWidth - 150) <= 3 && Math.abs(savedHeight - 56) <= 3)
+      );
       if (!wasPreviousDefaultSize) {
         fullscreenClock.style.width = `${Math.max(100,Math.min(bounds.width * .45,savedWidth))}px`;
         fullscreenClock.style.height = `${Math.max(42,Math.min(bounds.height * .2,savedHeight))}px`;
@@ -2208,7 +2212,7 @@ function saveFullscreenClockGeometry() {
 
 function updateFullscreenClockSize() {
   const { width,height } = fullscreenClock.getBoundingClientRect();
-  const fontSize = Math.max(12,Math.min(96,(width - 12) / 3.65,(height - 8) * .7));
+  const fontSize = Math.max(12,Math.min(96,(width - 8) / 2.8,(height - 4) * .92));
   fullscreenClock.style.fontSize = `${fontSize}px`;
 }
 
