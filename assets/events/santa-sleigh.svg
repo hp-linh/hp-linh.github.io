@@ -1,31 +1,96 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 150" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" fill="none">
   <defs>
-    <linearGradient id="sleighRun" x1="196" y1="86" x2="330" y2="132" gradientUnits="userSpaceOnUse"><stop stop-color="#FF6E6E"/><stop offset="1" stop-color="#A81840"/></linearGradient>
-    <linearGradient id="sackGold" x1="252" y1="52" x2="312" y2="106" gradientUnits="userSpaceOnUse"><stop stop-color="#F6CE7C"/><stop offset="1" stop-color="#D9A44F"/></linearGradient>
+    <linearGradient id="deerBody" x1="210" y1="60" x2="100" y2="140" gradientUnits="userSpaceOnUse"><stop stop-color="#C98A4E"/><stop offset="1" stop-color="#9C6231"/></linearGradient>
+    <linearGradient id="sleighMain" x1="200" y1="70" x2="345" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="#F25260"/><stop offset="1" stop-color="#B01E3C"/></linearGradient>
   </defs>
   <g stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 78c14-26 42-38 62-38 6-12 22-16 31-6 12-4 22 2 24 12 8 4 10 14 4 20-8 22-32 34-58 32-8 10-22 14-34 10-14-4-26-16-29-30Z" fill="#8B5E33" stroke="#5E3D1D" stroke-width="4"/>
-    <path d="M74 40c-2-14 6-24 16-26 4-6 12-8 18-4M36 66c-8-2-12-8-12-14" stroke="#6B451F" stroke-width="4"/>
-    <path d="M90 34c6-12 20-16 30-8" stroke="#6B451F" stroke-width="4"/>
-    <path d="m40 44-10-14m14 10-2-18m10 16 8-14" stroke="#4E2F14" stroke-width="4"/>
-    <path d="M84 12c0-5 8-5 8 0s-4 8-4 12" stroke="#4E2F14" stroke-width="3"/>
-    <circle cx="105" cy="70" r="6" fill="#F34A4F"/>
-    <path d="M20 92c12-10 30-14 46-12m-36 24c14-6 28-6 42-2" stroke="#6B451F" stroke-width="3" opacity=".8"/>
-    <circle cx="60" cy="60" r="4" fill="#2B1A0E"/><circle cx="118" cy="62" r="4" fill="#2B1A0E"/>
-    <path d="M132 74c34-10 66-10 96 0m-96 0 10 22h62l12-18m-76 8c30-8 56-8 80 0" stroke="#C99A4B" stroke-width="3"/>
-    <path d="M228 74c22-8 44-8 64 4l30 14c8 4 8 12 0 16l-26 10-64-8-16-20 12-16Z" fill="url(#sleighRun)" stroke="#7C1931" stroke-width="4"/>
-    <path d="M236 96c20-6 38-6 56 2m-50 12c18 6 40 6 58 0" stroke="#FFD1D4" stroke-width="2.5" opacity=".7"/>
-    <path d="M232 118c26 14 62 16 90 4 10-5 12-10 8-16" stroke="#F2C14E" stroke-width="5"/>
-    <path d="m306 148 8-22 8 22" fill="none" stroke="#F2C14E" stroke-width="5"/>
-    <path d="M256 40c-4-18 8-30 24-30 16 0 28 12 24 30l-6 32c-12 10-26 10-36 0l-6-32Z" fill="url(#sackGold)" stroke="#A8762B" stroke-width="4"/>
-    <path d="M266 16c8-4 20-4 28 0m-32 26c10 4 24 4 34 0m-36 18c10 4 26 4 38 0" stroke="#B9893A" stroke-width="3"/>
-    <path d="M276 46c-6-8 0-18 9-18 10 0 15 10 8 18 8 4 8 14-1 16-1 8-14 8-15 0-9-2-9-12-1-16Z" fill="#FFE9B8" stroke="#C08A30" stroke-width="3"/>
-    <path d="M286 30c2-5 9-5 11 0" stroke="#C08A30" stroke-width="3"/>
-    <path d="M316 44c8-6 16-6 22 0" stroke="#FF8A7A" stroke-width="3"/>
-    <path d="m292 4 3.4-7.6 3.4 7.6 8.2 3.2-8.2 3.2-3.4 7.6-3.4-7.6-8.2-3.2 8.2-3.2Z" fill="#FFE9B8"/>
-    <circle cx="322" cy="30" r="3" fill="#FFD469"/>
-    <circle cx="238" cy="38" r="2.5" fill="#FFB3A7"/>
-    <path d="M132 74c-14 4-22 14-20 26" stroke="#C99A4B" stroke-width="3"/>
-    <path d="M322 108c-2-6 2-10 8-10" stroke="#FFD469" stroke-width="3"/>
+    <!-- ================= REINDEER (in front, facing the direction of travel) ================= -->
+    <!-- tail -->
+    <circle cx="175" cy="86" r="7" fill="#C98A4E" stroke="#7A4E26" stroke-width="3"/>
+    <!-- hind legs (sweep back) -->
+    <path d="M156 120C164 130 174 138 184 142" fill="none" stroke="#8A5528" stroke-width="9"/>
+    <path d="M140 126C146 136 156 146 166 150" fill="none" stroke="#8A5528" stroke-width="9"/>
+    <!-- front legs (reach forward) -->
+    <path d="M90 120C80 128 70 136 60 140" fill="none" stroke="#8A5528" stroke-width="9"/>
+    <path d="M104 128C96 138 86 148 76 152" fill="none" stroke="#8A5528" stroke-width="9"/>
+    <!-- hooves -->
+    <circle cx="184" cy="142" r="4" fill="#4E2F14"/><circle cx="166" cy="150" r="4" fill="#4E2F14"/>
+    <circle cx="60" cy="140" r="4" fill="#4E2F14"/><circle cx="76" cy="152" r="4" fill="#4E2F14"/>
+    <!-- body -->
+    <ellipse cx="124" cy="102" rx="50" ry="32" fill="url(#deerBody)" stroke="#7A4E26" stroke-width="4"/>
+    <!-- belly highlight -->
+    <path d="M160 116C142 126 112 126 94 116" fill="none" stroke="#E0A868" stroke-width="4" opacity=".55"/>
+    <!-- harness strap -->
+    <path d="M118 74C98 80 84 90 76 100" fill="none" stroke="#D94040" stroke-width="4.5"/>
+    <!-- neck -->
+    <ellipse cx="70" cy="76" rx="15" ry="26" transform="rotate(-35 70 76)" fill="url(#deerBody)" stroke="#7A4E26" stroke-width="4"/>
+    <!-- ear -->
+    <ellipse cx="67" cy="37" rx="4.5" ry="8" transform="rotate(30 67 37)" fill="#B87A44" stroke="#7A4E26" stroke-width="2.5"/>
+    <!-- antlers -->
+    <g stroke="#6E4420" stroke-width="4.5">
+      <path d="M62 38C68 30 71 20 67 10" fill="none"/>
+      <path d="M65.5 28 74 24M67.5 17 75 13" fill="none"/>
+      <path d="M46 38C40 30 37 20 41 10" fill="none"/>
+      <path d="M42.5 28 34 24M40.5 17 33 13" fill="none"/>
+    </g>
+    <!-- head -->
+    <ellipse cx="53" cy="50" rx="17" ry="14" fill="#B87A44" stroke="#7A4E26" stroke-width="4"/>
+    <!-- muzzle -->
+    <ellipse cx="38" cy="54" rx="11" ry="9" fill="#C9955C" stroke="#7A4E26" stroke-width="3"/>
+    <!-- nose -->
+    <circle cx="29" cy="52" r="5" fill="#E8564F"/>
+    <circle cx="31" cy="50" r="1.5" fill="#fff" opacity=".7"/>
+    <!-- eye -->
+    <circle cx="56" cy="47" r="2.8" fill="#2B1A0E"/>
+    <circle cx="55" cy="46" r=".9" fill="#fff" opacity=".8"/>
+    <!-- collar + bell -->
+    <path d="M82 84C77 89 67 89 61 82" fill="none" stroke="#D94040" stroke-width="5.5"/>
+    <circle cx="71" cy="93" r="3.5" fill="#F2C14E" stroke="#C99A4B" stroke-width="1.5"/>
+    <!-- ================= REINS (from the bridle along the back to santa's hand) ================= -->
+    <path d="M36 48C52 57 72 62 96 66C126 70 160 71 186 75C201 78 213 81 221 84" fill="none" stroke="#C99A4B" stroke-width="2.5"/>
+    <!-- ================= SLEIGH + SANTA (trailing behind) ================= -->
+    <!-- gift sack (furthest back) -->
+    <path d="M280 92C272 76 276 54 290 46C300 40 312 42 318 52C324 64 322 78 316 92Z" fill="#C98A4E" stroke="#8A5528" stroke-width="3.5"/>
+    <circle cx="297" cy="40" r="7" fill="#C98A4E" stroke="#8A5528" stroke-width="2.5"/>
+    <path d="M286 48C292 44 302 44 308 48" fill="none" stroke="#8A5528" stroke-width="2.5"/>
+    <path d="m298 57 2.5 5 5 2.5-5 2.5-2.5 5-2.5-5-5-2.5 5-2.5Z" fill="#F2C14E" opacity=".9"/>
+    <!-- santa -->
+    <path d="M238 96C236 72 248 60 264 60C280 60 292 72 290 96Z" fill="#D92C47" stroke="#9D1934" stroke-width="3.5"/>
+    <path d="M264 62C262 72 262 82 264 92" stroke="#FFF7E8" stroke-width="5"/>
+    <path d="M242 80C252 84 276 84 286 80" fill="none" stroke="#51352F" stroke-width="5"/>
+    <rect x="260" y="78" width="9" height="8" rx="2" fill="#F2C14E" stroke="#C99A4B" stroke-width="1.5"/>
+    <path d="M244 74C234 76 226 80 221 80" fill="none" stroke="#D92C47" stroke-width="8"/>
+    <circle cx="219" cy="82" r="4.5" fill="#FFF7E8" stroke="#D6D7D1" stroke-width="2"/>
+    <path d="M284 74C290 77 293 81 293 86" fill="none" stroke="#D92C47" stroke-width="8"/>
+    <circle cx="293" cy="85" r="4.5" fill="#FFF7E8" stroke="#D6D7D1" stroke-width="2"/>
+    <circle cx="264" cy="44" r="14" fill="#F6C39C" stroke="#8E4B38" stroke-width="3"/>
+    <path d="M250 44C248 60 254 70 264 70C274 70 280 60 278 44C274 50 270 53 264 53C258 53 254 50 250 44Z" fill="#FFF7E8" stroke="#D6D7D1" stroke-width="2.5"/>
+    <ellipse cx="258" cy="50" rx="5" ry="3" fill="#FFF7E8" stroke="#D6D7D1" stroke-width="1.5"/>
+    <ellipse cx="270" cy="50" rx="5" ry="3" fill="#FFF7E8" stroke="#D6D7D1" stroke-width="1.5"/>
+    <circle cx="264" cy="46" r="3.5" fill="#F9AFA6" stroke="#E08878" stroke-width="1.5"/>
+    <circle cx="252" cy="46" r="2.5" fill="#F9AFA6" opacity=".7"/><circle cx="276" cy="46" r="2.5" fill="#F9AFA6" opacity=".7"/>
+    <circle cx="257" cy="40" r="2.2" fill="#51352F"/><circle cx="271" cy="40" r="2.2" fill="#51352F"/>
+    <path d="M250 33C250 20 259 13 267 14C276 15 281 24 279 33Z" fill="#D92C47" stroke="#9D1934" stroke-width="3"/>
+    <path d="M250 33C245 27 239 26 236 30" fill="none" stroke="#D92C47" stroke-width="9"/>
+    <circle cx="235" cy="31" r="5" fill="#FFF7E8" stroke="#D6D7D1" stroke-width="2"/>
+    <path d="M249 34C256 29 274 29 280 34" fill="none" stroke="#FFF7E8" stroke-width="6.5"/>
+    <!-- sleigh hull -->
+    <path d="M222 88C216 96 214 106 218 114C224 128 244 136 268 137C292 138 314 132 322 118C327 108 329 96 326 88L306 92Z" fill="url(#sleighMain)" stroke="#8E1735" stroke-width="4"/>
+    <path d="M222 88C250 82 290 84 306 92" fill="none" stroke="#F2C14E" stroke-width="4"/>
+    <path d="M224 88C214 78 214 64 224 60C232 57 238 64 235 71C233 76 227 76 226 72" fill="none" stroke="#D92C47" stroke-width="9"/>
+    <path d="M224 88C214 78 214 64 224 60C232 57 238 64 235 71C233 76 227 76 226 72" fill="none" stroke="#F2C14E" stroke-width="2.5"/>
+    <path d="M326 90C336 82 338 68 330 62C322 57 314 64 317 71C319 76 325 76 326 71" fill="none" stroke="#D92C47" stroke-width="9"/>
+    <path d="M326 90C336 82 338 68 330 62C322 57 314 64 317 71C319 76 325 76 326 71" fill="none" stroke="#F2C14E" stroke-width="2.5"/>
+    <path d="m270 108 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" fill="#F2C14E" opacity=".95"/>
+    <path d="M212 132C210 144 230 154 266 155C302 156 328 148 334 134" fill="none" stroke="#F2C14E" stroke-width="5"/>
+    <!-- ================= REINS (under deer muzzle, over sleigh) ================= -->
+    <!-- speed lines (trailing behind the sleigh) -->
+    <path d="M344 60h16M346 74h12M344 88h16" stroke="#FFF7E8" stroke-width="3" opacity=".5"/>
+    <!-- sparkles -->
+    <path d="m128 12 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" fill="#FFE9B8"/>
+    <circle cx="206" cy="24" r="2.5" fill="#FFD469"/>
+    <circle cx="336" cy="52" r="3" fill="#FFD469"/>
+    <circle cx="344" cy="96" r="2" fill="#FFE9B8"/>
+    <circle cx="16" cy="120" r="2.5" fill="#FFB3A7"/>
   </g>
 </svg>
