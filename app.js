@@ -728,6 +728,27 @@ document.addEventListener('visibilitychange',() => {
   if (!document.hidden) updateSeasonalBackground();
 });
 
+let santaGiftTimer = null;
+
+function spawnSantaGift() {
+  if (document.documentElement.dataset.event !== 'christmas' || document.hidden) return;
+  const santa = document.querySelector('.flyby-santa');
+  if (!santa) return;
+  const bounds = santa.getBoundingClientRect();
+  if (!bounds.width || bounds.right < 0 || bounds.left > window.innerWidth) return;
+
+  const gift = document.createElement('div');
+  gift.className = 'santa-gift-drop';
+  gift.style.left = `${bounds.left + bounds.width * .58}px`;
+  gift.style.top = `${bounds.top + bounds.height * .48}px`;
+  gift.style.setProperty('--gift-drift',`${-18 + Math.random() * 36}px`);
+  document.querySelector('.seasonal-decorations')?.appendChild(gift);
+  gift.addEventListener('animationend',() => gift.remove(),{once:true});
+  setTimeout(() => gift.remove(),3200);
+}
+
+if (!santaGiftTimer) santaGiftTimer = setInterval(spawnSantaGift,850);
+
 function updateChatNotificationButton() {
   const supported = 'Notification' in window;
   const permissionDenied = supported && Notification.permission === 'denied';

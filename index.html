@@ -367,6 +367,10 @@
     .seasonal-flyby { position:absolute; z-index:1; inset:0; pointer-events:none; }
     .seasonal-flyby img { position:absolute; display:none; }
     .seasonal-flyby .flyby-santa { top:-3%; right:-220px; width:min(180px,18vw); opacity:.9; animation:santafly 42s linear infinite; }
+    .santa-gift-drop { position:fixed; z-index:2; width:15px; height:15px; border:1px solid #8d1f32; border-radius:2px; background:#d92f43; box-shadow:0 2px 5px rgba(0,0,0,.28); pointer-events:none; animation:santaGiftFall 3s ease-in forwards; }
+    .santa-gift-drop::before { content:""; position:absolute; left:6px; top:-1px; width:3px; height:15px; background:#f5cf55; }
+    .santa-gift-drop::after { content:""; position:absolute; left:-3px; top:-5px; width:19px; height:6px; border:2px solid #f5cf55; border-bottom:0; border-radius:50% 50% 0 0; }
+    @keyframes santaGiftFall { 0% { opacity:0; transform:translate(0,-4px) rotate(-8deg); } 8% { opacity:1; } 100% { opacity:.15; transform:translate(var(--gift-drift,18px),58vh) rotate(340deg); } }
     .seasonal-flyby .flyby-bat { top:10%; right:-140px; width:min(96px,9vw); opacity:.85; animation:batfly 18s linear infinite; }
     html[data-event="halloween"] .seasonal-flyby .flyby-bat { display:block; }
     .seasonal-flyby .flyby-bat2 { top:26%; right:-140px; width:min(68px,7vw); opacity:.7; animation:batfly 24s linear infinite; animation-delay:-9s; }
