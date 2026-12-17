@@ -371,6 +371,9 @@
     html[data-event="halloween"] .seasonal-flyby .flyby-bat { display:block; }
     .seasonal-flyby .flyby-bat2 { top:26%; right:-140px; width:min(68px,7vw); opacity:.7; animation:batfly 24s linear infinite; animation-delay:-9s; }
     html[data-event="halloween"] .seasonal-flyby .flyby-bat2 { display:block; }
+    .seasonal-flyby .flyby-ghost { position:absolute; top:18%; right:-90px; display:none; color:#eef1ff; font-family:"Segoe UI Emoji","Apple Color Emoji",sans-serif; font-size:min(58px,5vw); line-height:1; filter:drop-shadow(0 5px 8px rgba(0,0,0,.55)); text-shadow:0 0 12px rgba(218,225,255,.55); opacity:.88; animation:ghostfly 19s linear infinite; }
+    .seasonal-flyby .flyby-ghost.secondary { top:28%; font-size:min(42px,4vw); opacity:.72; animation-duration:27s; animation-delay:-13s; }
+    html[data-event="halloween"] .seasonal-flyby .flyby-ghost { display:block; }
     .seasonal-flyby .flyby-tank { bottom:-14px; left:-380px; width:min(340px,30vw); opacity:.94; animation:tankroll 34s linear infinite; }
     html[data-event="reunification-day"] .seasonal-flyby .flyby-tank { display:block; }
     .seasonal-fireworks { position:absolute; z-index:0; inset:0; pointer-events:none; display:none; --fw1:#FFD23F; --fw2:#FF5A4E; --fw3:#FFF3B0; }
@@ -395,6 +398,7 @@
     .seasonal-fireworks .fw:nth-of-type(4)::after { box-shadow:34px 0 var(--fw2),-34px 0 var(--fw2),0 34px var(--fw2),0 -34px var(--fw2),24px 24px var(--fw3),-24px 24px var(--fw3),24px -24px var(--fw3),-24px -24px var(--fw3),48px -13px var(--fw1),-48px 13px var(--fw1),13px 48px var(--fw1),-13px -48px var(--fw1); }
     @keyframes santafly { 0% { transform:translate(0,0) rotate(6deg); } 12% { transform:translate(-14vw,2.5vh) rotate(-4deg); } 24% { transform:translate(-28vw,-1vh) rotate(5deg); } 36% { transform:translate(-42vw,2vh) rotate(-5deg); } 48% { transform:translate(-56vw,-1.5vh) rotate(4deg); } 60% { transform:translate(-70vw,2.5vh) rotate(-4deg); } 72% { transform:translate(-84vw,-1vh) rotate(5deg); } 84% { transform:translate(-98vw,2vh) rotate(-5deg); } 100% { transform:translate(-124vw,0) rotate(4deg); } }
     @keyframes batfly { 0% { transform:translate(0,0) scaleY(1); } 10% { transform:translate(-12vw,3vh) scaleY(.7); } 20% { transform:translate(-24vw,-1.5vh) scaleY(1); } 30% { transform:translate(-36vw,3.5vh) scaleY(.7); } 40% { transform:translate(-48vw,0) scaleY(1); } 50% { transform:translate(-60vw,4vh) scaleY(.7); } 60% { transform:translate(-72vw,-1vh) scaleY(1); } 70% { transform:translate(-84vw,3.5vh) scaleY(.7); } 80% { transform:translate(-96vw,0) scaleY(1); } 90% { transform:translate(-108vw,4vh) scaleY(.7); } 100% { transform:translate(-124vw,0) scaleY(1); } }
+    @keyframes ghostfly { 0% { transform:translate(0,0) rotate(-4deg); } 18% { transform:translate(-28vw,-6vh) rotate(5deg); } 36% { transform:translate(-56vw,4vh) rotate(-3deg); } 54% { transform:translate(-84vw,-5vh) rotate(4deg); } 72% { transform:translate(-112vw,5vh) rotate(-4deg); } 100% { transform:translate(-150vw,-2vh) rotate(3deg); } }
     @keyframes tankroll { 0% { transform:translateX(0); } 88% { transform:translateX(calc(100vw + 380px)); } 100% { transform:translateX(calc(100vw + 380px)); } }
     @keyframes fwrise { 0%,4% { transform:translateY(0); opacity:0; } 6% { opacity:.85; } 24% { transform:translateY(calc(var(--rise) * -1)); opacity:.85; } 28%,100% { transform:translateY(calc(var(--rise) * -1)); opacity:0; } }
     @keyframes fwspark { 0%,24% { transform:scale(.15); opacity:0; } 27% { opacity:1; transform:scale(.45); } 40% { opacity:.95; transform:scale(1.8); } 54%,100% { transform:scale(2.2); opacity:0; } }
@@ -445,6 +449,8 @@
       <img class="flyby-santa" src="./assets/events/santa-sleigh-new.png" alt="">
       <img class="flyby-bat" src="./assets/events/halloween-bat.svg" alt="">
       <img class="flyby-bat2" src="./assets/events/halloween-bat.svg" alt="">
+      <span class="flyby-ghost">👻</span>
+      <span class="flyby-ghost secondary">👻</span>
       <img class="flyby-tank" src="./assets/events/tank.svg" alt="">
     </div>
   </div>
