@@ -345,6 +345,8 @@ const englishTranslations = {
   'Đã bật thông báo tin nhắn.':'Message notifications enabled.',
   'Không thể bật thông báo tin nhắn.':'Could not enable message notifications.',
   'Hãy nhập tên hiển thị.':'Enter a display name.',
+  'Hãy nhập ngày sinh theo định dạng DD/MM.':'Enter your birthday in DD/MM format.',
+  'Ngày sinh không hợp lệ.':'Invalid birthday.',
   'Đã lưu thông tin tài khoản.':'Account details saved.',
   'Đã lưu thông tin nhưng không thể cập nhật tên trong phòng.':'Account details saved, but the room name could not be updated.',
   'Không thể lưu thông tin tài khoản.':'Could not save account details.',
@@ -655,6 +657,15 @@ function getLunarNewYearDate(year) {
   return null;
 }
 
+function normalizeBirthday(value) {
+  if (typeof value !== 'string') return null;
+  const dayMonth = /^(\d{2})-(\d{2})$/.exec(value);
+  if (dayMonth) return `${dayMonth[1]}-${dayMonth[2]}`;
+  const fullDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (fullDate) return `${fullDate[3]}-${fullDate[2]}`;
+  return null;
+}
+
 function updateSeasonalBackground() {
   if (currentProfile?.role === 'admin') {
     const previewMode = getSeasonalPreviewMode();
@@ -684,10 +695,11 @@ function updateSeasonalBackground() {
     if (daysUntil <= 30) candidates.push({ id:'tet',daysUntil });
   }
 
-  const birthday = /^(\d{2})-(\d{2})$/.exec(currentProfile?.birthday || '');
+  const normalizedBirthday = normalizeBirthday(currentProfile?.birthday);
+  const birthday = normalizedBirthday ? /^(\d{2})-(\d{2})$/.exec(normalizedBirthday) : null;
   if (birthday) {
-    const month = Number(birthday[1]);
-    const day = Number(birthday[2]);
+    const day = Number(birthday[1]);
+    const month = Number(birthday[2]);
     const validationDate = new Date(2000,month - 1,day);
     if (validationDate.getMonth() === month - 1 && validationDate.getDate() === day) {
       const date = nextAnnualDate(month,day,today);
@@ -1475,9 +1487,9 @@ const newPasswordInput = document.getElementById('profile-new-password');
 const confirmPasswordInput = document.getElementById('profile-confirm-password');
 
 function openProfileModal() {
-  const birthday = /^(\d{2})-(\d{2})$/.exec(currentProfile?.birthday || '');
+  const birthday = normalizeBirthday(currentProfile?.birthday);
   profileNameInput.value = currentProfile?.displayName || '';
-  profileBirthdayInput.value = birthday ? `2000-${birthday[0]}-${birthday[1]}` : '';
+  profileBirthdayInput.value = birthday ? `${birthday.slice(0,2)}/${birthday.slice(3,5)}` : '';
   currentPasswordInput.value = '';
   newPasswordInput.value = '';
   confirmPasswordInput.value = '';
@@ -1505,11 +1517,29 @@ profileForm.onsubmit = async event => {
   if (!currentUser) return;
   const displayName = profileNameInput.value.trim();
   if (!displayName) {
-    toast('Hãy nhập tên hiển thị.');
+    toast(translatePhrase('Hãy nhập tên hiển thị.'));
     profileNameInput.focus();
     return;
   }
-  const birthday = profileBirthdayInput.value ? profileBirthdayInput.value.slice(5) : null;
+  const birthdayInput = profileBirthdayInput.value.trim();
+  const birthdayParts = /^(\d{2})\/(\d{2})$/.exec(birthdayInput);
+  let birthday = null;
+  if (birthdayInput) {
+    if (!birthdayParts) {
+      toast(translatePhrase('Hãy nhập ngày sinh theo định dạng DD/MM.'));
+      profileBirthdayInput.focus();
+      return;
+    }
+    const day = Number(birthdayParts[1]);
+    const month = Number(birthdayParts[2]);
+    const leapYearDays = new Date(2000,month,0).getDate();
+    if (month < 1 || month > 12 || day < 1 || day > leapYearDays) {
+      toast(translatePhrase('Ngày sinh không hợp lệ.'));
+      profileBirthdayInput.focus();
+      return;
+    }
+    birthday = `${String(day).padStart(2,'0')}-${String(month).padStart(2,'0')}`;
+  }
   const saveButton = profileForm.querySelector('button[type="submit"]');
   saveButton.disabled = true;
   try {
@@ -1525,15 +1555,15 @@ profileForm.onsubmit = async event => {
       } catch (error) {
         console.error(error);
         closeProfileModal();
-        toast('Đã lưu thông tin nhưng không thể cập nhật tên trong phòng.');
+        toast(translatePhrase('Đã lưu thông tin nhưng không thể cập nhật tên trong phòng.'));
         return;
       }
     }
     closeProfileModal();
-    toast('Đã lưu thông tin tài khoản.');
+    toast(translatePhrase('Đã lưu thông tin tài khoản.'));
   } catch (error) {
     console.error(error);
-    toast('Không thể lưu thông tin tài khoản.');
+    toast(translatePhrase('Không thể lưu thông tin tài khoản.'));
   } finally {
     saveButton.disabled = false;
   }
@@ -1541,23 +1571,23 @@ profileForm.onsubmit = async event => {
 
 document.getElementById('profile-change-password').onclick = async () => {
   if (!currentUser?.email) {
-    toast('Không thể đổi mật khẩu.');
+    toast(translatePhrase('Không thể đổi mật khẩu.'));
     return;
   }
   const currentPassword = currentPasswordInput.value;
   const newPassword = newPasswordInput.value;
   if (!currentPassword) {
-    toast('Hãy nhập mật khẩu hiện tại.');
+    toast(translatePhrase('Hãy nhập mật khẩu hiện tại.'));
     currentPasswordInput.focus();
     return;
   }
   if (newPassword.length < 6) {
-    toast('Mật khẩu mới phải có ít nhất 6 ký tự.');
+    toast(translatePhrase('Mật khẩu mới phải có ít nhất 6 ký tự.'));
     newPasswordInput.focus();
     return;
   }
   if (newPassword !== confirmPasswordInput.value) {
-    toast('Mật khẩu xác nhận không khớp.');
+    toast(translatePhrase('Mật khẩu xác nhận không khớp.'));
     confirmPasswordInput.focus();
     return;
   }
@@ -1571,15 +1601,15 @@ document.getElementById('profile-change-password').onclick = async () => {
     currentPasswordInput.value = '';
     newPasswordInput.value = '';
     confirmPasswordInput.value = '';
-    toast('Đã đổi mật khẩu.');
+    toast(translatePhrase('Đã đổi mật khẩu.'));
   } catch (error) {
     console.error(error);
     if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-      toast('Mật khẩu hiện tại không đúng.');
+      toast(translatePhrase('Mật khẩu hiện tại không đúng.'));
     } else if (error.code === 'auth/requires-recent-login') {
-      toast('Cần đăng nhập lại để đổi mật khẩu.');
+      toast(translatePhrase('Cần đăng nhập lại để đổi mật khẩu.'));
     } else {
-      toast('Không thể đổi mật khẩu.');
+      toast(translatePhrase('Không thể đổi mật khẩu.'));
     }
   } finally {
     button.disabled = false;
