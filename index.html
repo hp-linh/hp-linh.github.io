@@ -371,12 +371,12 @@
     .santa-gift-drop::before { content:""; position:absolute; left:6px; top:-1px; width:3px; height:15px; background:#f5cf55; }
     .santa-gift-drop::after { content:""; position:absolute; left:-3px; top:-5px; width:19px; height:6px; border:2px solid #f5cf55; border-bottom:0; border-radius:50% 50% 0 0; }
     @keyframes santaGiftFall { 0% { opacity:0; transform:translate(0,-4px) rotate(-8deg); } 8% { opacity:1; } 100% { opacity:.15; transform:translate(var(--gift-drift,18px),58vh) rotate(340deg); } }
-    .seasonal-flyby .flyby-bat { top:10%; right:-140px; width:min(96px,9vw); opacity:.85; animation:batfly 50s linear infinite; }
+    .seasonal-flyby .flyby-bat { top:10%; right:-140px; width:min(96px,9vw); opacity:.85; animation:batfly 85s linear infinite; }
     html[data-event="halloween"] .seasonal-flyby .flyby-bat { display:block; }
-    .seasonal-flyby .flyby-bat2 { top:26%; right:-140px; width:min(68px,7vw); opacity:.7; animation:batfly 58s linear infinite; animation-delay:-9s; }
+    .seasonal-flyby .flyby-bat2 { top:26%; right:-140px; width:min(68px,7vw); opacity:.7; animation:batfly 100s linear infinite; animation-delay:-9s; }
     html[data-event="halloween"] .seasonal-flyby .flyby-bat2 { display:block; }
-    .seasonal-flyby .flyby-ghost { position:absolute; top:18%; right:-90px; display:none; color:#eef1ff; font-family:"Segoe UI Emoji","Apple Color Emoji",sans-serif; font-size:min(58px,5vw); line-height:1; filter:drop-shadow(0 5px 8px rgba(0,0,0,.55)); text-shadow:0 0 12px rgba(218,225,255,.55); opacity:.88; animation:ghostfly 52s linear infinite; }
-    .seasonal-flyby .flyby-ghost.secondary { top:28%; font-size:min(42px,4vw); opacity:.72; animation-duration:62s; animation-delay:-13s; }
+    .seasonal-flyby .flyby-ghost { position:absolute; top:18%; right:-90px; display:none; color:#eef1ff; font-family:"Segoe UI Emoji","Apple Color Emoji",sans-serif; font-size:min(58px,5vw); line-height:1; filter:drop-shadow(0 5px 8px rgba(0,0,0,.55)); text-shadow:0 0 12px rgba(218,225,255,.55); opacity:.88; animation:ghostfly 85s linear infinite; }
+    .seasonal-flyby .flyby-ghost.secondary { top:28%; font-size:min(42px,4vw); opacity:.72; animation-duration:100s; animation-delay:-13s; }
     html[data-event="halloween"] .seasonal-flyby .flyby-ghost { display:block; }
     .seasonal-flyby .flyby-tank { bottom:-14px; left:-380px; width:min(340px,30vw); opacity:.94; animation:tankroll 75s linear infinite; }
     html[data-event="reunification-day"] .seasonal-flyby .flyby-tank { display:block; }
