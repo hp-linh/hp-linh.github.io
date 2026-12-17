@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 150" fill="none">
+  <defs>
+    <linearGradient id="tkHull" x1="30" y1="70" x2="312" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#5E7B45"/><stop offset="1" stop-color="#3C5230"/></linearGradient>
+    <linearGradient id="tkTurret" x1="100" y1="44" x2="216" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#6F8C52"/><stop offset="1" stop-color="#46603A"/></linearGradient>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 108c0-14 16-24 36-24h202c22 0 42 8 58 18 8 5 10 10 6 14H22c-6 0-8-4-8-8Z" fill="#2E3B28" stroke="#1C261A" stroke-width="4"/>
+    <path d="M40 130c10 6 20 6 30 0m40 0c10 6 20 6 30 0m40 0c10 6 20 6 30 0m40 0c10 6 20 6 30 0" stroke="#8A9A74" stroke-width="3" opacity=".55"/>
+    <g fill="#4A5A3E" stroke="#242E20" stroke-width="3">
+      <circle cx="42" cy="108" r="9"/><circle cx="78" cy="108" r="9"/><circle cx="114" cy="108" r="9"/><circle cx="150" cy="108" r="9"/><circle cx="186" cy="108" r="9"/><circle cx="222" cy="108" r="9"/><circle cx="258" cy="108" r="9"/><circle cx="292" cy="108" r="9"/>
+    </g>
+    <path d="M42 108h2m34 0h2m34 0h2m34 0h2m34 0h2m34 0h2m34 0h2m32 0h2" stroke="#93A57C" stroke-width="3"/>
+    <path d="M40 84c14-14 34-22 58-22h150c20 0 40 6 58 20l12 12H28l12-10Z" fill="url(#tkHull)" stroke="#2B3A24" stroke-width="4"/>
+    <path d="M58 74c16-6 30-8 46-8" stroke="#7E9263" stroke-width="3" opacity=".7"/>
+    <path d="M108 62c2-14 14-22 30-22h44c16 0 28 8 30 22l4 20H104l4-20Z" fill="url(#tkTurret)" stroke="#2B3A24" stroke-width="4"/>
+    <path d="M210 54c18-2 62-6 96-4 8 0 10 8 2 10-32 6-78 8-96 8l-2-14Z" fill="#3C5230" stroke="#1F2B1A" stroke-width="4"/>
+    <path d="M306 40v10m0-6c6-4 10-4 14-2" stroke="#1F2B1A" stroke-width="4"/>
+    <path d="M186 40h24v14h-24z" fill="#33472B" stroke="#1F2B1A" stroke-width="3"/>
+    <path d="M120 40c-2-12 8-22 24-22 14 0 22 8 22 18" stroke="#2B3A24" stroke-width="4"/>
+    <path d="M150 20V2" stroke="#6B4A24" stroke-width="4"/>
+    <path d="M150 2h34v22h-34z" fill="url(#tkHull)" stroke="#8E0F16" stroke-width="3"/>
+    <path d="m165 5 3.7 8.2 8.9 1-6.7 6.1 1.9 8.8-7.8-4.6-7.8 4.6 1.9-8.8-6.7-6.1 8.9-1L165 5Z" fill="#FFD23F" stroke="#B8860B" stroke-width="2"/>
+    <path d="M64 78h2m10-4h2m180 8h2m-12-6h2" stroke="#A9BC8C" stroke-width="3"/>
+    <path d="M96 138c20 4 44 6 74 6s54-2 74-6" stroke="#8A9A74" stroke-width="2" opacity=".4"/>
+  </g>
+</svg>

@@ -2,8 +2,23 @@
   <defs>
     <linearGradient id="wrap" x1="89" y1="146" x2="275" y2="230" gradientUnits="userSpaceOnUse"><stop stop-color="#D6B5F5"/><stop offset="1" stop-color="#8A5CC6"/></linearGradient>
     <linearGradient id="petal" x1="124" y1="48" x2="164" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD8EA"/><stop offset="1" stop-color="#EE77AE"/></linearGradient>
+    <linearGradient id="tulip" x1="284" y1="96" x2="316" y2="140" gradientUnits="userSpaceOnUse"><stop stop-color="#FF9DC4"/><stop offset="1" stop-color="#E0518C"/></linearGradient>
   </defs>
   <g stroke-linecap="round" stroke-linejoin="round">
+    <g>
+      <path d="M300 208c-4-30-3-52 2-68m-16 66c0-26 2-44 6-58m20 58c2-24 5-42 10-54" stroke="#428B59" stroke-width="4"/>
+      <path d="M290 146c-8-8-6-20 2-24 8-2 14 4 14 12 6-6 16-4 18 4 2 8-4 14-12 14l-22-6Z" fill="url(#tulip)" stroke="#B03A6E" stroke-width="3"/>
+      <path d="M278 150c-8-6-8-18 0-22 8-2 14 4 14 12 4-6 14-6 17 2 3 8-3 14-11 14l-20-6Z" fill="#F27BAE" stroke="#B03A6E" stroke-width="3"/>
+      <path d="M312 146c-6-8-2-19 7-21 8 0 13 7 11 15 6-4 14 0 14 8 0 8-7 12-14 10l-18-12Z" fill="#FFB7D4" stroke="#B03A6E" stroke-width="3"/>
+      <path d="M280 152c10 6 26 6 40-2m-46 8c12 8 30 8 46-2" stroke="#428B59" stroke-width="3"/>
+    </g>
+    <g>
+      <path d="M32 168h64v42H32z" fill="#E86A9A" stroke="#A83D68" stroke-width="4"/>
+      <path d="M32 168h64l-10-14H42l-10 14Z" fill="#F5A7C9" stroke="#A83D68" stroke-width="4"/>
+      <path d="M32 168h64m-64 14h64" stroke="#FFF0F5" stroke-width="3"/>
+      <path d="M64 154c-10-12-28-8-28 4 0 10 12 14 24 10m4-14c10-12 28-8 28 4 0 10-12 14-24 10" fill="#FFE08B" stroke="#C9922E" stroke-width="3"/>
+      <circle cx="64" cy="160" r="6" fill="#FFD469" stroke="#C9922E" stroke-width="3"/>
+    </g>
     <path d="m105 147 68-78 20 86-57 43-31-51Zm49 49 24-117 47 108-39 35-32-26Zm51-12 44-86 24 100-38 25-30-39Z" fill="url(#wrap)" stroke="#78509F" stroke-width="4"/>
     <path d="m135 166 48 40 14-46m-2 46 36-30m-72-27 32 10 20-48m8 64 28-35" stroke="#F4E7FF" stroke-width="3"/>
     <path d="M182 201c-8-35-11-67-2-98m-2 55-33-28m38 9 31-35m-39 59 47-8m-48-34-23-34" stroke="#428B59" stroke-width="5"/>

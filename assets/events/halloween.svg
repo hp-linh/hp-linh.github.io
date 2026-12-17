@@ -2,8 +2,22 @@
   <defs>
     <linearGradient id="pumpkin" x1="101" y1="101" x2="239" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="#FFB44E"/><stop offset=".55" stop-color="#F47722"/><stop offset="1" stop-color="#C83E16"/></linearGradient>
     <linearGradient id="ghost" x1="255" y1="79" x2="308" y2="202" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFDF2"/><stop offset="1" stop-color="#BEC8E4"/></linearGradient>
+    <linearGradient id="ghost2" x1="36" y1="140" x2="66" y2="208" gradientUnits="userSpaceOnUse"><stop stop-color="#F2F4FF"/><stop offset="1" stop-color="#AEB9DC"/></linearGradient>
   </defs>
   <g stroke-linecap="round" stroke-linejoin="round">
+    <g>
+      <path d="M34 96c-8-10-4-24 8-28 10-4 22 2 24 14l4 66c-12 8-28 6-34-4l-2-48Z" fill="url(#ghost2)" stroke="#707C9D" stroke-width="4"/>
+      <path d="M46 84c4-5 9-5 13 0m-15 12c4-5 9-5 13 0" stroke="#30334B" stroke-width="4"/>
+      <path d="M46 106c4 4 9 4 13 0" stroke="#78829A" stroke-width="3"/>
+      <path d="M38 148c4 6 12 6 16 0m2 0c4 6 12 6 16 0" stroke="#707C9D" stroke-width="3"/>
+    </g>
+    <g>
+      <path d="M318 118v-26m0 0c-6-10 2-22 12-20m-12 20c6-10-2-22-12-20" stroke="#2C2440" stroke-width="3"/>
+      <path d="M310 92c-14-8-10-28 6-30 14-2 22 14 12 26 8 10 0 24-12 22-8 8-22 2-20-10l14-8Z" fill="#3A2E52" stroke="#191326" stroke-width="3"/>
+      <path d="M322 86c-6-2-8-8-4-13 6-2 12 2 12 8m-2 6c6 0 10 6 7 11-6 3-13 0-13-6m-10-4c-6 0-10 6-7 11 6 3 13 0 13-6" fill="#6C5A8F" stroke="#191326" stroke-width="2.5"/>
+      <circle cx="317" cy="86" r="4" fill="#191326"/>
+    </g>
+    <path d="M26 26c30-10 54-4 66 10M26 26c-10 30-4 54 10 66M92 36 26 26m0 0 66 10M36 92 26 26m0 0 10 66" stroke="#8E86A8" stroke-width="2" opacity=".55"/>
     <circle cx="291" cy="57" r="31" fill="#F8D56E" fill-opacity=".92"/>
     <path d="M278 40c8-4 17-2 22 4m-31 18c7 3 13 3 20 0" stroke="#F1B95C" stroke-width="3"/>
     <path d="M46 74c11-15 24-15 35 0 11-15 24-15 35 0-17-2-27 6-35 14-8-8-18-16-35-14Z" fill="#26223D" stroke="#120F22" stroke-width="3"/>

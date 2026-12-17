@@ -2,8 +2,17 @@
   <defs>
     <linearGradient id="heart" x1="106" y1="31" x2="218" y2="143" gradientUnits="userSpaceOnUse"><stop stop-color="#FF91B6"/><stop offset="1" stop-color="#E82767"/></linearGradient>
     <linearGradient id="rose" x1="229" y1="114" x2="295" y2="194" gradientUnits="userSpaceOnUse"><stop stop-color="#FF829F"/><stop offset="1" stop-color="#B71950"/></linearGradient>
+    <linearGradient id="bigRose" x1="40" y1="150" x2="92" y2="216" gradientUnits="userSpaceOnUse"><stop stop-color="#FF6B8F"/><stop offset="1" stop-color="#A50F42"/></linearGradient>
   </defs>
   <g stroke-linecap="round" stroke-linejoin="round">
+    <g>
+      <path d="M46 252c-4-38-2-62 8-80" stroke="#3E7A4E" stroke-width="5"/>
+      <path d="M50 196c-16-4-22-18-14-28 12-2 20 8 18 20m2-2c-2-16 8-26 20-24 6 12-2 24-16 26m4 0c14-8 26-2 28 10-10 8-24 4-30-8" fill="#4E9161" stroke="#2E5C3C" stroke-width="3"/>
+      <circle cx="62" cy="176" r="26" fill="url(#bigRose)" stroke="#7E0C34" stroke-width="4"/>
+      <path d="M62 158c8-2 14 4 14 11 0 5-4 9-8 10 6 1 10 6 9 12-8 5-18 2-21-6-5 3-12 1-14-5-3-8 3-14 10-14-4-6 0-13 10-8Z" fill="#FF8FAF" stroke="#7E0C34" stroke-width="3"/>
+      <path d="M56 172c4-4 10-4 13 0" stroke="#FFD1DE" stroke-width="3"/>
+      <path d="M54 250c14-8 28-9 42-3" stroke="#3E7A4E" stroke-width="4"/>
+    </g>
     <path d="M157 49c-23-33-72-9-54 28 11 22 54 55 54 55s44-33 54-55c18-37-31-61-54-28Z" fill="url(#heart)" stroke="#A91F51" stroke-width="5"/>
     <path d="M157 132c-9 32-8 50 0 67m0-31 25-16m-24 34-24-18" stroke="#458E60" stroke-width="4"/>
     <path d="M107 67c4-14 17-20 29-16m-23 28c6 8 13 15 20 21" stroke="#FFD1DB" stroke-width="5"/>

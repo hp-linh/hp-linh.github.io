@@ -4,6 +4,13 @@
     <linearGradient id="silk" x1="72" y1="161" x2="273" y2="226" gradientUnits="userSpaceOnUse"><stop stop-color="#F1BDD8"/><stop offset="1" stop-color="#C877A4"/></linearGradient>
   </defs>
   <g stroke-linecap="round" stroke-linejoin="round">
+    <g>
+      <path d="M282 96h62v50h-62z" fill="#E86A9A" stroke="#A83D68" stroke-width="4"/>
+      <path d="M282 96h62l-10-14h-42l-10 14Z" fill="#F5A7C9" stroke="#A83D68" stroke-width="4"/>
+      <path d="M313 82v64m-31-36h62" stroke="#FFF0F5" stroke-width="4"/>
+      <path d="M313 82c-12-14-32-9-32 5 0 12 14 17 28 12m4-17c12-14 32-9 32 5 0 12-14 17-28 12" fill="#FFE08B" stroke="#C9922E" stroke-width="3"/>
+      <circle cx="313" cy="89" r="7" fill="#FFD469" stroke="#C9922E" stroke-width="3"/>
+    </g>
     <path d="M44 221c62-9 91-25 126-50m-99 54c20-48 21-82 14-116m54 108c4-61 24-98 59-127m-28 131c35-45 74-67 119-72" stroke="#438653" stroke-width="5"/>
     <path d="M88 188c-31-20-48-12-57 12 23-2 40 2 57 13m67-63c-33-19-51-10-59 15 23-3 41 2 58 13m112-15c-26-24-47-22-61 2 22 2 37 11 50 28" fill="#5AA866" stroke="#34794A" stroke-width="3"/>
     <g fill="url(#lotusPetal)" stroke="#B65083" stroke-width="3">
