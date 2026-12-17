@@ -747,7 +747,7 @@ function spawnSantaGift() {
   setTimeout(() => gift.remove(),3200);
 }
 
-if (!santaGiftTimer) santaGiftTimer = setInterval(spawnSantaGift,2200);
+if (!santaGiftTimer) santaGiftTimer = setInterval(spawnSantaGift,3500);
 
 function updateChatNotificationButton() {
   const supported = 'Notification' in window;
