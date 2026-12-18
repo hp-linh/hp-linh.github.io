@@ -62,6 +62,7 @@ let syncTimer = null;
 let activityTimer = null;
 let mediaTitleMilestone = 0;
 let mediaTitleMilestoneMedia = null;
+let playbackWasPaused = false;
 let playlists = {};
 let playlistPaths = {};
 let playlistSourceIds = {};
@@ -2088,14 +2089,16 @@ async function sendChat(input = document.getElementById('chat-input')) {
   if (!text || !currentRoomCode) return;
   const now = new Date().toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'vi-VN',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
+  const sentReplyDraft = replyDraft;
   const message = { name:currentProfile.displayName,text,time:now,color:hashColor(currentProfile.displayName),createdAt:serverTimestamp(),uid:currentUser.uid,vip:!!currentProfile.vip };
-  if (replyDraft) message.replyTo = { messageId:replyDraft.messageId,name:replyDraft.name,text:replyDraft.text,uid:replyDraft.uid };
+  if (sentReplyDraft) message.replyTo = { messageId:sentReplyDraft.messageId,name:sentReplyDraft.name,text:sentReplyDraft.text,uid:sentReplyDraft.uid };
+  input.value = '';
+  setReplyDraft(null);
   try {
     await set(messageRef,message);
-    input.value = '';
-    setReplyDraft(null);
   } catch (error) {
     console.error(error);
+    if (!input.value) input.value = text;
     toast('Không gửi được tin nhắn.');
   }
 }
@@ -3414,6 +3417,7 @@ function loadMedia(media,send = true) {
   currentMedia = media;
   mediaTitleMilestone = 0;
   mediaTitleMilestoneMedia = null;
+  playbackWasPaused = false;
   isApplyingRemote = !send;
   document.getElementById('empty-state').style.display = 'none';
   document.getElementById('media-title').textContent = media.title || 'Video';
@@ -3547,14 +3551,22 @@ function broadcastSync(action = 'seek') {
     time = video.currentTime || 0;
     playing = !video.paused;
   }
-  if (action === 'play' || action === 'pause') showMediaTitleNotice();
+  if (action === 'pause') playbackWasPaused = true;
+  if (action === 'play' && playbackWasPaused) {
+    playbackWasPaused = false;
+    showMediaTitleNotice();
+  }
   writeState({ mediaType:currentMedia.type,time,playing,action,actorName:currentProfile.displayName });
 }
 
 function applySync(message) {
   if (!currentMedia || message.mediaType !== currentMedia.type) return;
   if (message.action && message.actorName && message.updatedAt && Date.now() - message.updatedAt < 5000) {
-    if (message.action === 'play' || message.action === 'pause') showMediaTitleNotice();
+    if (message.action === 'pause') playbackWasPaused = true;
+    if (message.action === 'play' && playbackWasPaused) {
+      playbackWasPaused = false;
+      showMediaTitleNotice();
+    }
   }
   isApplyingRemote = true;
   if (message.mediaType === 'youtube' && window.ytReady && window.ytPlayer) {
@@ -3590,7 +3602,7 @@ function showMediaTitleNotice() {
   const title = currentMedia?.title || document.getElementById('media-title')?.textContent || 'Video';
   clearTimeout(activityTimer);
   const notice = document.getElementById('playback-notice');
-  notice.textContent = `Playing: ${title}`;
+  notice.innerHTML = `<span class="playback-notice-label">You are watching</span><div class="playback-notice-rule"></div><strong class="playback-notice-title">${escapeHtml(title)}</strong>`;
   notice.classList.add('show');
   activityTimer = setTimeout(() => notice.classList.remove('show'),5000);
 }
