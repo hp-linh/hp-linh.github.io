@@ -120,6 +120,7 @@ const chatFontFamilies = {
   mono: '"Courier New",monospace'
 };
 const englishTranslations = {
+  'Bạn đang xem':'You are watching',
   'Ngôn ngữ':'Language',
   'Cài đặt':'Settings',
   'Giao diện':'Appearance',
@@ -3600,9 +3601,10 @@ function showPlaybackActivity(name,action) {
 
 function showMediaTitleNotice() {
   const title = currentMedia?.title || document.getElementById('media-title')?.textContent || 'Video';
+  const watchingLabel = currentLanguage === 'en' ? 'You are watching' : 'Bạn đang xem';
   clearTimeout(activityTimer);
   const notice = document.getElementById('playback-notice');
-  notice.innerHTML = `<span class="playback-notice-label">You are watching</span><div class="playback-notice-rule"></div><strong class="playback-notice-title">${escapeHtml(title)}</strong>`;
+  notice.innerHTML = `<span class="playback-notice-label">${escapeHtml(watchingLabel)}</span><div class="playback-notice-rule"></div><strong class="playback-notice-title">${escapeHtml(title)}</strong>`;
   notice.classList.add('show');
   activityTimer = setTimeout(() => notice.classList.remove('show'),5000);
 }
