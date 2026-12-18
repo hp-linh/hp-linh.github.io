@@ -60,6 +60,7 @@ let currentMedia = null;
 let isApplyingRemote = false;
 let syncTimer = null;
 let activityTimer = null;
+let playbackActivityTimer = null;
 let mediaTitleMilestone = 0;
 let mediaTitleMilestoneMedia = null;
 let playbackWasPaused = false;
@@ -3552,9 +3553,13 @@ function broadcastSync(action = 'seek') {
     time = video.currentTime || 0;
     playing = !video.paused;
   }
-  if (action === 'pause') playbackWasPaused = true;
+  if (action === 'pause') {
+    playbackWasPaused = true;
+    showPlaybackActivity(currentProfile.displayName,'pause');
+  }
   if (action === 'play' && playbackWasPaused) {
     playbackWasPaused = false;
+    showPlaybackActivity(currentProfile.displayName,'play');
     showMediaTitleNotice();
   }
   writeState({ mediaType:currentMedia.type,time,playing,action,actorName:currentProfile.displayName });
@@ -3563,9 +3568,13 @@ function broadcastSync(action = 'seek') {
 function applySync(message) {
   if (!currentMedia || message.mediaType !== currentMedia.type) return;
   if (message.action && message.actorName && message.updatedAt && Date.now() - message.updatedAt < 5000) {
-    if (message.action === 'pause') playbackWasPaused = true;
+    if (message.action === 'pause') {
+      playbackWasPaused = true;
+      showPlaybackActivity(message.actorName || 'Người xem','pause');
+    }
     if (message.action === 'play' && playbackWasPaused) {
       playbackWasPaused = false;
+      showPlaybackActivity(message.actorName || 'Người xem','play');
       showMediaTitleNotice();
     }
   }
@@ -3589,14 +3598,14 @@ function applySync(message) {
 
 function showPlaybackActivity(name,action) {
   if (action !== 'play' && action !== 'pause') return;
-  clearTimeout(activityTimer);
-  const notice = document.getElementById('playback-notice');
+  clearTimeout(playbackActivityTimer);
+  const notice = document.getElementById('playback-activity-notice');
   const actionText = currentLanguage === 'en'
     ? action === 'play' ? 'started playback' : 'paused playback'
     : action === 'play' ? 'đã phát' : 'đã tạm dừng';
   notice.textContent = `${name || 'Người xem'} ${actionText}`;
   notice.classList.add('show');
-  activityTimer = setTimeout(() => notice.classList.remove('show'),3000);
+  playbackActivityTimer = setTimeout(() => notice.classList.remove('show'),3000);
 }
 
 function showMediaTitleNotice() {
