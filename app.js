@@ -60,6 +60,8 @@ let currentMedia = null;
 let isApplyingRemote = false;
 let syncTimer = null;
 let activityTimer = null;
+let mediaTitleMilestone = 0;
+let mediaTitleMilestoneMedia = null;
 let playlists = {};
 let playlistPaths = {};
 let playlistSourceIds = {};
@@ -3410,6 +3412,8 @@ function parseMedia(url) {
 
 function loadMedia(media,send = true) {
   currentMedia = media;
+  mediaTitleMilestone = 0;
+  mediaTitleMilestoneMedia = null;
   isApplyingRemote = !send;
   document.getElementById('empty-state').style.display = 'none';
   document.getElementById('media-title').textContent = media.title || 'Video';
@@ -3543,14 +3547,14 @@ function broadcastSync(action = 'seek') {
     time = video.currentTime || 0;
     playing = !video.paused;
   }
-  if (action === 'play' || action === 'pause') showPlaybackActivity(currentProfile.displayName,action);
+  if (action === 'play' || action === 'pause') showMediaTitleNotice();
   writeState({ mediaType:currentMedia.type,time,playing,action,actorName:currentProfile.displayName });
 }
 
 function applySync(message) {
   if (!currentMedia || message.mediaType !== currentMedia.type) return;
   if (message.action && message.actorName && message.updatedAt && Date.now() - message.updatedAt < 5000) {
-    showPlaybackActivity(message.actorName,message.action,message.time);
+    if (message.action === 'play' || message.action === 'pause') showMediaTitleNotice();
   }
   isApplyingRemote = true;
   if (message.mediaType === 'youtube' && window.ytReady && window.ytPlayer) {
@@ -3581,6 +3585,46 @@ function showPlaybackActivity(name,action) {
   notice.classList.add('show');
   activityTimer = setTimeout(() => notice.classList.remove('show'),3000);
 }
+
+function showMediaTitleNotice() {
+  const title = currentMedia?.title || document.getElementById('media-title')?.textContent || 'Video';
+  clearTimeout(activityTimer);
+  const notice = document.getElementById('playback-notice');
+  notice.textContent = `Playing: ${title}`;
+  notice.classList.add('show');
+  activityTimer = setTimeout(() => notice.classList.remove('show'),5000);
+}
+
+function getActivePlaybackInfo() {
+  if (!currentMedia) return null;
+  if (currentMedia.type === 'youtube' && window.ytReady && window.ytPlayer?.getCurrentTime) {
+    return {
+      time:window.ytPlayer.getCurrentTime() || 0,
+      playing:window.ytPlayer.getPlayerState() === YT.PlayerState.PLAYING
+    };
+  }
+  const video = document.getElementById('hls-video');
+  if (!video) return null;
+  return { time:video.currentTime || 0,playing:!video.paused };
+}
+
+function checkMediaTitleMilestones() {
+  const playback = getActivePlaybackInfo();
+  if (!playback?.playing || !currentMedia) return;
+  const mediaKey = `${currentMedia.type}:${currentMedia.id || currentMedia.url || ''}`;
+  if (mediaTitleMilestoneMedia !== mediaKey) {
+    mediaTitleMilestoneMedia = mediaKey;
+    mediaTitleMilestone = 0;
+  }
+  const milestone = Math.floor(playback.time / 900);
+  if (milestone < mediaTitleMilestone) mediaTitleMilestone = milestone;
+  if (milestone > 0 && milestone > mediaTitleMilestone) {
+    mediaTitleMilestone = milestone;
+    showMediaTitleNotice();
+  }
+}
+
+setInterval(checkMediaTitleMilestones,1000);
 
 if (window.YT?.Player && !window.ytPlayer) window.onYouTubeIframeAPIReady();
 setAuthMode('login');
