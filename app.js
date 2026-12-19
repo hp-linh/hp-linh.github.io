@@ -66,6 +66,12 @@ let mediaTitleMilestone = 0;
 let mediaTitleMilestoneMedia = null;
 let playbackWasPaused = false;
 let recentSeekAt = 0;
+let typingSnapshot = null;
+let typingExpiryTimer = null;
+let typingStopTimer = null;
+let typingRefreshTimer = null;
+let typingActive = false;
+let typingLastWrite = 0;
 let playlists = {};
 let playlistPaths = {};
 let playlistSourceIds = {};
@@ -452,6 +458,7 @@ function applyLanguage(language) {
   localStorage.setItem('rap-dem-language',currentLanguage);
   updateChatNotificationButton();
   translateSubtree(document.body);
+  renderTypingIndicators();
 }
 
 const languageObserver = new MutationObserver(mutations => {
@@ -1228,6 +1235,7 @@ function enterRoom(code) {
   const messagesRef = ref(database, `rooms/${code}/messages`);
   const membersRef = ref(database, `rooms/${code}/members`);
   const reactionsRef = ref(database, `rooms/${code}/reactions`);
+  const typingRef = ref(database, `rooms/${code}/typing`);
   let playlistListenerPath = '';
   let playlistUnsubscribe = null;
 
@@ -1275,6 +1283,12 @@ function enterRoom(code) {
 
   roomListeners.push(onValue(messagesRef, renderMessages));
   roomListeners.push(onValue(membersRef, renderOnlineMembers));
+  roomListeners.push(onValue(typingRef, snapshot => {
+    typingSnapshot = snapshot;
+    renderTypingIndicators();
+    clearTimeout(typingExpiryTimer);
+    typingExpiryTimer = setTimeout(renderTypingIndicators,5500);
+  }));
   roomListeners.push(onValue(reactionsRef, snapshot => {
     const isInitial = !reactionsInitialized;
     snapshot.forEach(child => {
@@ -1290,6 +1304,8 @@ function enterRoom(code) {
   const memberRef = ref(database, `rooms/${code}/members/${currentUser.uid}`);
   set(memberRef, { name: currentProfile.displayName,vip:!!currentProfile.vip,joinedAt:serverTimestamp() });
   onDisconnect(memberRef).remove();
+  const ownTypingRef = ref(database, `rooms/${code}/typing/${currentUser.uid}`);
+  onDisconnect(ownTypingRef).remove();
 }
 
 function renderOnlineMembers(snapshot) {
@@ -1309,11 +1325,16 @@ function renderOnlineMembers(snapshot) {
 }
 
 function cleanupRoom() {
+  stopTyping();
   roomListeners.forEach(unsubscribe => unsubscribe());
   roomListeners = [];
   if (currentRoomCode && currentUser) {
     remove(ref(database, `rooms/${currentRoomCode}/members/${currentUser.uid}`));
+    remove(ref(database, `rooms/${currentRoomCode}/typing/${currentUser.uid}`));
   }
+  typingSnapshot = null;
+  clearTimeout(typingExpiryTimer);
+  renderTypingIndicators();
 }
 
 function leaveRoom() {
@@ -2108,6 +2129,7 @@ function convertChatEmoticons(text) {
 async function sendChat(input = document.getElementById('chat-input')) {
   const text = convertChatEmoticons(input.value.trim());
   if (!text || !currentRoomCode) return;
+  stopTyping();
   const now = new Date().toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'vi-VN',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
   const sentReplyDraft = replyDraft;
@@ -2126,6 +2148,8 @@ async function sendChat(input = document.getElementById('chat-input')) {
 
 document.getElementById('send-btn').onclick = () => sendChat();
 const chatInput = document.getElementById('chat-input');
+chatInput.addEventListener('input',() => markTyping(chatInput.value));
+chatInput.addEventListener('blur',() => stopTyping());
 chatInput.addEventListener('keydown',event => {
   if (event.key === 'Enter') sendChat();
 });
@@ -2801,6 +2825,63 @@ document.getElementById('fullscreen-mini-chat-reply-close').onclick = () => setR
 fullscreenMiniChatInput.addEventListener('keydown',event => {
   if (event.key === 'Enter') sendFullscreenMiniChat();
 });
+fullscreenMiniChatInput.addEventListener('input',() => markTyping(fullscreenMiniChatInput.value));
+fullscreenMiniChatInput.addEventListener('blur',() => stopTyping());
+
+function markTyping(value) {
+  if (!currentRoomCode || !currentUser || !value.trim()) {
+    stopTyping();
+    return;
+  }
+  const now = Date.now();
+  if (!typingActive || now - typingLastWrite >= 2500) {
+    typingActive = true;
+    typingLastWrite = now;
+    const ownTypingRef = ref(database, `rooms/${currentRoomCode}/typing/${currentUser.uid}`);
+    onDisconnect(ownTypingRef).remove();
+    set(ownTypingRef,{ name:currentProfile.displayName,updatedAt:serverTimestamp() }).catch(error => {
+      console.error(error);
+    });
+  }
+  clearTimeout(typingStopTimer);
+  typingStopTimer = setTimeout(stopTyping,3000);
+}
+
+function stopTyping() {
+  clearTimeout(typingStopTimer);
+  clearTimeout(typingRefreshTimer);
+  if (!typingActive) return;
+  typingActive = false;
+  typingLastWrite = 0;
+  if (currentRoomCode && currentUser) {
+    remove(ref(database, `rooms/${currentRoomCode}/typing/${currentUser.uid}`)).catch(error => console.error(error));
+  }
+}
+
+function renderTypingIndicators() {
+  const normal = document.getElementById('chat-typing-indicator');
+  const fullscreen = document.getElementById('fullscreen-typing-indicator');
+  const names = [];
+  const now = Date.now();
+  if (typingSnapshot) {
+    typingSnapshot.forEach(child => {
+      if (!currentUser || child.key === currentUser.uid) return;
+      const typing = child.val();
+      const updatedAt = Number(typing?.updatedAt);
+      if (!Number.isFinite(updatedAt) || now - updatedAt > 5000) return;
+      names.push(typing.name || 'Người xem');
+    });
+  }
+  let text = '';
+  if (names.length === 1) text = currentLanguage === 'en' ? `${names[0]} is typing...` : `${names[0]} đang nhập tin...`;
+  else if (names.length === 2) text = currentLanguage === 'en' ? `${names[0]} and ${names[1]} are typing...` : `${names[0]} và ${names[1]} đang nhập tin...`;
+  else if (names.length > 2) text = currentLanguage === 'en' ? `${names.length} people are typing...` : `${names.length} người đang nhập tin...`;
+  [normal,fullscreen].forEach(indicator => {
+    if (!indicator) return;
+    indicator.textContent = text;
+    indicator.hidden = !text;
+  });
+}
 
 function saveFullscreenMessagesPosition() {
   if (!currentRoomCode) return;
