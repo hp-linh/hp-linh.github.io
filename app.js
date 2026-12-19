@@ -3545,7 +3545,7 @@ function writeState(values) {
 
 function scheduleSync() {
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(broadcastSync,350);
+  syncTimer = setTimeout(() => broadcastSync('seek'),350);
 }
 
 function broadcastSync(action = 'seek') {
@@ -3565,6 +3565,9 @@ function broadcastSync(action = 'seek') {
     playbackWasPaused = true;
     showPlaybackActivity(currentProfile.displayName,'pause');
   }
+  if (action === 'seek') {
+    showPlaybackActivity(currentProfile.displayName,'seek');
+  }
   if (action === 'play' && playbackWasPaused) {
     playbackWasPaused = false;
     showPlaybackActivity(currentProfile.displayName,'play');
@@ -3579,6 +3582,9 @@ function applySync(message) {
     if (message.action === 'pause') {
       playbackWasPaused = true;
       showPlaybackActivity(message.actorName || 'Người xem','pause');
+    }
+    if (message.action === 'seek') {
+      showPlaybackActivity(message.actorName || 'Người xem','seek');
     }
     if (message.action === 'play' && playbackWasPaused) {
       playbackWasPaused = false;
@@ -3605,12 +3611,12 @@ function applySync(message) {
 }
 
 function showPlaybackActivity(name,action) {
-  if (action !== 'play' && action !== 'pause') return;
+  if (!['play','pause','seek'].includes(action)) return;
   clearTimeout(playbackActivityTimer);
   const notice = document.getElementById('playback-activity-notice');
   const actionText = currentLanguage === 'en'
-    ? action === 'play' ? 'started playback' : 'paused playback'
-    : action === 'play' ? 'đã phát' : 'đã tạm dừng';
+    ? action === 'play' ? 'started playback' : action === 'pause' ? 'paused playback' : 'seeked playback'
+    : action === 'play' ? 'đã phát' : action === 'pause' ? 'đã tạm dừng' : 'đã tua video';
   notice.textContent = `${name || 'Người xem'} ${actionText}`;
   notice.classList.add('show');
   playbackActivityTimer = setTimeout(() => notice.classList.remove('show'),3000);
