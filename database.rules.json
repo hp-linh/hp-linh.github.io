@@ -90,6 +90,12 @@
             ".write": "auth != null && auth.uid == $uid && root.child('users/' + auth.uid + '/approved').val() == true"
           }
         },
+        "typing": {
+          ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
+          "$uid": {
+            ".write": "auth != null && auth.uid == $uid && root.child('users/' + auth.uid + '/approved').val() == true"
+          }
+        },
         "reactions": {
           ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
           ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true"

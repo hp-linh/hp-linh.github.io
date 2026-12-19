@@ -1288,6 +1288,8 @@ function enterRoom(code) {
     renderTypingIndicators();
     clearTimeout(typingExpiryTimer);
     typingExpiryTimer = setTimeout(renderTypingIndicators,5500);
+  }, error => {
+    console.error('Không thể tải trạng thái đang nhập:',error);
   }));
   roomListeners.push(onValue(reactionsRef, snapshot => {
     const isInitial = !reactionsInitialized;
