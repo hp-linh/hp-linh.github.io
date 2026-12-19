@@ -64,6 +64,7 @@ let playbackActivityTimer = null;
 let mediaTitleMilestone = 0;
 let mediaTitleMilestoneMedia = null;
 let playbackWasPaused = false;
+let recentSeekAt = 0;
 let playlists = {};
 let playlistPaths = {};
 let playlistSourceIds = {};
@@ -3566,9 +3567,10 @@ function broadcastSync(action = 'seek') {
     showPlaybackActivity(currentProfile.displayName,'pause');
   }
   if (action === 'seek') {
+    recentSeekAt = Date.now();
     showPlaybackActivity(currentProfile.displayName,'seek');
   }
-  if (action === 'play' && playbackWasPaused) {
+  if (action === 'play' && playbackWasPaused && Date.now() - recentSeekAt > 1500) {
     playbackWasPaused = false;
     showPlaybackActivity(currentProfile.displayName,'play');
     showMediaTitleNotice();
@@ -3584,9 +3586,10 @@ function applySync(message) {
       showPlaybackActivity(message.actorName || 'Người xem','pause');
     }
     if (message.action === 'seek') {
+      recentSeekAt = Date.now();
       showPlaybackActivity(message.actorName || 'Người xem','seek');
     }
-    if (message.action === 'play' && playbackWasPaused) {
+    if (message.action === 'play' && playbackWasPaused && Date.now() - recentSeekAt > 1500) {
       playbackWasPaused = false;
       showPlaybackActivity(message.actorName || 'Người xem','play');
       showMediaTitleNotice();
