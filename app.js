@@ -175,7 +175,6 @@ const englishTranslations = {
   'Chưa có video':'No video selected',
   'Thêm liên kết YouTube hoặc HLS để bắt đầu':'Add a YouTube or HLS link to get started',
   'Thêm video':'Add video',
-  'Chỉ thêm vào playlist':'Add to playlist only',
   'Đã thêm video vào playlist.':'Video added to playlist.',
   'Hãy chọn playlist để thêm video.':'Choose a playlist to add this video.',
   'Không thể thêm video vào playlist.':'Could not add the video to the playlist.',
@@ -3363,8 +3362,14 @@ document.getElementById('playlist-shuffle-button').onclick = async () => {
 const mediaModal = document.getElementById('media-modal');
 const mediaPlaylistSelect = document.getElementById('media-playlist');
 const addOnlyButton = document.getElementById('add-playlist-only');
-document.getElementById('add-media-btn').onclick = () => mediaModal.classList.add('open');
-document.getElementById('empty-add-btn').onclick = () => mediaModal.classList.add('open');
+document.getElementById('add-media-btn').onclick = () => {
+  document.getElementById('media-title-input').value = '';
+  mediaModal.classList.add('open');
+};
+document.getElementById('empty-add-btn').onclick = () => {
+  document.getElementById('media-title-input').value = '';
+  mediaModal.classList.add('open');
+};
 document.querySelectorAll('[data-close]').forEach(button => button.onclick = () => document.getElementById(button.dataset.close).classList.remove('open'));
 mediaModal.onclick = event => { if (event.target === mediaModal) mediaModal.classList.remove('open'); };
 
@@ -3376,6 +3381,8 @@ async function submitMedia(playImmediately) {
   const url = document.getElementById('media-url').value.trim();
   const media = parseMedia(url);
   if (!media) return toast('Chưa nhận diện được liên kết video');
+  const customTitle = document.getElementById('media-title-input').value.trim();
+  if (customTitle) media.title = customTitle;
   const playlistId = mediaPlaylistSelect.value;
   if (!playImmediately && !playlistId) return toast('Hãy chọn playlist để thêm video.');
   const playButton = document.getElementById('play-media');
@@ -3385,6 +3392,7 @@ async function submitMedia(playImmediately) {
     if (playlistId) await addItemToPlaylist(playlistId,media,url);
     mediaModal.classList.remove('open');
     document.getElementById('media-url').value = '';
+    document.getElementById('media-title-input').value = '';
     if (playImmediately) {
       loadMedia(media,true);
     } else {
