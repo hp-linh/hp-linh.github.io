@@ -2274,8 +2274,14 @@ const fullscreenBrightnessStorageKey = 'rap-dem-fullscreen-brightness';
 const fullscreenVolumeStorageKey = 'rap-dem-fullscreen-volume';
 const fullscreenGestureMinBrightness = 0.05;
 const fullscreenGestureMinVolume = 0;
-let fullscreenBrightness = Math.min(1,Math.max(fullscreenGestureMinBrightness,Number(localStorage.getItem(fullscreenBrightnessStorageKey)) || 1));
-let fullscreenVolume = Math.min(1,Math.max(fullscreenGestureMinVolume,Number(localStorage.getItem(fullscreenVolumeStorageKey)) ?? 1));
+const savedFullscreenBrightness = Number(localStorage.getItem(fullscreenBrightnessStorageKey));
+const savedFullscreenVolume = Number(localStorage.getItem(fullscreenVolumeStorageKey));
+let fullscreenBrightness = Number.isFinite(savedFullscreenBrightness) && localStorage.getItem(fullscreenBrightnessStorageKey) !== null
+  ? Math.min(1,Math.max(fullscreenGestureMinBrightness,savedFullscreenBrightness))
+  : 1;
+let fullscreenVolume = Number.isFinite(savedFullscreenVolume) && localStorage.getItem(fullscreenVolumeStorageKey) !== null
+  ? Math.min(1,Math.max(fullscreenGestureMinVolume,savedFullscreenVolume))
+  : 1;
 let fullscreenGesture = null;
 let lastFullscreenSeekTap = null;
 let fullscreenGestureIndicatorTimer = null;
@@ -2404,10 +2410,18 @@ function applyFullscreenBrightness(value) {
 function applyFullscreenVolume(value) {
   fullscreenVolume = Math.min(1,Math.max(fullscreenGestureMinVolume,value));
   if (currentMedia?.type === 'youtube' && window.ytReady && window.ytPlayer?.setVolume) {
-    try { window.ytPlayer.setVolume(Math.round(fullscreenVolume * 100)); } catch (error) {}
+    try {
+      window.ytPlayer.setVolume(Math.round(fullscreenVolume * 100));
+      if (fullscreenVolume > 0 && window.ytPlayer.unMute) window.ytPlayer.unMute();
+      if (fullscreenVolume <= 0 && window.ytPlayer.mute) window.ytPlayer.mute();
+    } catch (error) {}
   }
   const video = getFullscreenVideoElement();
-  if (video) video.volume = fullscreenVolume;
+  if (video) {
+    video.volume = fullscreenVolume;
+    if (fullscreenVolume <= 0) video.muted = true;
+    else video.muted = false;
+  }
   localStorage.setItem(fullscreenVolumeStorageKey,fullscreenVolume);
 }
 
@@ -3587,11 +3601,20 @@ function loadYouTube(id) {
 }
 
 window.onYouTubeIframeAPIReady = function () {
-  window.ytPlayer = new YT.Player('player',{videoId:window.pendingYouTubeId || '',host:'https://www.youtube-nocookie.com',playerVars:{autoplay:0,controls:1,rel:0,modestbranding:1,enablejsapi:1,fs:0},events:{onReady:()=>{window.ytReady=true;try { window.ytPlayer.setVolume(Math.round(fullscreenVolume * 100)); } catch (error) {}if(window.pendingYouTubeId){const id=window.pendingYouTubeId;window.pendingYouTubeId=null;if(window.pendingYouTubeAutoplay){window.pendingYouTubeAutoplay=false;window.ytPlayer.loadVideoById(id);}else window.ytPlayer.cueVideoById(id);}},onStateChange:onYouTubeStateChange,onError:()=>{if(playlistAutoPlay){toast('Video lỗi, đang chuyển sang video tiếp theo.');skipFailedPlaylistItem();}}}});
+  window.ytPlayer = new YT.Player('player',{videoId:window.pendingYouTubeId || '',host:'https://www.youtube-nocookie.com',playerVars:{autoplay:0,controls:1,rel:0,modestbranding:1,enablejsapi:1,fs:0},events:{onReady:()=>{window.ytReady=true;try { window.ytPlayer.setVolume(Math.round(fullscreenVolume * 100)); if (fullscreenVolume > 0 && window.ytPlayer.unMute) window.ytPlayer.unMute(); if (fullscreenVolume <= 0 && window.ytPlayer.mute) window.ytPlayer.mute(); } catch (error) {}if(window.pendingYouTubeId){const id=window.pendingYouTubeId;window.pendingYouTubeId=null;if(window.pendingYouTubeAutoplay){window.pendingYouTubeAutoplay=false;window.ytPlayer.loadVideoById(id);}else window.ytPlayer.cueVideoById(id);}},onStateChange:onYouTubeStateChange,onError:()=>{if(playlistAutoPlay){toast('Video lỗi, đang chuyển sang video tiếp theo.');skipFailedPlaylistItem();}}}});
 };
 
 function onYouTubeStateChange(event) {
   if (isApplyingRemote || !event) return;
+  if (window.ytPlayer?.isMuted && window.ytPlayer?.getVolume) {
+    try {
+      if (!window.ytPlayer.isMuted() && window.ytPlayer.getVolume() === 0) {
+        fullscreenVolume = 1;
+        window.ytPlayer.setVolume(100);
+        localStorage.setItem(fullscreenVolumeStorageKey,fullscreenVolume);
+      }
+    } catch (error) {}
+  }
   if (event.data === YT.PlayerState.SEEKING) {
     scheduleSync();
   } else if (event.data === YT.PlayerState.PLAYING) {
@@ -3611,6 +3634,14 @@ function loadHLS(url) {
   video.onerror = null;
   video.style.display = 'block';
   video.volume = fullscreenVolume;
+  video.muted = fullscreenVolume <= 0;
+  video.onvolumechange = () => {
+    if (!video.muted && video.volume === 0) {
+      video.volume = 1;
+      fullscreenVolume = 1;
+      localStorage.setItem(fullscreenVolumeStorageKey,fullscreenVolume);
+    }
+  };
   if (window.hls) window.hls.destroy();
   if (window.Hls && Hls.isSupported()) {
     window.hls = new Hls({enableWorker:true});
