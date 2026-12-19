@@ -1666,14 +1666,32 @@ function renderMessages(snapshot) {
   const isInitial = !messagesInitialized;
   let previousMessage = null;
   let previousDateKey = '';
+  const orderedMessages = [];
   snapshot.forEach(child => {
-    const message = child.val();
-    if (!isInitial && !knownMessageIds.has(child.key)) {
-      if (!fullscreenChatAlwaysVisible) showFullscreenMessage(message);
-      notifyNewMessage(message,child.key);
+    orderedMessages.push({ id:child.key,message:child.val() });
+  });
+  orderedMessages.sort((a,b) => {
+    const aTimestamp = getMessageTimestamp(a.message,a.id);
+    const bTimestamp = getMessageTimestamp(b.message,b.id);
+    if (aTimestamp && bTimestamp && aTimestamp !== bTimestamp) return aTimestamp - bTimestamp;
+    const pushIdAlphabet = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+    const aId = String(a.id || '');
+    const bId = String(b.id || '');
+    for (let i = 0;i < Math.min(aId.length,bId.length);i++) {
+      const difference = pushIdAlphabet.indexOf(aId[i]) - pushIdAlphabet.indexOf(bId[i]);
+      if (difference) return difference;
     }
-    knownMessageIds.add(child.key);
-    const messageTimestamp = getMessageTimestamp(message,child.key);
+    return aId.length - bId.length;
+  });
+  orderedMessages.forEach(({ id,message }) => {
+    if (!message) return;
+    const childKey = id;
+    if (!isInitial && !knownMessageIds.has(childKey)) {
+      if (!fullscreenChatAlwaysVisible) showFullscreenMessage(message);
+      notifyNewMessage(message,childKey);
+    }
+    knownMessageIds.add(childKey);
+    const messageTimestamp = getMessageTimestamp(message,childKey);
     const messageDate = messageTimestamp ? new Date(messageTimestamp) : null;
     const messageDateKey = messageDate && Number.isFinite(messageDate.getTime())
       ? `${messageDate.getFullYear()}-${messageDate.getMonth()}-${messageDate.getDate()}`
@@ -1684,7 +1702,7 @@ function renderMessages(snapshot) {
     }
     const grouped = messagesAreGrouped(previousMessage,message);
     const showTime = !grouped || formatChatTime(previousMessage.time) !== formatChatTime(message.time);
-    addChat(message.name,message.text,message.time,message.color,child.key,message.reactions,message.vip,message.uid,message.replyTo,grouped,showTime);
+    addChat(message.name,message.text,message.time,message.color,childKey,message.reactions,message.vip,message.uid,message.replyTo,grouped,showTime);
     previousMessage = message;
   });
   messagesInitialized = true;
