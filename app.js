@@ -60,6 +60,7 @@ let currentMedia = null;
 let isApplyingRemote = false;
 let syncTimer = null;
 let activityTimer = null;
+let playbackNoticeClockTimer = null;
 let playbackActivityTimer = null;
 let mediaTitleMilestone = 0;
 let mediaTitleMilestoneMedia = null;
@@ -122,7 +123,6 @@ const chatFontFamilies = {
   mono: '"Courier New",monospace'
 };
 const englishTranslations = {
-  'Bạn đang xem':'You are watching',
   'Ngôn ngữ':'Language',
   'Cài đặt':'Settings',
   'Giao diện':'Appearance',
@@ -3628,12 +3628,30 @@ function showPlaybackActivity(name,action) {
 
 function showMediaTitleNotice() {
   const title = currentMedia?.title || document.getElementById('media-title')?.textContent || 'Video';
-  const watchingLabel = currentLanguage === 'en' ? 'You are watching' : 'Bạn đang xem';
   clearTimeout(activityTimer);
+  clearInterval(playbackNoticeClockTimer);
   const notice = document.getElementById('playback-notice');
-  notice.innerHTML = `<span class="playback-notice-label">${escapeHtml(watchingLabel)}</span><div class="playback-notice-rule"></div><strong class="playback-notice-title">${escapeHtml(title)}</strong>`;
+  notice.innerHTML = '<span class="playback-notice-label"></span><div class="playback-notice-rule"></div><strong class="playback-notice-title"></strong>';
+  notice.querySelector('.playback-notice-label').textContent = formatPlaybackTime(getActivePlaybackInfo()?.time || 0);
+  notice.querySelector('.playback-notice-title').textContent = title;
   notice.classList.add('show');
-  activityTimer = setTimeout(() => notice.classList.remove('show'),5000);
+  playbackNoticeClockTimer = setInterval(() => {
+    const timeLabel = notice.querySelector('.playback-notice-label');
+    if (timeLabel) timeLabel.textContent = formatPlaybackTime(getActivePlaybackInfo()?.time || 0);
+  },1000);
+  activityTimer = setTimeout(() => {
+    clearInterval(playbackNoticeClockTimer);
+    notice.classList.remove('show');
+  },5000);
+}
+
+function formatPlaybackTime(seconds) {
+  seconds = Math.max(0,Math.floor(Number(seconds) || 0));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  if (hours > 0) return `${hours}:${String(minutes).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+  return `${minutes}:${String(secs).padStart(2,'0')}`;
 }
 
 function getActivePlaybackInfo() {
