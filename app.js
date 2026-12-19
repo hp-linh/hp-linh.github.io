@@ -278,6 +278,7 @@ const englishTranslations = {
   'Xoá playlist':'Delete playlist',
   'Liên kết':'Link',
   'YouTube hoặc liên kết phát trực tiếp M3U8':'YouTube or M3U8 livestream link',
+  'Tùy chọn':'Optional',
   'Thêm vào playlist':'Add to playlist',
   'Không thêm':'Do not add',
   'Đã sao chép':'Copied',
