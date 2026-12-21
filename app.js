@@ -3016,16 +3016,13 @@ function updateFullscreenToggle() {
   }
 }
 
-// When the phone has a portrait rotation lock enabled, entering fullscreen
-// does not rotate the screen automatically, so we must explicitly lock the
-// orientation to landscape using the Screen Orientation API (like YouTube).
-function shouldLockFullscreenOrientation() {
-  // Only apply to touch devices (phones/tablets); desktop does not need it.
-  return window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-}
-
+// When a phone or tablet has a portrait rotation lock enabled, entering
+// fullscreen does not rotate the screen automatically, so we must explicitly
+// lock the orientation to landscape using the Screen Orientation API
+// (like YouTube). No device-type check here: tablets with a keyboard/trackpad
+// cover may report a hover-capable pointer, and browsers that do not support
+// the lock simply reject it, which is caught below.
 async function lockFullscreenOrientation() {
-  if (!shouldLockFullscreenOrientation()) return;
   try {
     // Chrome Android requires being in fullscreen for the lock to succeed;
     // iOS does not support lock, so errors are ignored and fullscreen still works.
@@ -3065,6 +3062,12 @@ fullscreenToggle.onclick = async () => {
 
 document.addEventListener('fullscreenchange',updateFullscreenToggle);
 document.addEventListener('webkitfullscreenchange',updateFullscreenToggle);
+// Some tablets only accept the orientation lock once the fullscreenchange
+// event has actually fired, so retry the lock when fullscreen becomes active.
+// On desktop the lock is rejected and silently ignored.
+document.addEventListener('fullscreenchange',() => {
+  if (isVideoFullscreen()) lockFullscreenOrientation();
+});
 document.addEventListener('pointermove',handleFullscreenActivity);
 document.addEventListener('pointerdown',handleFullscreenActivity);
 document.addEventListener('touchstart',handleFullscreenActivity,{passive:true});
