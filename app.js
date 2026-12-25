@@ -170,7 +170,7 @@ const englishTranslations = {
   'Vào phòng':'Join room',
   'Phòng đã truy cập':'Recently visited rooms',
   'Chọn theme':'Choose theme',
-  'Ngày sinh':'Birthday',
+  'Ngày sinh':'Date of birth',
   'Thông tin':'Profile',
   'Thông tin tài khoản':'Account details',
   'Quản lý tên hiển thị, ngày sinh và mật khẩu.':'Manage your display name, birthday, and password.',
@@ -253,8 +253,8 @@ const englishTranslations = {
   'Tắt (ngày thường)':'Off (regular appearance)',
   'Xem trước sự kiện':'Event previews',
   'Giáng sinh':'Christmas',
-  'Năm mới dương lịch':'New Year',
-  'Chào năm mới dương lịch':'New Year celebration',
+  'Đếm ngược năm mới dương lịch':'New Year Countdown',
+  'Chào năm mới dương lịch':'New Year Celebration',
   'Chúc mừng năm mới':'Happy New Year',
   'Chúc bạn một năm mới rực rỡ!':'Wishing you a bright new year!',
   'Đếm ngược đến năm mới':'Counting down to the new year',
@@ -262,15 +262,15 @@ const englishTranslations = {
   'Giờ':'Hours',
   'Phút':'Minutes',
   'Giây':'Seconds',
-  'Tết':'Lunar New Year',
+  'Tết':'Vietnamese Lunar New Year (Tết)',
   'Halloween':'Halloween',
   'Valentine':'Valentine’s Day',
   'Quốc tế Phụ nữ 8/3':'International Women’s Day (Mar 8)',
   'Phụ nữ Việt Nam 20/10':'Vietnamese Women’s Day (Oct 20)',
   'Giải phóng miền Nam 30/4':'Reunification Day (Apr 30)',
-  'Ngày Thương binh - Liệt sĩ 27/7':'Vietnamese War Invalids and Martyrs Day (Jul 27)',
+  'Ngày Thương binh - Liệt sĩ 27/7':'Vietnamese War Invalids and Martyrs’ Day (Jul 27)',
   'Đời đời ghi nhớ công ơn các anh hùng liệt sĩ':'Forever remembering the sacrifice of fallen heroes',
-  'Quốc khánh 2/9':'National Day (Sep 2)',
+  'Quốc khánh 2/9':'Vietnam National Day (Sep 2)',
   'Sinh nhật':'Birthday',
   'Mật khẩu phòng':'Room password',
   'Phòng này yêu cầu mật khẩu để vào.':'This room requires a password.',
@@ -497,7 +497,9 @@ function translateTextNode(node) {
 
 function translateElementAttributes(element) {
   if (element.matches(languageExcludedText)) return;
-  ['title','placeholder','aria-label'].forEach(attribute => {
+  const attributes = ['title','placeholder','aria-label'];
+  if (element.matches('optgroup')) attributes.push('label');
+  attributes.forEach(attribute => {
     const value = element.getAttribute(attribute);
     if (value === null) return;
     const translated = translatePhrase(value);
@@ -516,7 +518,7 @@ function translateSubtree(root) {
   let node;
   while ((node = walker.nextNode())) translateTextNode(node);
   if (root.nodeType === Node.ELEMENT_NODE) {
-    root.querySelectorAll('[title],[placeholder],[aria-label]').forEach(translateElementAttributes);
+    root.querySelectorAll('[title],[placeholder],[aria-label],optgroup[label]').forEach(translateElementAttributes);
   }
 }
 
@@ -548,7 +550,7 @@ languageObserver.observe(document.body,{
   childList:true,
   characterData:true,
   attributes:true,
-  attributeFilter:['title','placeholder','aria-label']
+  attributeFilter:['title','placeholder','aria-label','label']
 });
 applyLanguage(currentLanguage);
 
