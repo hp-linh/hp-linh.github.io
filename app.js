@@ -268,6 +268,8 @@ const englishTranslations = {
   'Quốc tế Phụ nữ 8/3':'International Women’s Day (Mar 8)',
   'Phụ nữ Việt Nam 20/10':'Vietnamese Women’s Day (Oct 20)',
   'Giải phóng miền Nam 30/4':'Reunification Day (Apr 30)',
+  'Ngày Thương binh - Liệt sĩ 27/7':'Vietnamese War Invalids and Martyrs Day (Jul 27)',
+  'Đời đời ghi nhớ công ơn các anh hùng liệt sĩ':'Forever remembering the sacrifice of fallen heroes',
   'Quốc khánh 2/9':'National Day (Sep 2)',
   'Sinh nhật':'Birthday',
   'Mật khẩu phòng':'Room password',
@@ -698,6 +700,7 @@ const annualSeasonalEvents = [
   { id:'womens-day',month:3,day:8,leadDays:7 },
   { id:'vietnamese-womens-day',month:10,day:20,leadDays:7 },
   { id:'reunification-day',month:4,day:30,leadDays:7 },
+  { id:'martyrs-day',month:7,day:27,leadDays:7 },
   { id:'national-day',month:9,day:2,leadDays:7 }
 ];
 const selectableSeasonalEvents = new Set([...annualSeasonalEvents.map(event => event.id),'tet','birthday','new-year','new-year-celebration']);

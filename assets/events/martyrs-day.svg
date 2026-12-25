@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" fill="none">
+  <defs>
+    <linearGradient id="flame" x1="180" y1="30" x2="180" y2="115" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF1BC"/>
+      <stop offset="1" stop-color="#CF873F"/>
+    </linearGradient>
+    <linearGradient id="candle" x1="151" y1="113" x2="210" y2="222" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6DFC0"/>
+      <stop offset="1" stop-color="#B49067"/>
+    </linearGradient>
+  </defs>
+  <circle cx="180" cy="106" r="80" fill="#E9B56A" opacity=".08"/>
+  <path d="M180 31c-5 24-25 37-25 56 0 15 11 27 25 27s25-12 25-27c0-16-12-29-25-56Z" fill="url(#flame)"/>
+  <path d="M180 70c-4 11-11 17-11 26 0 7 5 12 11 12s11-5 11-12c0-8-5-15-11-26Z" fill="#FFF2CC"/>
+  <path d="M180 104v18" stroke="#6D4A3C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M150 122c0-7 13-12 30-12s30 5 30 12v91c0 8-13 14-30 14s-30-6-30-14v-91Z" fill="url(#candle)"/>
+  <ellipse cx="180" cy="122" rx="30" ry="12" fill="#F9E9CB"/>
+  <path d="M145 218c-24-36-57-46-91-40 20 29 46 45 91 40Zm70 0c24-36 57-46 91-40-20 29-46 45-91 40Z" fill="#748366" opacity=".8"/>
+  <path d="M180 229c-35-3-60-20-70-48 24 1 48 13 70 48Zm0 0c35-3 60-20 70-48-24 1-48 13-70 48Z" fill="#A85B54"/>
+  <path d="M180 225c-20-16-29-36-27-56 13 9 23 23 27 42 4-19 14-33 27-42 2 20-7 40-27 56Z" fill="#D9907E"/>
+  <path d="M60 230h240" stroke="#D8B477" stroke-width="2" opacity=".65"/>
+</svg>
