@@ -253,6 +253,12 @@ const englishTranslations = {
   'Tắt (ngày thường)':'Off (regular appearance)',
   'Xem trước sự kiện':'Event previews',
   'Giáng sinh':'Christmas',
+  'Năm mới dương lịch':'New Year',
+  'Đếm ngược đến năm mới':'Counting down to the new year',
+  'Ngày':'Days',
+  'Giờ':'Hours',
+  'Phút':'Minutes',
+  'Giây':'Seconds',
   'Tết':'Lunar New Year',
   'Halloween':'Halloween',
   'Valentine':'Valentine’s Day',
@@ -631,7 +637,7 @@ const annualSeasonalEvents = [
   { id:'reunification-day',month:4,day:30,leadDays:7 },
   { id:'national-day',month:9,day:2,leadDays:7 }
 ];
-const selectableSeasonalEvents = new Set([...annualSeasonalEvents.map(event => event.id),'tet','birthday']);
+const selectableSeasonalEvents = new Set([...annualSeasonalEvents.map(event => event.id),'tet','birthday','new-year']);
 const seasonalPreviewStorageKey = 'rap-dem-event-preview';
 
 function getSeasonalPreviewMode() {
@@ -693,6 +699,10 @@ function updateSeasonalBackground() {
   }
 
   const now = new Date();
+  if (now.getMonth() === 11 && now.getDate() >= 26) {
+    document.documentElement.dataset.event = 'new-year';
+    return;
+  }
   const today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const candidates = [];
   annualSeasonalEvents.forEach(event => {
@@ -725,6 +735,27 @@ function updateSeasonalBackground() {
   if (candidates.length) document.documentElement.dataset.event = candidates[0].id;
   else delete document.documentElement.dataset.event;
 }
+
+function updateNewYearCountdown() {
+  const now = new Date();
+  const target = new Date(now.getFullYear() + 1,0,1);
+  const remaining = Math.max(0,Math.ceil((target.getTime() - now.getTime()) / 1000));
+  const values = [
+    Math.floor(remaining / 86400),
+    Math.floor(remaining % 86400 / 3600),
+    Math.floor(remaining % 3600 / 60),
+    remaining % 60
+  ];
+  document.querySelectorAll('.new-year-countdown').forEach(countdown => {
+    countdown.querySelector('.new-year-year').textContent = target.getFullYear();
+    countdown.querySelectorAll('.new-year-number').forEach((number,index) => {
+      number.textContent = String(values[index]).padStart(2,'0');
+    });
+  });
+}
+
+updateNewYearCountdown();
+setInterval(updateNewYearCountdown,1000);
 
 function scheduleSeasonalBackgroundRefresh() {
   clearTimeout(seasonalRefreshTimer);
