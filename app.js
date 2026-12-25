@@ -254,6 +254,9 @@ const englishTranslations = {
   'Xem trước sự kiện':'Event previews',
   'Giáng sinh':'Christmas',
   'Năm mới dương lịch':'New Year',
+  'Chào năm mới dương lịch':'New Year celebration',
+  'Chúc mừng năm mới':'Happy New Year',
+  'Chúc bạn một năm mới rực rỡ!':'Wishing you a bright new year!',
   'Đếm ngược đến năm mới':'Counting down to the new year',
   'Ngày':'Days',
   'Giờ':'Hours',
@@ -414,6 +417,65 @@ const vietnameseTranslations = Object.entries(englishTranslations).reduce((trans
   if (!(english in translations)) translations[english] = vietnamese;
   return translations;
 },{});
+const newYearWishes = [
+  ['Chúc bạn một năm mới rực rỡ!','Wishing you a bright new year!'],
+  ['Mong mỗi ngày mới đều mang đến một niềm vui.','May every new day bring you a little joy.'],
+  ['Chúc bạn bình an trong tim, nụ cười trên môi.','May your heart be peaceful and your smile be bright.'],
+  ['Một năm mới, thật nhiều điều tốt đẹp đang chờ bạn.','A new year full of wonderful things awaits you.'],
+  ['Chúc những điều bạn mong mỏi dần thành hiện thực.','May the things you hope for slowly come true.'],
+  ['Mong bạn luôn có người thương để cùng sẻ chia.','May you always have someone to share life with.'],
+  ['Chúc bạn đủ can đảm để bắt đầu điều mình yêu.','May you find the courage to begin what you love.'],
+  ['Mong năm nay dịu dàng với bạn hơn năm cũ.','May this year be kinder to you than the last.'],
+  ['Chúc bạn gặp nhiều may mắn trên mọi hành trình.','Wishing you good fortune on every journey.'],
+  ['Mong những buổi sáng của bạn tràn đầy hy vọng.','May your mornings be filled with hope.'],
+  ['Chúc bạn có thật nhiều khoảnh khắc đáng nhớ.','Wishing you countless moments to remember.'],
+  ['Mong bạn luôn tìm thấy ánh sáng giữa những ngày mưa.','May you find light even on rainy days.'],
+  ['Chúc bạn mạnh khỏe để tận hưởng mọi điều đẹp đẽ.','Wishing you health to enjoy all the beautiful things.'],
+  ['Mong những nỗ lực thầm lặng của bạn sẽ nở hoa.','May your quiet efforts blossom beautifully.'],
+  ['Chúc năm mới đầy ắp tiếng cười và những cái ôm.','May the new year bring laughter and warm hugs.'],
+  ['Mong bạn được yêu thương theo cách bạn xứng đáng.','May you be loved in all the ways you deserve.'],
+  ['Chúc những chuyến đi mới mang về kỷ niệm đẹp.','May new adventures bring home beautiful memories.'],
+  ['Mong bạn luôn vững vàng và tin vào chính mình.','May you stay strong and believe in yourself.'],
+  ['Chúc mọi điều giản đơn cũng trở nên thật đặc biệt.','May even the simplest moments feel special.'],
+  ['Mong bạn tìm thấy niềm vui trong những điều nhỏ bé.','May you find joy in the little things.'],
+  ['Chúc bạn một năm đủ đầy, không chỉ riêng vật chất.','Wishing you a year rich in more than possessions.'],
+  ['Mong mọi dự định đều có một khởi đầu thuận lợi.','May every plan begin on a hopeful note.'],
+  ['Chúc bạn được nghỉ ngơi mà không thấy có lỗi.','May you rest without feeling guilty.'],
+  ['Mong mỗi cuộc gặp gỡ đều mang theo điều tốt lành.','May every encounter bring something good.'],
+  ['Chúc bạn có thêm thời gian cho những người mình thương.','May you have more time for the people you love.'],
+  ['Mong bạn luôn giữ được sự tò mò và nhiệt huyết.','May you keep your curiosity and enthusiasm alive.'],
+  ['Chúc những ước mơ bé nhỏ cũng được nâng niu.','May your smallest dreams be treasured too.'],
+  ['Mong năm mới đem đến những bất ngờ thật dễ thương.','May the new year surprise you in lovely ways.'],
+  ['Chúc bạn bước qua thử thách với trái tim kiên cường.','May you meet challenges with a resilient heart.'],
+  ['Mong bạn được là chính mình, tự do và hạnh phúc.','May you be free and happy being yourself.'],
+  ['Chúc những ngày bận rộn vẫn có phút giây bình yên.','May even busy days hold moments of peace.'],
+  ['Mong bạn nhận được thật nhiều tin vui bất ngờ.','May delightful news find its way to you.'],
+  ['Chúc bạn gặp đúng người, đúng lúc, đúng nơi.','May you meet the right people at the right time.'],
+  ['Mong những điều chưa trọn vẹn sẽ tìm được câu trả lời.','May unfinished chapters find their answers.'],
+  ['Chúc bạn cười thật nhiều, lo âu thật ít.','Wishing you more laughter and fewer worries.'],
+  ['Mong mỗi bước tiến, dù nhỏ, đều khiến bạn tự hào.','May every step forward make you proud.'],
+  ['Chúc bạn một năm mới ngập tràn cảm hứng.','Wishing you a year overflowing with inspiration.'],
+  ['Mong hạnh phúc ghé thăm bạn theo những cách bất ngờ.','May happiness find you in unexpected ways.'],
+  ['Chúc bạn giữ được những điều quý giá nhất bên mình.','May you keep what matters most close to you.'],
+  ['Mong bạn luôn có lý do để háo hức với ngày mai.','May you always have a reason to look forward to tomorrow.'],
+  ['Chúc những ngày đoàn viên thêm ấm áp, yêu thương.','May your gatherings be warm and full of love.'],
+  ['Mong bạn biết mình đã làm tốt đến nhường nào.','May you recognize how well you have done.'],
+  ['Chúc bạn gặp nhiều cơ hội và đủ tự tin nắm lấy.','May you find opportunities and the confidence to take them.'],
+  ['Mong mọi muộn phiền cũ khép lại thật nhẹ nhàng.','May old worries gently come to rest.'],
+  ['Chúc bạn được sống chậm và tận hưởng từng phút giây.','May you slow down and savor each moment.'],
+  ['Mong những người thân yêu luôn bình an bên bạn.','May your loved ones stay safe and close.'],
+  ['Chúc bạn thêm dũng khí theo đuổi điều còn dang dở.','May you have courage to pursue unfinished dreams.'],
+  ['Mong năm mới mang đến nhiều ngày đáng yêu hơn.','May the new year bring more lovely days.'],
+  ['Chúc tình bạn và tình yêu luôn được vun đắp.','May friendship and love continue to grow.'],
+  ['Mong năm nay là một chương thật đẹp của bạn.','May this year be a beautiful chapter in your story.']
+];
+let newYearWishIndex = 0;
+function renderNewYearWish() {
+  const wish = newYearWishes[newYearWishIndex][currentLanguage === 'en' ? 1 : 0];
+  document.querySelectorAll('.new-year-celebration-subtitle').forEach(element => {
+    element.textContent = wish;
+  });
+}
 const languageExcludedText = '.message-text,.message-name,.message-quote,.message-quote-name,.online-name,.room-name,.room-item b,.admin-user b,.admin-user span,.playlist-select option,#media-playlist option,.playlist-title,.playlist-url,.history-title,.fullscreen-message-name,.fullscreen-message-text,.reply-preview-name,.reply-preview-text,.avatar';
 
 function translatePhrase(value) {
@@ -465,6 +527,7 @@ function applyLanguage(language) {
   updateChatNotificationButton();
   translateSubtree(document.body);
   renderTypingIndicators();
+  renderNewYearWish();
 }
 
 const languageObserver = new MutationObserver(mutations => {
@@ -637,7 +700,7 @@ const annualSeasonalEvents = [
   { id:'reunification-day',month:4,day:30,leadDays:7 },
   { id:'national-day',month:9,day:2,leadDays:7 }
 ];
-const selectableSeasonalEvents = new Set([...annualSeasonalEvents.map(event => event.id),'tet','birthday','new-year']);
+const selectableSeasonalEvents = new Set([...annualSeasonalEvents.map(event => event.id),'tet','birthday','new-year','new-year-celebration']);
 const seasonalPreviewStorageKey = 'rap-dem-event-preview';
 
 function getSeasonalPreviewMode() {
@@ -699,6 +762,10 @@ function updateSeasonalBackground() {
   }
 
   const now = new Date();
+  if (now.getMonth() === 0 && now.getDate() === 1 && now.getHours() < 6) {
+    document.documentElement.dataset.event = 'new-year-celebration';
+    return;
+  }
   if (now.getMonth() === 11 && now.getDate() >= 26) {
     document.documentElement.dataset.event = 'new-year';
     return;
@@ -752,15 +819,31 @@ function updateNewYearCountdown() {
       number.textContent = String(values[index]).padStart(2,'0');
     });
   });
+  const celebrationYear = now.getMonth() === 0 && now.getDate() === 1 ? now.getFullYear() : target.getFullYear();
+  document.querySelectorAll('.new-year-celebration-year').forEach(year => {
+    year.textContent = celebrationYear;
+  });
 }
 
 updateNewYearCountdown();
 setInterval(updateNewYearCountdown,1000);
+setInterval(() => {
+  if (document.documentElement.dataset.event !== 'new-year-celebration') return;
+  const subtitles = document.querySelectorAll('.new-year-celebration-subtitle');
+  subtitles.forEach(element => element.classList.add('changing'));
+  setTimeout(() => {
+    newYearWishIndex = (newYearWishIndex + 1) % newYearWishes.length;
+    renderNewYearWish();
+    subtitles.forEach(element => element.classList.remove('changing'));
+  },350);
+},8000);
 
 function scheduleSeasonalBackgroundRefresh() {
   clearTimeout(seasonalRefreshTimer);
   const now = new Date();
-  const nextDay = new Date(now.getFullYear(),now.getMonth(),now.getDate() + 1,0,0,100);
+  const nextDay = now.getMonth() === 0 && now.getDate() === 1 && now.getHours() < 6
+    ? new Date(now.getFullYear(),0,1,6,0,0,100)
+    : new Date(now.getFullYear(),now.getMonth(),now.getDate() + 1,0,0,0,100);
   seasonalRefreshTimer = setTimeout(() => {
     updateSeasonalBackground();
     scheduleSeasonalBackgroundRefresh();
@@ -769,7 +852,10 @@ function scheduleSeasonalBackgroundRefresh() {
 
 scheduleSeasonalBackgroundRefresh();
 document.addEventListener('visibilitychange',() => {
-  if (!document.hidden) updateSeasonalBackground();
+  if (!document.hidden) {
+    updateSeasonalBackground();
+    scheduleSeasonalBackgroundRefresh();
+  }
 });
 
 let santaGiftTimer = null;
