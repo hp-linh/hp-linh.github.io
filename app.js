@@ -1894,10 +1894,11 @@ function renderVoiceRoster() {
     roster = document.createElement('div');
     roster.id = 'voice-roster';
     roster.className = 'voice-roster';
-    // append to .stage (below player-controls) — inserting inside .player-controls
-    // overflows its fixed height and slides under the chat panel on mobile
-    const stage = document.querySelector('.stage');
-    if (stage) stage.appendChild(roster);
+    // absolutely positioned above .player-controls (which is position:relative)
+    // — floats over the bottom of the video, takes no layout space, never
+    // clipped by the chat panel on mobile
+    const bar = document.querySelector('.player-controls');
+    if (bar) bar.appendChild(roster);
   }
   const speakers = Object.keys(voiceSpeakerIds);
   const listeners = Object.keys(voiceListenerIds).filter(uid => !voiceSpeakerIds[uid]);
