@@ -1471,6 +1471,7 @@ let voiceListenerIds = {};    // uid -> true (listen-only participants)
 let voiceAnalyserCtx = null;
 let voiceLocalAnalyser = null;
 let voiceSpeakingSelf = false;
+let voiceLongPressTriggered = false;
 let voiceSignalRef = null;
 let voiceSignalUnsub = null;
 let voiceSpeakingUnsubs = [];
@@ -1487,34 +1488,44 @@ function updateVoiceButton() {
   if (!btn) return;
   const can = voiceSupported() && !!currentRoomCode;
   btn.hidden = !can;
-  btn.classList.toggle('active', voiceEnabled);
-  btn.classList.toggle('muted', voiceEnabled && voiceMuted);
-  btn.title = voiceEnabled
-    ? (voiceMuted ? 'Bật mic' : 'Tắt mic (chuột phải)')
-    : 'Nghe voice call';
-  btn.innerHTML = voiceEnabled ? (voiceMuted ? '🔇' : '🎙') : '🎙';
+  const amSpeaker = voiceEnabled && !!voiceLocalStream;
+  btn.classList.toggle('active', amSpeaker);
+  btn.classList.toggle('muted', amSpeaker && voiceMuted);
+  btn.classList.toggle('listening', voiceEnabled && !amSpeaker);
+  btn.title = !voiceEnabled
+    ? (voiceMyVip() ? 'Vào voice call (chạm = bật mic, giữ/chuột phải = chỉ nghe)' : 'Nghe voice call')
+    : (amSpeaker
+        ? (voiceMuted ? 'Bật mic (giữ/chuột phải)' : 'Tắt mic (giữ/chuột phải)')
+        : (voiceMyVip() ? 'Đang nghe — giữ/chuột phải để mở mic, chạm để thoát' : 'Đang nghe — chạm để thoát'));
+  btn.innerHTML = !voiceEnabled ? '🎙' : (amSpeaker ? (voiceMuted ? '🔇' : '🎙') : '👂');
 }
 
 function voiceSpeakerCount() { return Object.keys(voiceSpeakerIds).length; }
 
-async function voiceToggle() {
+async function voiceToggle(mode = 'auto') {
   if (!voiceSupported()) return toast('Trình duyệt không hỗ trợ voice call');
   if (!currentRoomCode || !currentUser) return;
   if (!voiceEnabled) {
-    const wantSpeak = voiceMyVip();
+    const wantSpeak = voiceMyVip() && mode !== 'listen';
     if (wantSpeak) {
       const count = voiceSpeakerCount();
-      if (count >= VOICE_MAX_SPEAKERS && !voiceSpeakerIds[currentUser.uid]) return toast(`Room đã đủ ${VOICE_MAX_SPEAKERS} mic`);
-      try {
-        voiceLocalStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
-        voiceMuted = false;
-      } catch (e) {
-        // mic denied → listen-only
+      if (count >= VOICE_MAX_SPEAKERS && !voiceSpeakerIds[currentUser.uid]) {
+        // mic slots full — fall back to listen-only instead of blocking
+        toast(`Đã đủ ${VOICE_MAX_SPEAKERS} mic — bạn vào ở chế độ nghe`);
         voiceLocalStream = null;
         voiceMuted = true;
+      } else {
+        try {
+          voiceLocalStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
+          voiceMuted = false;
+        } catch (e) {
+          // mic denied → listen-only
+          voiceLocalStream = null;
+          voiceMuted = true;
+        }
       }
     } else {
-      // non-VIP: listen-only
+      // listen-only (non-VIP, VIP right-click, or mic denied)
       voiceLocalStream = null;
       voiceMuted = true;
     }
@@ -1537,9 +1548,29 @@ async function voiceToggle() {
 }
 
 function voiceToggleMute() {
-  if (!voiceEnabled || !voiceLocalStream) return;
-  voiceMuted = !voiceMuted;
-  voiceLocalStream.getAudioTracks().forEach(t => { t.enabled = !voiceMuted; });
+  if (!voiceEnabled) return;
+  if (voiceLocalStream) {
+    voiceMuted = !voiceMuted;
+    voiceLocalStream.getAudioTracks().forEach(t => { t.enabled = !voiceMuted; });
+  } else if (voiceMyVip()) {
+    // listen-only VIP: try to claim a mic slot
+    if (voiceSpeakerCount() >= VOICE_MAX_SPEAKERS) return toast(`Đã đủ ${VOICE_MAX_SPEAKERS} mic`);
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } }).then(async stream => {
+      voiceLocalStream = stream;
+      voiceMuted = false;
+      await set(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`), null);
+      await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', joinedAt: serverTimestamp() });
+      onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
+      // renegotiate: add mic track to existing peers
+      Object.values(voicePeers).forEach(p => {
+        try { stream.getTracks().forEach(t => p.pc.addTrack(t, stream)); } catch(e){}
+      });
+      updateVoiceButton();
+      renderVoiceRoster();
+      voiceStartAnalyser();
+    }).catch(() => toast('Không truy cập được micro'));
+    return;
+  }
   updateVoiceButton();
   renderVoiceRoster();
 }
@@ -1607,7 +1638,7 @@ function voiceEnsurePeer(uid, polite) {
   pc.onconnectionstatechange = () => {
     if (pc.connectionState === 'failed') {
       voiceClosePeer(uid);
-      if (voiceEnabled && voiceSpeakerIds[uid]) voiceConnectToSpeaker(uid);
+      if (voiceEnabled && (voiceSpeakerIds[uid] || voiceListenerIds[uid])) voiceConnectToSpeaker(uid);
     }
   };
   pc.onnegotiationneeded = async () => {
@@ -1686,20 +1717,22 @@ function voiceConnectToSpeaker(uid) {
 
 function voiceConnectToExistingSpeakers() {
   Object.keys(voiceSpeakerIds).forEach(uid => voiceConnectToSpeaker(uid));
+  Object.keys(voiceListenerIds).forEach(uid => voiceConnectToSpeaker(uid));
 }
 
 function voiceWatchSpeakers() {
   // called on room enter — watch both speakers and listeners; everyone dials everyone
   const participantsRef = ref(database, `rooms/${currentRoomCode}/voice`);
   const unsub = onValue(participantsRef, snapshot => {
-    const previous = { ...voiceSpeakerIds };
+    const previousSpeakers = { ...voiceSpeakerIds };
+    const previousListeners = { ...voiceListenerIds };
     voiceSpeakerIds = {};
     snapshot.child('speakers').forEach(child => { voiceSpeakerIds[child.key] = true; });
     voiceListenerIds = {};
     snapshot.child('listeners').forEach(child => { voiceListenerIds[child.key] = true; });
     if (voiceEnabled) {
-      const known = { ...previous, ...voiceListenerIds };
-      Object.keys(voiceSpeakerIds).forEach(uid => { if (!known[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
+      Object.keys(voiceSpeakerIds).forEach(uid => { if (!previousSpeakers[uid] && !previousListeners[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
+      Object.keys(voiceListenerIds).forEach(uid => { if (!previousSpeakers[uid] && !previousListeners[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
     }
     renderVoiceRoster();
   });
@@ -2641,7 +2674,30 @@ voiceToggleButton.onclick = () => voiceToggle();
 voiceToggleButton.oncontextmenu = event => {
   event.preventDefault();
   if (voiceEnabled) voiceToggleMute();
+  else voiceToggle('listen');
 };
+// Mobile: long-press = the same as right-click (choose listen-only / mute)
+let voicePressTimer = null;
+voiceToggleButton.addEventListener('touchstart', event => {
+  voicePressTimer = setTimeout(() => {
+    voicePressTimer = null;
+    voiceLongPressTriggered = true;
+    if (navigator.vibrate) navigator.vibrate(30);
+    if (voiceEnabled) voiceToggleMute();
+    else voiceToggle('listen');
+  }, 500);
+}, { passive: true });
+voiceToggleButton.addEventListener('touchend', event => {
+  if (voicePressTimer) { clearTimeout(voicePressTimer); voicePressTimer = null; }
+  // suppress the click that follows a long-press
+  if (voiceLongPressTriggered) {
+    event.preventDefault();
+    voiceLongPressTriggered = false;
+  }
+}, { passive: false });
+voiceToggleButton.addEventListener('touchmove', () => {
+  if (voicePressTimer) { clearTimeout(voicePressTimer); voicePressTimer = null; }
+}, { passive: true });
 window.updateVoiceButton = updateVoiceButton;
 const reactionPickerButton = document.getElementById('reaction-picker-button');
 reactionPickerButton.onclick = () => {
