@@ -1502,6 +1502,60 @@ function updateVoiceButton() {
 
 function voiceSpeakerCount() { return Object.keys(voiceSpeakerIds).length; }
 
+function voiceShowJoinMenu() {
+  const existing = document.getElementById('voice-menu');
+  if (existing) { existing.remove(); return; }
+  const menu = document.createElement('div');
+  menu.id = 'voice-menu';
+  menu.className = 'voice-menu';
+  const isVip = voiceMyVip();
+  menu.innerHTML = isVip ? `
+    <button class="voice-menu-item" data-act="speak"><span>🎙</span>Nói (bật mic)</button>
+    <button class="voice-menu-item" data-act="listen"><span>👂</span>Chỉ nghe</button>`
+    : `
+    <button class="voice-menu-item" data-act="listen"><span>👂</span>Nghe voice call</button>`;
+  menu.querySelectorAll('.voice-menu-item').forEach(btn => {
+    btn.onclick = () => {
+      menu.remove();
+      voiceToggle(btn.dataset.act === 'speak' ? 'auto' : 'listen');
+    };
+  });
+  document.body.appendChild(menu);
+  const rect = document.getElementById('voice-toggle').getBoundingClientRect();
+  menu.style.left = Math.max(8, rect.left + rect.width / 2 - menu.offsetWidth / 2) + 'px';
+  menu.style.top = (rect.top - menu.offsetHeight - 10) + 'px';
+}
+
+function voiceShowInCallMenu() {
+  const existing = document.getElementById('voice-menu');
+  if (existing) { existing.remove(); return; }
+  const menu = document.createElement('div');
+  menu.id = 'voice-menu';
+  menu.className = 'voice-menu';
+  const amSpeaker = !!voiceLocalStream;
+  const items = [];
+  if (amSpeaker) items.push(voiceMuted
+    ? '<button class="voice-menu-item" data-act="unmute"><span>🎙</span>Bật mic</button>'
+    : '<button class="voice-menu-item" data-act="mute"><span>🔇</span>Tắt mic</button>');
+  else if (voiceMyVip()) items.push('<button class="voice-menu-item" data-act="claim"><span>🎙</span>Mở mic nói</button>');
+  items.push('<button class="voice-menu-item danger" data-act="leave"><span>↩</span>Rời voice call</button>');
+  menu.innerHTML = items.join('');
+  menu.querySelectorAll('.voice-menu-item').forEach(btn => {
+    btn.onclick = () => {
+      menu.remove();
+      const act = btn.dataset.act;
+      if (act === 'mute') voiceToggleMute();
+      else if (act === 'unmute') voiceToggleMute();
+      else if (act === 'claim') voiceToggleMute();
+      else if (act === 'leave') voiceLeave();
+    };
+  });
+  document.body.appendChild(menu);
+  const rect = document.getElementById('voice-toggle').getBoundingClientRect();
+  menu.style.left = Math.max(8, rect.left + rect.width / 2 - menu.offsetWidth / 2) + 'px';
+  menu.style.top = (rect.top - menu.offsetHeight - 10) + 'px';
+}
+
 async function voiceToggle(mode = 'auto') {
   if (!voiceSupported()) return toast('Trình duyệt không hỗ trợ voice call');
   if (!currentRoomCode || !currentUser) return;
@@ -1619,6 +1673,7 @@ function voiceEnsurePeer(uid, polite) {
     if (event.candidate) voiceSendSignal(uid, { type:'candidate', candidate: event.candidate.toJSON() });
   };
   pc.ontrack = event => {
+    console.log('[voice] TRACK received from', uid);
     p.stream = event.streams[0] || new MediaStream([event.track]);
     if (!p.audioEl) {
       p.audioEl = document.createElement('audio');
@@ -1636,6 +1691,7 @@ function voiceEnsurePeer(uid, polite) {
     } catch(e){}
   };
   pc.onconnectionstatechange = () => {
+    console.log('[voice] peer', uid, 'state:', pc.connectionState);
     if (pc.connectionState === 'failed') {
       voiceClosePeer(uid);
       if (voiceEnabled && (voiceSpeakerIds[uid] || voiceListenerIds[uid])) voiceConnectToSpeaker(uid);
@@ -1683,6 +1739,7 @@ async function voiceHandleSignal(fromUid, msg) {
 }
 
 function voiceSendSignal(toUid, payload) {
+  console.log('[voice] send ->', toUid, payload.type);
   if (!currentRoomCode || !currentUser) return;
   push(ref(database, `rooms/${currentRoomCode}/voiceSignal/${toUid}`), { from: currentUser.uid, payload: JSON.stringify(payload), createdAt: serverTimestamp() });
 }
@@ -1692,6 +1749,7 @@ function voiceStartSignalListener() {
   const signalRef = ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}`);
   voiceSignalRef = signalRef;
   voiceSignalUnsub = onChildAdded(signalRef, async snapshot => {
+    console.log('[voice] signal received', snapshot.val());
     const msg = snapshot.val();
     if (!msg || msg.from === currentUser.uid) return;
     try {
@@ -2670,31 +2728,22 @@ document.addEventListener('click',event => {
 
 const reactionPicker = document.getElementById('reaction-picker');
 const voiceToggleButton = document.getElementById('voice-toggle');
-voiceToggleButton.onclick = () => voiceToggle();
+voiceToggleButton.onclick = event => {
+  event.stopPropagation();
+  if (voiceEnabled) voiceShowInCallMenu();
+  else if (voiceMyVip()) voiceShowJoinMenu();
+  else voiceToggle('listen');
+};
+document.addEventListener('click', event => {
+  const menu = document.getElementById('voice-menu');
+  if (menu && !menu.contains(event.target) && event.target !== voiceToggleButton) menu.remove();
+});
 voiceToggleButton.oncontextmenu = event => {
   event.preventDefault();
   if (voiceEnabled) voiceToggleMute();
   else voiceToggle('listen');
 };
-// Mobile: long-press = the same as right-click (choose listen-only / mute)
-let voicePressTimer = null;
-voiceToggleButton.addEventListener('touchstart', event => {
-  voicePressTimer = setTimeout(() => {
-    voicePressTimer = null;
-    voiceLongPressTriggered = true;
-    if (navigator.vibrate) navigator.vibrate(30);
-    if (voiceEnabled) voiceToggleMute();
-    else voiceToggle('listen');
-  }, 500);
-}, { passive: true });
-voiceToggleButton.addEventListener('touchend', event => {
-  if (voicePressTimer) { clearTimeout(voicePressTimer); voicePressTimer = null; }
-  // suppress the click that follows a long-press
-  if (voiceLongPressTriggered) {
-    event.preventDefault();
-    voiceLongPressTriggered = false;
-  }
-}, { passive: false });
+
 voiceToggleButton.addEventListener('touchmove', () => {
   if (voicePressTimer) { clearTimeout(voicePressTimer); voicePressTimer = null; }
 }, { passive: true });
