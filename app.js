@@ -1686,6 +1686,7 @@ function voiceEnsurePeer(uid, polite) {
     p.audioEl.play().catch(()=>{});
     try {
       if (!voiceAnalyserCtx) voiceAnalyserCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (voiceAnalyserCtx.state === 'suspended') voiceAnalyserCtx.resume().catch(()=>{});
       p.analyser = voiceAnalyserCtx.createAnalyser();
       p.analyser.fftSize = 512;
       voiceAnalyserCtx.createMediaStreamSource(p.stream).connect(p.analyser);
@@ -1820,6 +1821,7 @@ function voiceWatchSpeakers() {
 function voiceStartAnalyser() {
   try {
     if (!voiceAnalyserCtx) voiceAnalyserCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (voiceAnalyserCtx.state === 'suspended') voiceAnalyserCtx.resume().catch(()=>{});
     if (voiceLocalStream) {
       const analyser = voiceAnalyserCtx.createAnalyser();
       analyser.fftSize = 512;
@@ -2774,6 +2776,11 @@ voiceToggleButton.onclick = event => {
 document.addEventListener('click', event => {
   const menu = document.getElementById('voice-menu');
   if (menu && !menu.contains(event.target) && event.target !== voiceToggleButton) menu.remove();
+  // mobile autoplay unlock: resume AudioContext + retry paused audio elements
+  if (voiceAnalyserCtx && voiceAnalyserCtx.state === 'suspended') voiceAnalyserCtx.resume().catch(()=>{});
+  Object.values(voicePeers).forEach(p => {
+    if (p.audioEl && p.audioEl.paused) p.audioEl.play().catch(()=>{});
+  });
 });
 voiceToggleButton.oncontextmenu = event => {
   event.preventDefault();
