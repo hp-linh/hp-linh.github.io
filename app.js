@@ -1509,11 +1509,10 @@ function voiceShowJoinMenu() {
   menu.id = 'voice-menu';
   menu.className = 'voice-menu';
   const isVip = voiceMyVip();
-  menu.innerHTML = isVip ? `
-    <button class="voice-menu-item" data-act="speak"><span>🎙</span>Nói (bật mic)</button>
+  menu.innerHTML = '<div style="padding:4px 10px 2px;font-size:10px;color:#8b8f9c;letter-spacing:.5px;">VOICE v9</div>' + (isVip
+    ? `<button class="voice-menu-item" data-act="speak"><span>🎙</span>Nói (bật mic)</button>
     <button class="voice-menu-item" data-act="listen"><span>👂</span>Chỉ nghe</button>`
-    : `
-    <button class="voice-menu-item" data-act="listen"><span>👂</span>Nghe voice call</button>`;
+    : `<button class="voice-menu-item" data-act="listen"><span>👂</span>Nghe voice call</button>`);
   menu.querySelectorAll('.voice-menu-item').forEach(btn => {
     btn.onclick = () => {
       menu.remove();
