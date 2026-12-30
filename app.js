@@ -1668,7 +1668,13 @@ function voiceClosePeer(uid) {
 }
 
 function voiceEnsurePeer(uid, polite) {
-  if (voicePeers[uid]) return voicePeers[uid];
+  const existing = voicePeers[uid];
+  if (existing) {
+    // peer from a previous session is dead — discard and recreate
+    if (existing.pc.connectionState === 'closed' || existing.pc.signalingState === 'closed') {
+      voiceClosePeer(uid);
+    } else return existing;
+  }
   const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
   const p = { pc, audioEl: null, stream: null, pendingCandidates: [], polite: !!polite, makingOffer: false, ignoreOffer: false };
   voicePeers[uid] = p;
@@ -1721,6 +1727,13 @@ function voiceEnsurePeer(uid, polite) {
 async function voiceHandleSignal(fromUid, msg) {
   if (!voiceEnabled) { _vlog('signal DROPPED (voice off) from', fromUid.slice(0,6)); return; }
   if (!roomMemberNames[fromUid]) { _vlog('signal DROPPED (member unknown) from', fromUid.slice(0,6)); return; }
+  // the sender is in a fresh voice session — our stale peer to them is dead
+  // weight; drop it so the incoming offer is handled on a new connection
+  const stale = voicePeers[fromUid];
+  if (stale && stale.pc.connectionState !== 'connected' && msg.type === 'offer') {
+    _vlog('discarding stale peer for', fromUid.slice(0,6), 'state:', stale.pc.connectionState);
+    voiceClosePeer(fromUid);
+  }
   const iAmInitiator = currentUser.uid < fromUid;
   const p = voiceEnsurePeer(fromUid, !iAmInitiator);
   const pc = p.pc;
