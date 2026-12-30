@@ -1856,6 +1856,14 @@ function voiceWatchSpeakers() {
       _vlog('participants changed — speakers:', Object.keys(voiceSpeakerIds).map(u => u.slice(0,6)).join(',') || 'none',
         '| listeners:', Object.keys(voiceListenerIds).map(u => u.slice(0,6)).join(',') || 'none');
     }
+    // anyone who left voice: tear down our peer to them, so a later rejoin
+    // starts a fresh connection instead of deadlocking on a stale one
+    Object.keys(previousSpeakers).concat(Object.keys(previousListeners)).forEach(uid => {
+      if (uid !== currentUser.uid && !voiceSpeakerIds[uid] && !voiceListenerIds[uid] && voicePeers[uid]) {
+        _vlog('participant left — closing peer', uid.slice(0,6));
+        voiceClosePeer(uid);
+      }
+    });
     if (voiceEnabled) {
       Object.keys(voiceSpeakerIds).forEach(uid => { if (!previousSpeakers[uid] && !previousListeners[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
       Object.keys(voiceListenerIds).forEach(uid => { if (!previousSpeakers[uid] && !previousListeners[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
