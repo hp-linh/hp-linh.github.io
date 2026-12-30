@@ -1896,8 +1896,10 @@ function renderVoiceRoster() {
     roster = document.createElement('div');
     roster.id = 'voice-roster';
     roster.className = 'voice-roster';
-    const bar = document.querySelector('.reaction-bar');
-    bar.parentNode.insertBefore(roster, bar.nextSibling);
+    // append to .stage (below player-controls) — inserting inside .player-controls
+    // overflows its fixed height and slides under the chat panel on mobile
+    const stage = document.querySelector('.stage');
+    if (stage) stage.appendChild(roster);
   }
   const speakers = Object.keys(voiceSpeakerIds);
   const listeners = Object.keys(voiceListenerIds).filter(uid => !voiceSpeakerIds[uid]);
