@@ -1711,7 +1711,8 @@ function voiceEnsurePeer(uid, polite) {
 }
 
 async function voiceHandleSignal(fromUid, msg) {
-  if (!voiceEnabled || !roomMemberNames[fromUid]) return;
+  if (!voiceEnabled) { _vlog('signal DROPPED (voice off) from', fromUid.slice(0,6)); return; }
+  if (!roomMemberNames[fromUid]) { _vlog('signal DROPPED (member unknown) from', fromUid.slice(0,6)); return; }
   const iAmInitiator = currentUser.uid < fromUid;
   const p = voiceEnsurePeer(fromUid, !iAmInitiator);
   const pc = p.pc;
@@ -1856,7 +1857,9 @@ function voiceStartAnalyser() {
 }
 
 setInterval(() => {
-  const stuck = Object.values(voicePeers).some(p => ['failed','disconnected'].includes(p.pc.connectionState));
+  // show debug chip whenever voice is on and there is at least one peer not fully connected
+  const stuck = voiceEnabled && Object.keys(voicePeers).length > 0 &&
+    Object.values(voicePeers).some(p => !['connected'].includes(p.pc.connectionState));
   let chip = document.getElementById('voice-log-chip');
   if (stuck && voiceEnabled && !chip) {
     chip = document.createElement('button');
