@@ -1625,6 +1625,7 @@ function voiceToggleMute() {
       onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
       // renegotiate: add mic track to existing peers
       Object.values(voicePeers).forEach(p => {
+        p.canOffer = true; // claiming mic requires renegotiation offers
         try { stream.getTracks().forEach(t => p.pc.addTrack(t, stream)); } catch(e){}
       });
       updateVoiceButton();
@@ -1676,7 +1677,7 @@ function voiceEnsurePeer(uid, polite) {
     } else return existing;
   }
   const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-  const p = { pc, audioEl: null, stream: null, pendingCandidates: [], polite: !!polite, makingOffer: false, ignoreOffer: false };
+  const p = { pc, audioEl: null, stream: null, pendingCandidates: [], polite: !!polite, canOffer: !polite, makingOffer: false, ignoreOffer: false };
   voicePeers[uid] = p;
   if (voiceLocalStream) {
     voiceLocalStream.getTracks().forEach(t => pc.addTrack(t, voiceLocalStream));
@@ -1714,6 +1715,9 @@ function voiceEnsurePeer(uid, polite) {
     }
   };
   pc.onnegotiationneeded = async () => {
+    // only the deterministic initiator offers; receivers never offer, which
+    // prevents offer-glare loops when both sides create peers simultaneously
+    if (!p.canOffer) return;
     try {
       p.makingOffer = true;
       await pc.setLocalDescription();
