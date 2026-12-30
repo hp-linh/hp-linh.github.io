@@ -1446,6 +1446,7 @@ function renderOnlineMembers(snapshot) {
     roomMemberNames[child.key] = name;
     const card = document.createElement('div');
     card.className = 'online-user';
+    card.dataset.uid = child.key;
     card.innerHTML = `<div class="online-avatar">${escapeHtml(name.trim()[0]?.toUpperCase() || 'U')}</div><div class="online-name">${escapeHtml(name)}</div>`;
     onlineUsers.appendChild(card);
   });
@@ -1466,6 +1467,10 @@ let voiceLocalStream = null;
 let voiceEnabled = false;
 let voiceMuted = false;
 let voiceSpeakerIds = {};     // uid -> true (from RTDB)
+let voiceListenerIds = {};    // uid -> true (listen-only participants)
+let voiceAnalyserCtx = null;
+let voiceLocalAnalyser = null;
+let voiceSpeakingSelf = false;
 let voiceSignalRef = null;
 let voiceSignalUnsub = null;
 let voiceSpeakingUnsubs = [];
@@ -1487,9 +1492,7 @@ function updateVoiceButton() {
   btn.title = voiceEnabled
     ? (voiceMuted ? 'Bật mic' : 'Tắt mic (chuột phải)')
     : 'Nghe voice call';
-  btn.innerHTML = voiceEnabled
-    ? (voiceMuted ? '🔇' : '🎙')
-    : '🎧';
+  btn.innerHTML = voiceEnabled ? (voiceMuted ? '🔇' : '🎙') : '🎙';
 }
 
 function voiceSpeakerCount() { return Object.keys(voiceSpeakerIds).length; }
@@ -1516,8 +1519,13 @@ async function voiceToggle() {
       voiceMuted = true;
     }
     voiceEnabled = true;
-    await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', joinedAt: serverTimestamp() });
-    onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
+    if (voiceLocalStream) {
+      await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', joinedAt: serverTimestamp() });
+      onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
+    } else {
+      await set(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`), { name: currentProfile.displayName || 'Người nghe', joinedAt: serverTimestamp() });
+      onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`)).remove();
+    }
     voiceStartSignalListener();
     voiceConnectToExistingSpeakers();
     voiceStartAnalyser();
@@ -1547,9 +1555,13 @@ function voiceLeave() {
   if (voiceLocalStream) { voiceLocalStream.getTracks().forEach(t => t.stop()); voiceLocalStream = null; }
   if (currentRoomCode && currentUser) {
     remove(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`));
+    remove(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`));
     remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}`));
   }
   voiceSpeakerIds = {};
+  voiceListenerIds = {};
+  voiceSpeakingSelf = false;
+  document.querySelectorAll('.online-user.speaking').forEach(el => el.classList.remove('speaking'));
   renderVoiceRoster();
   updateVoiceButton();
 }
@@ -1585,6 +1597,12 @@ function voiceEnsurePeer(uid, polite) {
     }
     p.audioEl.srcObject = p.stream;
     p.audioEl.play().catch(()=>{});
+    try {
+      if (!voiceAnalyserCtx) voiceAnalyserCtx = new (window.AudioContext || window.webkitAudioContext)();
+      p.analyser = voiceAnalyserCtx.createAnalyser();
+      p.analyser.fftSize = 512;
+      voiceAnalyserCtx.createMediaStreamSource(p.stream).connect(p.analyser);
+    } catch(e){}
   };
   pc.onconnectionstatechange = () => {
     if (pc.connectionState === 'failed') {
@@ -1671,14 +1689,17 @@ function voiceConnectToExistingSpeakers() {
 }
 
 function voiceWatchSpeakers() {
-  // called on room enter
-  const speakersRef = ref(database, `rooms/${currentRoomCode}/voice/speakers`);
-  const unsub = onValue(speakersRef, snapshot => {
+  // called on room enter — watch both speakers and listeners; everyone dials everyone
+  const participantsRef = ref(database, `rooms/${currentRoomCode}/voice`);
+  const unsub = onValue(participantsRef, snapshot => {
     const previous = { ...voiceSpeakerIds };
     voiceSpeakerIds = {};
-    snapshot.forEach(child => { voiceSpeakerIds[child.key] = true; });
+    snapshot.child('speakers').forEach(child => { voiceSpeakerIds[child.key] = true; });
+    voiceListenerIds = {};
+    snapshot.child('listeners').forEach(child => { voiceListenerIds[child.key] = true; });
     if (voiceEnabled) {
-      Object.keys(voiceSpeakerIds).forEach(uid => { if (!previous[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
+      const known = { ...previous, ...voiceListenerIds };
+      Object.keys(voiceSpeakerIds).forEach(uid => { if (!known[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
     }
     renderVoiceRoster();
   });
@@ -1687,21 +1708,53 @@ function voiceWatchSpeakers() {
 
 function voiceStartAnalyser() {
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const src = ctx.createMediaStreamSource(voiceLocalStream);
-    const analyser = ctx.createAnalyser();
-    analyser.fftSize = 512;
-    src.connect(analyser);
-    const data = new Uint8Array(analyser.frequencyBinCount);
-    voiceAnalyserTimer = setInterval(() => {
-      analyser.getByteFrequencyData(data);
-      let sum = 0;
-      for (let i = 0; i < data.length; i++) sum += data[i];
-      const speaking = (sum / data.length) > 12;
-      const el = document.getElementById('voice-roster-me');
-      if (el) el.classList.toggle('speaking', speaking && !voiceMuted);
-    }, 250);
+    if (!voiceAnalyserCtx) voiceAnalyserCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (voiceLocalStream) {
+      const analyser = voiceAnalyserCtx.createAnalyser();
+      analyser.fftSize = 512;
+      voiceAnalyserCtx.createMediaStreamSource(voiceLocalStream).connect(analyser);
+      voiceLocalAnalyser = analyser;
+    }
   } catch(e){}
+  if (!voiceAnalyserTimer) {
+    const data = new Uint8Array(256);
+    voiceAnalyserTimer = setInterval(() => {
+      // self
+      if (voiceLocalAnalyser && !voiceMuted) {
+        voiceLocalAnalyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        voiceSpeakingSelf = (sum / data.length) > 12;
+      } else voiceSpeakingSelf = false;
+      // remotes
+      Object.keys(voicePeers).forEach(uid => {
+        const p = voicePeers[uid];
+        if (!p.analyser || !p.audioEl || !p.audioEl.srcObject) { p.speaking = false; return; }
+        try {
+          p.analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i];
+          p.speaking = (sum / data.length) > 12;
+        } catch(e){ p.speaking = false; }
+      });
+      voiceRenderSpeakingState();
+    }, 250);
+  }
+}
+
+function voiceRenderSpeakingState() {
+  const me = document.getElementById('voice-roster-me');
+  if (me) me.classList.toggle('speaking', voiceSpeakingSelf);
+  Object.keys(voicePeers).forEach(uid => {
+    const chip = document.getElementById('voice-chip-' + uid);
+    if (chip) chip.classList.toggle('speaking', !!voicePeers[uid].speaking);
+  });
+  // online-users bar red border for speakers
+  document.querySelectorAll('.online-user').forEach(el => {
+    const uid = el.dataset.uid;
+    const speaking = (uid === currentUser.uid) ? voiceSpeakingSelf : !!(voicePeers[uid] && voicePeers[uid].speaking);
+    el.classList.toggle('speaking', !!speaking);
+  });
 }
 
 function renderVoiceRoster() {
@@ -1714,12 +1767,14 @@ function renderVoiceRoster() {
     bar.parentNode.insertBefore(roster, bar.nextSibling);
   }
   const speakers = Object.keys(voiceSpeakerIds);
-  roster.hidden = speakers.length === 0 && !voiceEnabled;
-  roster.innerHTML = speakers.map(uid => {
+  const listeners = Object.keys(voiceListenerIds).filter(uid => !voiceSpeakerIds[uid]);
+  roster.hidden = speakers.length === 0 && listeners.length === 0 && !voiceEnabled;
+  const chip = (uid, icon) => {
     const name = roomMemberNames[uid] || (uid === currentUser.uid ? (currentProfile.displayName || 'Tôi') : '...');
     const me = uid === currentUser.uid ? ' me' : '';
-    return `<div class="voice-chip${me}" id="${uid === currentUser.uid ? 'voice-roster-me' : ''}"><span class="voice-dot"></span>${escapeHtml(name)}</div>`;
-  }).join('');
+    return `<div class="voice-chip${me}" id="${uid === currentUser.uid ? 'voice-roster-me' : 'voice-chip-' + uid}"><span class="voice-dot"></span>${icon} ${escapeHtml(name)}</div>`;
+  };
+  roster.innerHTML = speakers.map(uid => chip(uid, '🎙')).join('') + listeners.map(uid => chip(uid, '👂')).join('');
 }
 // ===================== END VOICE CALL =====================
 

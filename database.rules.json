@@ -101,6 +101,13 @@
           ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true"
         },
         "voice": {
+          "listeners": {
+            ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
+            "$uid": {
+              ".write": "auth != null && auth.uid == $uid && root.child('users/' + auth.uid + '/approved').val() == true && root.child('rooms/' + $room + '/members/' + auth.uid).exists()",
+              ".validate": "newData.hasChildren(['name']) && newData.child('name').val().length <= 40"
+            }
+          },
           "speakers": {
             ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
             "$uid": {

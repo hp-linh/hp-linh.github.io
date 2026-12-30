@@ -136,7 +136,9 @@
     .empty h2 { margin:0 0 7px; font-family:"Manrope"; font-size:21px; }
     .empty p { margin:0 0 18px; color:var(--muted); font-size:14px; }
     .online-users { position:relative; z-index:2; height:52px; flex:none; display:flex; align-items:center; gap:6px; overflow-x:auto; padding:4px 2px 8px; pointer-events:none; scrollbar-width:none; }
-    .online-user { flex:none; height:40px; display:flex; align-items:center; gap:7px; min-width:0; padding:4px 8px 4px 4px; border:1px solid rgba(255,255,255,.12); border-radius:21px; background:rgba(12,14,20,.78); backdrop-filter:blur(10px); color:white; }
+        .online-user.speaking { border-color:#e85d75; box-shadow:0 0 0 1.5px #e85d75, 0 0 12px rgba(232,93,117,.45); }
+    .online-user.speaking .online-avatar { animation:voicepulse 1s ease infinite; }
+.online-user { flex:none; height:40px; display:flex; align-items:center; gap:7px; min-width:0; padding:4px 8px 4px 4px; border:1px solid rgba(255,255,255,.12); border-radius:21px; background:rgba(12,14,20,.78); backdrop-filter:blur(10px); color:white; }
     .online-avatar { width:32px; height:32px; flex:none; position:relative; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg,#4f5b70,#6f7b91); color:white; font-weight:800; }
     .online-avatar::after { content:""; position:absolute; right:-1px; bottom:-1px; width:9px; height:9px; border:2px solid #11131b; border-radius:50%; background:#55d6a0; }
     .online-name { max-width:90px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; font-weight:600; }
@@ -631,7 +633,7 @@
         <div class="player-controls">
           <div class="now-playing"><div class="eyebrow">Đang phát</div><div class="title" id="media-title">Chưa chọn video</div></div>
           <div class="reaction-bar" aria-label="Cảm xúc">
-            <button class="voice-toggle" id="voice-toggle" title="Voice call (VIP)" hidden>🎧</button>
+            <button class="voice-toggle" id="voice-toggle" title="Voice call" hidden>🎙</button>
             <button class="reaction-picker-button" id="reaction-picker-button" title="Chọn reaction">☺</button>
             <div class="reaction-picker" id="reaction-picker" hidden>
               <button class="reaction" data-reaction="❤️" title="Tim">❤️</button><button class="reaction" data-reaction="😂" title="Cười">😂</button><button class="reaction" data-reaction="😮" title="Ngạc nhiên">😮</button><button class="reaction" data-reaction="👏" title="Vỗ tay">👏</button>
