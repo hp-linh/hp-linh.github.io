@@ -1857,9 +1857,9 @@ function voiceStartAnalyser() {
 }
 
 setInterval(() => {
-  // show debug chip whenever voice is on and there is at least one peer not fully connected
-  const stuck = voiceEnabled && Object.keys(voicePeers).length > 0 &&
-    Object.values(voicePeers).some(p => !['connected'].includes(p.pc.connectionState));
+  // show debug chip whenever voice is on but no remote audio is flowing
+  const hasAudio = Object.values(voicePeers).some(p => p.audioEl && p.audioEl.srcObject);
+  const stuck = voiceEnabled && !hasAudio;
   let chip = document.getElementById('voice-log-chip');
   if (stuck && voiceEnabled && !chip) {
     chip = document.createElement('button');
