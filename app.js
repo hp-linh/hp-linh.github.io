@@ -1537,12 +1537,21 @@ function voiceShowInCallMenu() {
     ? '<button class="voice-menu-item" data-act="unmute"><span>🎙</span>Bật mic</button>'
     : '<button class="voice-menu-item" data-act="mute"><span>🔇</span>Tắt mic</button>');
   else if (voiceMyVip()) items.push('<button class="voice-menu-item" data-act="claim"><span>🎙</span>Mở mic nói</button>');
+  items.push('<button class="voice-menu-item" data-act="copylog"><span>📋</span>Copy log</button>');
   items.push('<button class="voice-menu-item danger" data-act="leave"><span>↩</span>Rời voice call</button>');
   menu.innerHTML = items.join('');
   menu.querySelectorAll('.voice-menu-item').forEach(btn => {
     btn.onclick = () => {
-      menu.remove();
       const act = btn.dataset.act;
+      if (act === 'copylog') {
+        const text = window.getVoiceLog();
+        const done = () => { btn.textContent = '✓ Đã copy'; setTimeout(() => menu.remove(), 900); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => voiceFallbackCopy(text, done));
+        } else voiceFallbackCopy(text, done);
+        return;
+      }
+      menu.remove();
       if (act === 'mute') voiceToggleMute();
       else if (act === 'unmute') voiceToggleMute();
       else if (act === 'claim') voiceToggleMute();
@@ -1751,6 +1760,16 @@ const _vlog = (...args) => {
   console.log('[voice]', ...args);
 };
 window.getVoiceLog = () => voiceLogBuffer.join('\n');
+function voiceFallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0;';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch(e){}
+  ta.remove();
+  done();
+}
 function voiceSendSignal(toUid, payload) {
   _vlog('send ->', toUid, payload.type);
   if (!currentRoomCode || !currentUser) return;
