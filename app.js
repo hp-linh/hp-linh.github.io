@@ -1591,7 +1591,7 @@ async function voiceToggle(mode = 'auto') {
       await set(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`), { name: currentProfile.displayName || 'Người nghe', joinedAt: serverTimestamp() });
       onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`)).remove();
     }
-    voiceStartSignalListener();
+    await voiceStartSignalListener();
     voiceConnectToExistingSpeakers();
     voiceStartAnalyser();
   } else {
@@ -1758,24 +1758,22 @@ function voiceSendSignal(toUid, payload) {
   push(ref(database, `rooms/${currentRoomCode}/voiceSignal/${toUid}`), { from: currentUser.uid, payload: JSON.stringify(payload), createdAt: serverTimestamp() });
 }
 
-function voiceStartSignalListener() {
-  if (voiceSignalUnsub) voiceSignalUnsub();
+async function voiceStartSignalListener() {
+  if (voiceSignalUnsub) { voiceSignalUnsub(); voiceSignalUnsub = null; }
   const signalRef = ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}`);
   voiceSignalRef = signalRef;
-  remove(signalRef);
+  // clear queued (stale session) messages BEFORE attaching, and wait for the
+  // delete to land server-side — no wall-clock staleness check (device clock
+  // skew made it drop fresh signals)
+  await remove(signalRef).catch(()=>{});
   voiceSignalUnsub = onChildAdded(signalRef, async snapshot => {
     _vlog('signal received', { from: (snapshot.val()||{}).from, type: ((snapshot.val()||{}).payload||'').slice(0,20) });
     const msg = snapshot.val();
     if (!msg || msg.from === currentUser.uid) return;
-    if (msg.createdAt && (Date.now() - msg.createdAt > 120000 || msg.createdAt - Date.now() > 60000)) {
-      _vlog('drop stale signal from', msg.from);
-      remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${snapshot.key}`));
-      return;
-    }
     try {
       const parsed = JSON.parse(msg.payload);
       await voiceHandleSignal(msg.from, parsed);
-    } catch(e){}
+    } catch(e){ _vlog('payload parse error', String(e)); }
     remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${snapshot.key}`));
   });
 }
