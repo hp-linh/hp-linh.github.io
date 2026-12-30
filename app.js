@@ -1731,13 +1731,9 @@ function voiceEnsurePeer(uid, polite) {
 async function voiceHandleSignal(fromUid, msg) {
   if (!voiceEnabled) { _vlog('signal DROPPED (voice off) from', fromUid.slice(0,6)); return; }
   if (!roomMemberNames[fromUid]) { _vlog('signal DROPPED (member unknown) from', fromUid.slice(0,6)); return; }
-  // the sender is in a fresh voice session — our stale peer to them is dead
-  // weight; drop it so the incoming offer is handled on a new connection
-  const stale = voicePeers[fromUid];
-  if (stale && stale.pc.connectionState !== 'connected' && msg.type === 'offer') {
-    _vlog('discarding stale peer for', fromUid.slice(0,6), 'state:', stale.pc.connectionState);
-    voiceClosePeer(fromUid);
-  }
+  // NOTE: no peer-discard here. A re-offer on an existing (even connecting)
+  // peer is handled by the perfect-negotiation path below — tearing down a
+  // connecting peer resets ICE and causes a never-connects loop.
   const iAmInitiator = currentUser.uid < fromUid;
   const p = voiceEnsurePeer(fromUid, !iAmInitiator);
   const pc = p.pc;
