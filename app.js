@@ -1545,10 +1545,11 @@ function voiceShowInCallMenu() {
       const act = btn.dataset.act;
       if (act === 'copylog') {
         const text = window.getVoiceLog();
-        const done = () => { btn.textContent = '✓ Đã copy'; setTimeout(() => menu.remove(), 900); };
+        const done = () => menu.remove();
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(done).catch(() => voiceFallbackCopy(text, done));
         } else voiceFallbackCopy(text, done);
+        toast(text ? `Đã copy ${text.split('\n').length} dòng log` : 'Log trống');
         return;
       }
       menu.remove();
@@ -1593,9 +1594,11 @@ async function voiceToggle(mode = 'auto') {
     }
     voiceEnabled = true;
     if (voiceLocalStream) {
+      _vlog('joined as SPEAKER, participants:', voiceSpeakerCount());
       await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', joinedAt: serverTimestamp() });
       onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
     } else {
+      _vlog('joined as LISTENER, participants:', voiceSpeakerCount());
       await set(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`), { name: currentProfile.displayName || 'Người nghe', joinedAt: serverTimestamp() });
       onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`)).remove();
     }
@@ -1841,6 +1844,12 @@ function voiceWatchSpeakers() {
     snapshot.child('speakers').forEach(child => { voiceSpeakerIds[child.key] = true; });
     voiceListenerIds = {};
     snapshot.child('listeners').forEach(child => { voiceListenerIds[child.key] = true; });
+    const speakersChanged = JSON.stringify(Object.keys(previousSpeakers).sort()) !== JSON.stringify(Object.keys(voiceSpeakerIds).sort());
+    const listenersChanged = JSON.stringify(Object.keys(previousListeners).sort()) !== JSON.stringify(Object.keys(voiceListenerIds).sort());
+    if (speakersChanged || listenersChanged) {
+      _vlog('participants changed — speakers:', Object.keys(voiceSpeakerIds).map(u => u.slice(0,6)).join(',') || 'none',
+        '| listeners:', Object.keys(voiceListenerIds).map(u => u.slice(0,6)).join(',') || 'none');
+    }
     if (voiceEnabled) {
       Object.keys(voiceSpeakerIds).forEach(uid => { if (!previousSpeakers[uid] && !previousListeners[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
       Object.keys(voiceListenerIds).forEach(uid => { if (!previousSpeakers[uid] && !previousListeners[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
