@@ -1783,10 +1783,11 @@ function voiceFallbackCopy(text, done) {
   ta.remove();
   done();
 }
+const VOICE_VERSION = 14;
 function voiceSendSignal(toUid, payload) {
   _vlog('send ->', toUid, payload.type);
   if (!currentRoomCode || !currentUser) return;
-  push(ref(database, `rooms/${currentRoomCode}/voiceSignal/${toUid}`), { from: currentUser.uid, payload: JSON.stringify(payload), createdAt: serverTimestamp() });
+  push(ref(database, `rooms/${currentRoomCode}/voiceSignal/${toUid}`), { from: currentUser.uid, v: VOICE_VERSION, payload: JSON.stringify(payload), createdAt: serverTimestamp() });
 }
 
 async function voiceStartSignalListener() {
@@ -1798,7 +1799,8 @@ async function voiceStartSignalListener() {
   // skew made it drop fresh signals)
   await remove(signalRef).catch(()=>{});
   voiceSignalUnsub = onChildAdded(signalRef, async snapshot => {
-    _vlog('signal received', { from: (snapshot.val()||{}).from, type: ((snapshot.val()||{}).payload||'').slice(0,20) });
+    const raw = snapshot.val() || {};
+    _vlog('signal received', { from: raw.from, v: raw.v, type: (raw.payload||'').slice(0,20) });
     const msg = snapshot.val();
     if (!msg || msg.from === currentUser.uid) return;
     try {
