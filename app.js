@@ -1672,8 +1672,9 @@ function voiceEnsurePeer(uid, polite) {
   pc.onicecandidate = event => {
     if (event.candidate) voiceSendSignal(uid, { type:'candidate', candidate: event.candidate.toJSON() });
   };
+  pc.oniceconnectionstatechange = () => _vlog('ICE', uid.slice(0,6), pc.iceConnectionState);
   pc.ontrack = event => {
-    console.log('[voice] TRACK received from', uid);
+    _vlog('TRACK received from', uid.slice(0,6));
     p.stream = event.streams[0] || new MediaStream([event.track]);
     if (!p.audioEl) {
       p.audioEl = document.createElement('audio');
@@ -1691,7 +1692,7 @@ function voiceEnsurePeer(uid, polite) {
     } catch(e){}
   };
   pc.onconnectionstatechange = () => {
-    console.log('[voice] peer', uid, 'state:', pc.connectionState);
+    _vlog('peer', uid.slice(0,6), 'state:', pc.connectionState);
     if (pc.connectionState === 'failed') {
       voiceClosePeer(uid);
       if (voiceEnabled && (voiceSpeakerIds[uid] || voiceListenerIds[uid])) voiceConnectToSpeaker(uid);
@@ -1730,16 +1731,27 @@ async function voiceHandleSignal(fromUid, msg) {
       if (pc.signalingState === 'have-local-offer') {
         await pc.setRemoteDescription({ type:'answer', sdp: msg.sdp });
         for (const c of p.pendingCandidates.splice(0)) { try { await pc.addIceCandidate(c); } catch(e){} }
+        _vlog('answer applied, waiting for ICE');
+      } else {
+        _vlog('answer ignored, state:', pc.signalingState);
       }
     } else if (msg.type === 'candidate') {
       if (pc.remoteDescription) { try { await pc.addIceCandidate(msg.candidate); } catch(e){} }
       else p.pendingCandidates.push(msg.candidate);
     }
-  } catch(e) { console.warn('voice signal error', e); }
+  } catch(e) { _vlog('SIGNAL ERROR', String(e)); }
 }
 
+const voiceLogBuffer = [];
+const _vlog = (...args) => {
+  const line = new Date().toLocaleTimeString() + ' ' + args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+  voiceLogBuffer.push(line);
+  if (voiceLogBuffer.length > 200) voiceLogBuffer.shift();
+  console.log('[voice]', ...args);
+};
+window.getVoiceLog = () => voiceLogBuffer.join('\n');
 function voiceSendSignal(toUid, payload) {
-  console.log('[voice] send ->', toUid, payload.type);
+  _vlog('send ->', toUid, payload.type);
   if (!currentRoomCode || !currentUser) return;
   push(ref(database, `rooms/${currentRoomCode}/voiceSignal/${toUid}`), { from: currentUser.uid, payload: JSON.stringify(payload), createdAt: serverTimestamp() });
 }
@@ -1748,10 +1760,16 @@ function voiceStartSignalListener() {
   if (voiceSignalUnsub) voiceSignalUnsub();
   const signalRef = ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}`);
   voiceSignalRef = signalRef;
+  remove(signalRef);
   voiceSignalUnsub = onChildAdded(signalRef, async snapshot => {
-    console.log('[voice] signal received', snapshot.val());
+    _vlog('signal received', { from: (snapshot.val()||{}).from, type: ((snapshot.val()||{}).payload||'').slice(0,20) });
     const msg = snapshot.val();
     if (!msg || msg.from === currentUser.uid) return;
+    if (msg.createdAt && (Date.now() - msg.createdAt > 120000 || msg.createdAt - Date.now() > 60000)) {
+      _vlog('drop stale signal from', msg.from);
+      remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${snapshot.key}`));
+      return;
+    }
     try {
       const parsed = JSON.parse(msg.payload);
       await voiceHandleSignal(msg.from, parsed);
@@ -1766,10 +1784,12 @@ function voiceConnectToSpeaker(uid) {
   const iAmInitiator = currentUser.uid < uid;
   const p = voiceEnsurePeer(uid, !iAmInitiator);
   if (iAmInitiator) {
-    // trigger negotiation (onnegotiationneeded fires on addTrack; if tracks already added, force offer)
+    _vlog('dialing', uid.slice(0,6), 'as initiator');
     if (p.pc.signalingState === 'stable' && !p.makingOffer) {
       p.pc.onnegotiationneeded();
     }
+  } else {
+    _vlog('peer', uid.slice(0,6), 'created as receiver');
   }
 }
 
@@ -1832,6 +1852,23 @@ function voiceStartAnalyser() {
     }, 250);
   }
 }
+
+setInterval(() => {
+  const stuck = Object.values(voicePeers).some(p => ['failed','disconnected'].includes(p.pc.connectionState));
+  let chip = document.getElementById('voice-log-chip');
+  if (stuck && voiceEnabled && !chip) {
+    chip = document.createElement('button');
+    chip.id = 'voice-log-chip';
+    chip.textContent = '⚠ Voice lỗi — chạm để copy log';
+    chip.style.cssText = 'position:fixed;bottom:70px;right:14px;z-index:9999;padding:8px 12px;border-radius:10px;border:0;background:#e85d75;color:#fff;font-size:12px;';
+    chip.onclick = () => {
+      const text = window.getVoiceLog();
+      if (navigator.clipboard) navigator.clipboard.writeText(text);
+      chip.textContent = 'Đã copy log — gửi cho admin';
+    };
+    document.body.appendChild(chip);
+  } else if (!stuck && chip) chip.remove();
+}, 4000);
 
 function voiceRenderSpeakingState() {
   const me = document.getElementById('voice-roster-me');
