@@ -1433,6 +1433,12 @@ function enterRoom(code) {
   onDisconnect(memberRef).remove();
   const ownTypingRef = ref(database, `rooms/${code}/typing/${currentUser.uid}`);
   onDisconnect(ownTypingRef).remove();
+  // entering a room kills any stale voice state a previous tab left behind —
+  // a ghost tab sharing our uid keeps old listeners alive and answers offers
+  // meant for us, causing endless renegotiation loops
+  remove(ref(database, `rooms/${code}/voiceSignal/${currentUser.uid}`)).catch(()=>{});
+  remove(ref(database, `rooms/${code}/voice/listeners/${currentUser.uid}`)).catch(()=>{});
+  remove(ref(database, `rooms/${code}/voice/speakers/${currentUser.uid}`)).catch(()=>{});
 }
 
 function renderOnlineMembers(snapshot) {
@@ -1908,8 +1914,9 @@ setInterval(() => {
     chip.style.cssText = 'position:fixed;bottom:70px;right:14px;z-index:9999;padding:8px 12px;border-radius:10px;border:0;background:#e85d75;color:#fff;font-size:12px;';
     chip.onclick = () => {
       const text = window.getVoiceLog();
-      if (navigator.clipboard) navigator.clipboard.writeText(text);
-      chip.textContent = 'Đã copy log — gửi cho admin';
+      const done = () => { chip.remove(); toast(text ? `Đã copy ${text.split('\n').length} dòng log` : 'Log trống'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => voiceFallbackCopy(text, done));
+      else voiceFallbackCopy(text, done);
     };
     document.body.appendChild(chip);
   } else if (!stuck && chip) chip.remove();
