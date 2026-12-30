@@ -145,6 +145,18 @@
     .eyebrow { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.12em; font-weight:700; }
     .title { margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; font-size:14px; }
     .reaction-bar { position:relative; display:flex; gap:6px; }
+    .voice-toggle { width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--panel2); color:white; font-size:17px; cursor:pointer; flex:none; transition:all .15s ease; }
+    .voice-toggle:hover { border-color:var(--accent); }
+    .voice-toggle.active { background:var(--accent); border-color:var(--accent); }
+    .voice-toggle.muted { opacity:.65; }
+    .voice-roster { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 4px; }
+    .voice-chip { display:flex; align-items:center; gap:5px; padding:3px 9px 3px 6px; border-radius:999px; background:rgba(17,19,27,.85); border:1px solid var(--line); font-size:12px; color:var(--text); }
+    .voice-chip.me { border-color:var(--accent); }
+    .voice-dot { width:7px; height:7px; border-radius:50%; background:#7d8590; flex:none; }
+    .voice-chip.speaking .voice-dot, .voice-chip.me .voice-dot { background:#4caf82; }
+    .voice-chip.speaking { border-color:#4caf82; }
+    .voice-chip.speaking .voice-dot { animation:voicepulse 1s ease infinite; }
+    @keyframes voicepulse { 0%,100% { box-shadow:0 0 0 0 rgba(76,175,130,.5); } 50% { box-shadow:0 0 0 4px rgba(76,175,130,0); } }
     .reaction-picker-button { width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--panel2); color:white; font-size:20px; }
     .reaction-picker { position:absolute; z-index:20; right:0; bottom:46px; width:184px; display:grid; grid-template-columns:repeat(4,38px); gap:6px; padding:10px; border:1px solid var(--line); border-radius:12px; background:#171922; box-shadow:0 16px 40px rgba(0,0,0,.45); }
     .reaction-picker[hidden] { display:none; }
@@ -619,6 +631,7 @@
         <div class="player-controls">
           <div class="now-playing"><div class="eyebrow">Đang phát</div><div class="title" id="media-title">Chưa chọn video</div></div>
           <div class="reaction-bar" aria-label="Cảm xúc">
+            <button class="voice-toggle" id="voice-toggle" title="Voice call (VIP)" hidden>🎧</button>
             <button class="reaction-picker-button" id="reaction-picker-button" title="Chọn reaction">☺</button>
             <div class="reaction-picker" id="reaction-picker" hidden>
               <button class="reaction" data-reaction="❤️" title="Tim">❤️</button><button class="reaction" data-reaction="😂" title="Cười">😂</button><button class="reaction" data-reaction="😮" title="Ngạc nhiên">😮</button><button class="reaction" data-reaction="👏" title="Vỗ tay">👏</button>

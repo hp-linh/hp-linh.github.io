@@ -17,6 +17,7 @@ import {
   set,
   update,
   push,
+  onChildAdded,
   serverTimestamp,
   onDisconnect,
   get,
@@ -1106,6 +1107,7 @@ onAuthStateChanged(auth, user => {
     applyLanguage(profile.language === 'en' ? 'en' : 'vi');
     adminEventControl.hidden = profile.role !== 'admin';
     adminEventMode.value = getSeasonalPreviewMode();
+    if (typeof updateVoiceButton === 'function') setTimeout(updateVoiceButton,0);
     updateSeasonalBackground();
     if (profile.accountStatus === 'suspended') {
       showSuspended();
@@ -1405,6 +1407,7 @@ function enterRoom(code) {
 
   roomListeners.push(onValue(messagesRef, renderMessages));
   roomListeners.push(onValue(membersRef, renderOnlineMembers));
+  voiceWatchSpeakers();
   roomListeners.push(onValue(typingRef, snapshot => {
     typingSnapshot = snapshot;
     renderTypingIndicators();
@@ -1448,6 +1451,278 @@ function renderOnlineMembers(snapshot) {
   });
 }
 
+// ===================== VOICE CALL (P2P WebRTC, VIP only) =====================
+// STUN + TURN free (Metered.ca Open Relay, 500MB/tháng, region Singapore)
+const ICE_SERVERS = [
+  { urls: 'stun:stun.relay.metered.ca:80' },
+  { urls: 'turn:sg.relay.metered.ca:80', username: '3758b28564078ec499594a7e', credential: 'PvaXmpCrT0Z+iPc4' },
+  { urls: 'turn:sg.relay.metered.ca:80?transport=tcp', username: '3758b28564078ec499594a7e', credential: 'PvaXmpCrT0Z+iPc4' },
+  { urls: 'turn:sg.relay.metered.ca:443', username: '3758b28564078ec499594a7e', credential: 'PvaXmpCrT0Z+iPc4' },
+  { urls: 'turns:sg.relay.metered.ca:443?transport=tcp', username: '3758b28564078ec499594a7e', credential: 'PvaXmpCrT0Z+iPc4' }
+];
+const VOICE_MAX_SPEAKERS = 5;
+let voicePeers = {};          // uid -> { pc, audioEl, stream, pendingCandidates, polite }
+let voiceLocalStream = null;
+let voiceEnabled = false;
+let voiceMuted = false;
+let voiceSpeakerIds = {};     // uid -> true (from RTDB)
+let voiceSignalRef = null;
+let voiceSignalUnsub = null;
+let voiceSpeakingUnsubs = [];
+let voiceAnalyserTimer = null;
+
+function voiceSupported() {
+  return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.RTCPeerConnection);
+}
+
+function voiceMyVip() { return !!currentProfile?.vip; }
+
+function updateVoiceButton() {
+  const btn = document.getElementById('voice-toggle');
+  if (!btn) return;
+  const can = voiceSupported() && !!currentRoomCode;
+  btn.hidden = !can;
+  btn.classList.toggle('active', voiceEnabled);
+  btn.classList.toggle('muted', voiceEnabled && voiceMuted);
+  btn.title = voiceEnabled
+    ? (voiceMuted ? 'Bật mic' : 'Tắt mic (chuột phải)')
+    : 'Nghe voice call';
+  btn.innerHTML = voiceEnabled
+    ? (voiceMuted ? '🔇' : '🎙')
+    : '🎧';
+}
+
+function voiceSpeakerCount() { return Object.keys(voiceSpeakerIds).length; }
+
+async function voiceToggle() {
+  if (!voiceSupported()) return toast('Trình duyệt không hỗ trợ voice call');
+  if (!currentRoomCode || !currentUser) return;
+  if (!voiceEnabled) {
+    const wantSpeak = voiceMyVip();
+    if (wantSpeak) {
+      const count = voiceSpeakerCount();
+      if (count >= VOICE_MAX_SPEAKERS && !voiceSpeakerIds[currentUser.uid]) return toast(`Room đã đủ ${VOICE_MAX_SPEAKERS} mic`);
+      try {
+        voiceLocalStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
+        voiceMuted = false;
+      } catch (e) {
+        // mic denied → listen-only
+        voiceLocalStream = null;
+        voiceMuted = true;
+      }
+    } else {
+      // non-VIP: listen-only
+      voiceLocalStream = null;
+      voiceMuted = true;
+    }
+    voiceEnabled = true;
+    await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', joinedAt: serverTimestamp() });
+    onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
+    voiceStartSignalListener();
+    voiceConnectToExistingSpeakers();
+    voiceStartAnalyser();
+  } else {
+    voiceLeave();
+  }
+  updateVoiceButton();
+  renderVoiceRoster();
+}
+
+function voiceToggleMute() {
+  if (!voiceEnabled || !voiceLocalStream) return;
+  voiceMuted = !voiceMuted;
+  voiceLocalStream.getAudioTracks().forEach(t => { t.enabled = !voiceMuted; });
+  updateVoiceButton();
+  renderVoiceRoster();
+}
+
+function voiceLeave() {
+  voiceEnabled = false;
+  voiceMuted = false;
+  if (voiceSignalUnsub) { voiceSignalUnsub(); voiceSignalUnsub = null; }
+  voiceSpeakingUnsubs.forEach(u => { try { u(); } catch(e){} });
+  voiceSpeakingUnsubs = [];
+  if (voiceAnalyserTimer) { clearInterval(voiceAnalyserTimer); voiceAnalyserTimer = null; }
+  Object.keys(voicePeers).forEach(uid => voiceClosePeer(uid));
+  if (voiceLocalStream) { voiceLocalStream.getTracks().forEach(t => t.stop()); voiceLocalStream = null; }
+  if (currentRoomCode && currentUser) {
+    remove(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`));
+    remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}`));
+  }
+  voiceSpeakerIds = {};
+  renderVoiceRoster();
+  updateVoiceButton();
+}
+
+function voiceClosePeer(uid) {
+  const p = voicePeers[uid];
+  if (!p) return;
+  try { p.pc.close(); } catch(e){}
+  if (p.audioEl) { p.audioEl.srcObject = null; p.audioEl.remove(); }
+  delete voicePeers[uid];
+}
+
+function voiceEnsurePeer(uid, polite) {
+  if (voicePeers[uid]) return voicePeers[uid];
+  const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+  const p = { pc, audioEl: null, stream: null, pendingCandidates: [], polite: !!polite, makingOffer: false, ignoreOffer: false };
+  voicePeers[uid] = p;
+  if (voiceLocalStream) {
+    voiceLocalStream.getTracks().forEach(t => pc.addTrack(t, voiceLocalStream));
+  } else {
+    pc.addTransceiver('audio', { direction: 'recvonly' });
+  }
+  pc.onicecandidate = event => {
+    if (event.candidate) voiceSendSignal(uid, { type:'candidate', candidate: event.candidate.toJSON() });
+  };
+  pc.ontrack = event => {
+    p.stream = event.streams[0] || new MediaStream([event.track]);
+    if (!p.audioEl) {
+      p.audioEl = document.createElement('audio');
+      p.audioEl.autoplay = true;
+      p.audioEl.dataset.peerUid = uid;
+      document.body.appendChild(p.audioEl);
+    }
+    p.audioEl.srcObject = p.stream;
+    p.audioEl.play().catch(()=>{});
+  };
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'failed') {
+      voiceClosePeer(uid);
+      if (voiceEnabled && voiceSpeakerIds[uid]) voiceConnectToSpeaker(uid);
+    }
+  };
+  pc.onnegotiationneeded = async () => {
+    try {
+      p.makingOffer = true;
+      await pc.setLocalDescription();
+      voiceSendSignal(uid, { type:'offer', sdp: pc.localDescription.sdp });
+    } catch(e){}
+    finally { p.makingOffer = false; }
+  };
+  return p;
+}
+
+async function voiceHandleSignal(fromUid, msg) {
+  if (!voiceEnabled || !roomMemberNames[fromUid]) return;
+  const iAmInitiator = currentUser.uid < fromUid;
+  const p = voiceEnsurePeer(fromUid, !iAmInitiator);
+  const pc = p.pc;
+  try {
+    if (msg.type === 'offer') {
+      const offerCollision = p.makingOffer || pc.signalingState !== 'stable';
+      p.ignoreOffer = !p.polite && offerCollision;
+      if (p.ignoreOffer) return;
+      if (offerCollision) {
+        const rollback = Promise.resolve(pc.setLocalDescription({ type:'rollback' }));
+        await rollback.catch(()=>{});
+      }
+      await pc.setRemoteDescription({ type:'offer', sdp: msg.sdp });
+      for (const c of p.pendingCandidates.splice(0)) { try { await pc.addIceCandidate(c); } catch(e){} }
+      await pc.setLocalDescription();
+      voiceSendSignal(fromUid, { type:'answer', sdp: pc.localDescription.sdp });
+    } else if (msg.type === 'answer') {
+      if (pc.signalingState === 'have-local-offer') {
+        await pc.setRemoteDescription({ type:'answer', sdp: msg.sdp });
+        for (const c of p.pendingCandidates.splice(0)) { try { await pc.addIceCandidate(c); } catch(e){} }
+      }
+    } else if (msg.type === 'candidate') {
+      if (pc.remoteDescription) { try { await pc.addIceCandidate(msg.candidate); } catch(e){} }
+      else p.pendingCandidates.push(msg.candidate);
+    }
+  } catch(e) { console.warn('voice signal error', e); }
+}
+
+function voiceSendSignal(toUid, payload) {
+  if (!currentRoomCode || !currentUser) return;
+  push(ref(database, `rooms/${currentRoomCode}/voiceSignal/${toUid}`), { from: currentUser.uid, payload: JSON.stringify(payload), createdAt: serverTimestamp() });
+}
+
+function voiceStartSignalListener() {
+  if (voiceSignalUnsub) voiceSignalUnsub();
+  const signalRef = ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}`);
+  voiceSignalRef = signalRef;
+  voiceSignalUnsub = onChildAdded(signalRef, async snapshot => {
+    const msg = snapshot.val();
+    if (!msg || msg.from === currentUser.uid) return;
+    try {
+      const parsed = JSON.parse(msg.payload);
+      await voiceHandleSignal(msg.from, parsed);
+    } catch(e){}
+    remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${snapshot.key}`));
+  });
+}
+
+function voiceConnectToSpeaker(uid) {
+  if (!voiceEnabled || uid === currentUser.uid || voicePeers[uid]) return;
+  // deterministic initiator: smaller uid creates the offer
+  const iAmInitiator = currentUser.uid < uid;
+  const p = voiceEnsurePeer(uid, !iAmInitiator);
+  if (iAmInitiator) {
+    // trigger negotiation (onnegotiationneeded fires on addTrack; if tracks already added, force offer)
+    if (p.pc.signalingState === 'stable' && !p.makingOffer) {
+      p.pc.onnegotiationneeded();
+    }
+  }
+}
+
+function voiceConnectToExistingSpeakers() {
+  Object.keys(voiceSpeakerIds).forEach(uid => voiceConnectToSpeaker(uid));
+}
+
+function voiceWatchSpeakers() {
+  // called on room enter
+  const speakersRef = ref(database, `rooms/${currentRoomCode}/voice/speakers`);
+  const unsub = onValue(speakersRef, snapshot => {
+    const previous = { ...voiceSpeakerIds };
+    voiceSpeakerIds = {};
+    snapshot.forEach(child => { voiceSpeakerIds[child.key] = true; });
+    if (voiceEnabled) {
+      Object.keys(voiceSpeakerIds).forEach(uid => { if (!previous[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
+    }
+    renderVoiceRoster();
+  });
+  roomListeners.push(unsub);
+}
+
+function voiceStartAnalyser() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ctx.createMediaStreamSource(voiceLocalStream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 512;
+    src.connect(analyser);
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    voiceAnalyserTimer = setInterval(() => {
+      analyser.getByteFrequencyData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) sum += data[i];
+      const speaking = (sum / data.length) > 12;
+      const el = document.getElementById('voice-roster-me');
+      if (el) el.classList.toggle('speaking', speaking && !voiceMuted);
+    }, 250);
+  } catch(e){}
+}
+
+function renderVoiceRoster() {
+  let roster = document.getElementById('voice-roster');
+  if (!roster) {
+    roster = document.createElement('div');
+    roster.id = 'voice-roster';
+    roster.className = 'voice-roster';
+    const bar = document.querySelector('.reaction-bar');
+    bar.parentNode.insertBefore(roster, bar.nextSibling);
+  }
+  const speakers = Object.keys(voiceSpeakerIds);
+  roster.hidden = speakers.length === 0 && !voiceEnabled;
+  roster.innerHTML = speakers.map(uid => {
+    const name = roomMemberNames[uid] || (uid === currentUser.uid ? (currentProfile.displayName || 'Tôi') : '...');
+    const me = uid === currentUser.uid ? ' me' : '';
+    return `<div class="voice-chip${me}" id="${uid === currentUser.uid ? 'voice-roster-me' : ''}"><span class="voice-dot"></span>${escapeHtml(name)}</div>`;
+  }).join('');
+}
+// ===================== END VOICE CALL =====================
+
 function cleanupRoom() {
   stopTyping();
   roomListeners.forEach(unsubscribe => unsubscribe());
@@ -1456,6 +1731,7 @@ function cleanupRoom() {
     remove(ref(database, `rooms/${currentRoomCode}/members/${currentUser.uid}`));
     remove(ref(database, `rooms/${currentRoomCode}/typing/${currentUser.uid}`));
   }
+  voiceLeave();
   typingSnapshot = null;
   clearTimeout(typingExpiryTimer);
   renderTypingIndicators();
@@ -2305,6 +2581,13 @@ document.addEventListener('click',event => {
 });
 
 const reactionPicker = document.getElementById('reaction-picker');
+const voiceToggleButton = document.getElementById('voice-toggle');
+voiceToggleButton.onclick = () => voiceToggle();
+voiceToggleButton.oncontextmenu = event => {
+  event.preventDefault();
+  if (voiceEnabled) voiceToggleMute();
+};
+window.updateVoiceButton = updateVoiceButton;
 const reactionPickerButton = document.getElementById('reaction-picker-button');
 reactionPickerButton.onclick = () => {
   reactionPicker.hidden = !reactionPicker.hidden;
