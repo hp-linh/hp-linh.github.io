@@ -59,6 +59,7 @@ let pendingJoinCode = null;
 let autoJoinAttempted = false;
 let currentMedia = null;
 let isApplyingRemote = false;
+let hlsTransitionRecovery = null;
 let syncTimer = null;
 let activityTimer = null;
 let playbackNoticeClockTimer = null;
@@ -254,6 +255,9 @@ const englishTranslations = {
   'Tự động':'Automatic',
   'Tắt (ngày thường)':'Off (regular appearance)',
   'Xem trước sự kiện':'Event previews',
+  'Thử khôi phục âm thanh HLS khi chuyển đoạn':'Try HLS audio recovery at transitions',
+  'Chỉ áp dụng trên trình duyệt này; video có thể khựng khi chuyển đoạn.':'Only applies in this browser; playback may pause briefly at transitions.',
+  'Không thể khôi phục video. Hãy tải lại trang.':'Could not recover the video. Please reload the page.',
   'Giáng sinh':'Christmas',
   'Đếm ngược năm mới dương lịch':'New Year Countdown',
   'Chào năm mới dương lịch':'New Year Celebration',
@@ -680,6 +684,10 @@ applyFullscreenChatSize(
 );
 
 const settingsModal = document.getElementById('settings-modal');
+const hlsRecoveryPreferenceKey = 'rap-dem-hls-transition-recovery';
+const hlsRecoverySetting = document.getElementById('settings-hls-recovery');
+hlsRecoverySetting.checked = localStorage.getItem(hlsRecoveryPreferenceKey) === 'true';
+hlsRecoverySetting.onchange = () => localStorage.setItem(hlsRecoveryPreferenceKey,String(hlsRecoverySetting.checked));
 function openSettingsModal() {
   settingsModal.classList.add('open');
   chatSizeSelect.focus();
@@ -4377,6 +4385,7 @@ function parseMedia(url) {
 }
 
 function loadMedia(media,send = true) {
+  cancelHlsTransitionRecovery();
   currentMedia = media;
   mediaTitleMilestone = 0;
   mediaTitleMilestoneMedia = null;
@@ -4392,6 +4401,7 @@ function loadMedia(media,send = true) {
 }
 
 function clearMediaPlayer() {
+  cancelHlsTransitionRecovery();
   const wasApplyingRemote = isApplyingRemote;
   isApplyingRemote = true;
   currentMedia = null;
@@ -4417,6 +4427,7 @@ function clearMediaPlayer() {
   video.onplay = null;
   video.onpause = null;
   video.onseeked = null;
+  video.onseeking = null;
   video.onended = null;
   video.onerror = null;
   video.pause();
@@ -4466,10 +4477,56 @@ function onYouTubeStateChange(event) {
   }
 }
 
+function cancelHlsTransitionRecovery() {
+  const recovery = hlsTransitionRecovery;
+  if (!recovery) return null;
+  hlsTransitionRecovery = null;
+  clearTimeout(recovery.timer);
+  recovery.video.removeEventListener('loadedmetadata',recovery.onMetadata);
+  recovery.video.removeEventListener('playing',recovery.onPlaying);
+  recovery.hls.config.startPosition = recovery.startPosition;
+  return recovery.pendingSync;
+}
+
+function recoverHlsTransition(hls,video) {
+  const position = video.currentTime;
+  const recovery = { hls,video,startPosition:hls.config.startPosition,pendingSync:null,timer:null,onMetadata:null,onPlaying:null };
+  hlsTransitionRecovery = recovery;
+  const finish = error => {
+    if (hlsTransitionRecovery !== recovery) return;
+    const pendingSync = cancelHlsTransitionRecovery();
+    if (error) {
+      console.error('Không thể khôi phục video HLS tại điểm chuyển.',error);
+      toast('Không thể khôi phục video. Hãy tải lại trang.');
+    }
+    if (pendingSync) applySync(pendingSync);
+  };
+  recovery.onMetadata = () => {
+    if (hlsTransitionRecovery !== recovery) return;
+    try {
+      video.currentTime = position;
+      video.play().catch(finish);
+    } catch (error) {
+      finish(error);
+    }
+  };
+  recovery.onPlaying = () => finish();
+  video.addEventListener('loadedmetadata',recovery.onMetadata,{ once:true });
+  video.addEventListener('playing',recovery.onPlaying,{ once:true });
+  recovery.timer = setTimeout(() => finish(new Error('HLS recovery timed out')),20000);
+  try {
+    hls.config.startPosition = position;
+    hls.recoverMediaError();
+  } catch (error) {
+    finish(error);
+  }
+}
+
 function loadHLS(url) {
   document.getElementById('player').style.display = 'none';
   const video = document.getElementById('hls-video');
   video.onerror = null;
+  video.onseeking = null;
   video.style.display = 'block';
   video.volume = fullscreenVolume;
   video.muted = fullscreenVolume <= 0;
@@ -4483,6 +4540,28 @@ function loadHLS(url) {
   if (window.hls) window.hls.destroy();
   if (window.Hls && Hls.isSupported()) {
     window.hls = new Hls({enableWorker:true});
+    const hls = window.hls;
+    let previousContinuity = null;
+    let lastRecoveryAt = -Infinity;
+    video.onseeking = () => { if (!hlsTransitionRecovery) previousContinuity = null; };
+    hls.on(Hls.Events.FRAG_CHANGED,(event,data) => {
+      if (window.hls !== hls || currentMedia?.type !== 'hls') return;
+      const frag = data.frag;
+      if (!frag || !Number.isFinite(frag.cc)) return;
+      const previous = previousContinuity;
+      previousContinuity = frag.cc;
+      if (!hlsRecoverySetting.checked || hlsTransitionRecovery || previous === null || previous === frag.cc ||
+          video.seeking || video.paused || !Number.isFinite(frag.start) ||
+          Math.abs(video.currentTime - frag.start) > 1.5 || Date.now() - lastRecoveryAt < 30000) return;
+      setTimeout(() => {
+        if (window.hls !== hls || currentMedia?.type !== 'hls' || !hlsRecoverySetting.checked ||
+            hlsTransitionRecovery || previousContinuity !== frag.cc || video.seeking || video.paused ||
+            video.currentTime < frag.start || video.currentTime - frag.start > 1.5 ||
+            Date.now() - lastRecoveryAt < 30000) return;
+        lastRecoveryAt = Date.now();
+        recoverHlsTransition(hls,video);
+      },Math.max(0,(frag.start - video.currentTime) * 1000) + 50);
+    });
     window.hls.loadSource(url);
     window.hls.attachMedia(video);
     window.hls.on(Hls.Events.ERROR,(event,data) => {
@@ -4502,9 +4581,9 @@ function loadHLS(url) {
     toast('Trình duyệt không hỗ trợ M3U8');
     if (playlistAutoPlay) skipFailedPlaylistItem();
   }
-  video.onplay = () => { if (!isApplyingRemote) broadcastSync('play'); };
-  video.onpause = () => { if (!isApplyingRemote) broadcastSync('pause'); };
-  video.onseeked = () => { if (!isApplyingRemote) scheduleSync(); };
+  video.onplay = () => { if (!isApplyingRemote && !hlsTransitionRecovery) broadcastSync('play'); };
+  video.onpause = () => { if (!isApplyingRemote && !hlsTransitionRecovery) broadcastSync('pause'); };
+  video.onseeked = () => { if (!isApplyingRemote && !hlsTransitionRecovery) scheduleSync(); };
   video.onended = () => { if (playlistAutoPlay) playPlaylistNext(true); };
 }
 
@@ -4549,6 +4628,10 @@ function broadcastSync(action = 'seek') {
 
 function applySync(message) {
   if (!currentMedia || message.mediaType !== currentMedia.type) return;
+  if (hlsTransitionRecovery) {
+    hlsTransitionRecovery.pendingSync = message;
+    return;
+  }
   if (message.action && message.actorName && message.updatedAt && Date.now() - message.updatedAt < 5000) {
     if (message.action === 'pause') {
       playbackWasPaused = true;

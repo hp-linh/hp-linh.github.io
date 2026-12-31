@@ -714,6 +714,11 @@
         <div class="field"><label for="settings-chat-size">Cỡ chữ</label><select id="settings-chat-size" class="settings-select"><option value="13">13px</option><option value="15">15px</option><option value="17">17px</option><option value="19">19px</option></select></div>
       </div>
       <div class="settings-section">
+        <h4 class="settings-section-title">Video</h4>
+        <label class="settings-toggle"><input id="settings-hls-recovery" type="checkbox"><span>Thử khôi phục âm thanh HLS khi chuyển đoạn</span></label>
+        <p class="profile-section-hint">Chỉ áp dụng trên trình duyệt này; video có thể khựng khi chuyển đoạn.</p>
+      </div>
+      <div class="settings-section">
         <h4 class="settings-section-title">Toàn màn hình</h4>
         <div class="field"><label for="settings-fullscreen-chat-size">Cỡ chữ ô chat</label><select id="settings-fullscreen-chat-size" class="settings-select"><option value="13">13px</option><option value="15">15px</option><option value="17">17px</option><option value="19">19px</option></select></div>
         <label class="settings-toggle"><input id="settings-fullscreen-chat-always-visible" type="checkbox"><span>Hiển thị ô chat</span></label>
@@ -738,7 +743,7 @@
   </script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <script type="module" src="./app.js?v=voice47"></script>
+  <script type="module" src="./app.js?v=voice47-hls-recovery"></script>
   <!--
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
