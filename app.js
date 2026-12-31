@@ -1848,13 +1848,15 @@ function voiceConnectToExistingSpeakers() {
 function voiceWatchSpeakers() {
   // called on room enter — watch both speakers and listeners; everyone dials everyone
   const participantsRef = ref(database, `rooms/${currentRoomCode}/voice`);
+  const previousTabs = {};   // uid -> tab id last seen in their registration
   const unsub = onValue(participantsRef, snapshot => {
     const previousSpeakers = { ...voiceSpeakerIds };
     const previousListeners = { ...voiceListenerIds };
+    const newTabs = {};
     voiceSpeakerIds = {};
-    snapshot.child('speakers').forEach(child => { voiceSpeakerIds[child.key] = true; });
+    snapshot.child('speakers').forEach(child => { voiceSpeakerIds[child.key] = true; newTabs[child.key] = (child.val()||{}).tab || null; });
     voiceListenerIds = {};
-    snapshot.child('listeners').forEach(child => { voiceListenerIds[child.key] = true; });
+    snapshot.child('listeners').forEach(child => { voiceListenerIds[child.key] = true; newTabs[child.key] = (child.val()||{}).tab || null; });
     const speakersChanged = JSON.stringify(Object.keys(previousSpeakers).sort()) !== JSON.stringify(Object.keys(voiceSpeakerIds).sort());
     const listenersChanged = JSON.stringify(Object.keys(previousListeners).sort()) !== JSON.stringify(Object.keys(voiceListenerIds).sort());
     if (speakersChanged || listenersChanged) {
@@ -1869,6 +1871,16 @@ function voiceWatchSpeakers() {
         voiceClosePeer(uid);
       }
     });
+    // same uid but NEW tab id (ghost tab replaced by a fresh one): the old
+    // peer object is tied to the dead tab's session — rebuild it
+    Object.keys(newTabs).forEach(uid => {
+      if (uid !== currentUser.uid && previousTabs[uid] && newTabs[uid] && previousTabs[uid] !== newTabs[uid] && voicePeers[uid]) {
+        _vlog('peer re-registered from a new tab — rebuilding connection', uid.slice(0,6));
+        voiceClosePeer(uid);
+        if (voiceEnabled) voiceConnectToSpeaker(uid);
+      }
+    });
+    Object.keys(newTabs).forEach(uid => { previousTabs[uid] = newTabs[uid]; });
     if (voiceEnabled) {
       Object.keys(voiceSpeakerIds).forEach(uid => { if (!previousSpeakers[uid] && !previousListeners[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
       Object.keys(voiceListenerIds).forEach(uid => { if (!previousSpeakers[uid] && !previousListeners[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
