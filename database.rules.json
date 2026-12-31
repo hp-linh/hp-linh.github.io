@@ -56,6 +56,11 @@
         ".write": "auth != null && root.child('users/' + auth.uid + '/role').val() == 'admin'"
       }
     },
+    "voiceDebug": {
+      ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
+      ".write": "auth != null && root.child('users/' + auth.uid + '/role').val() == 'admin'",
+      ".validate": "newData.isBoolean()"
+    },
     "rooms": {
       "$room": {
         ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (root.child('users/' + auth.uid + '/role').val() == 'admin' || !data.exists() || (root.child('users/' + auth.uid + '/role').val() != 'moderator' && data.child('meta/creatorUid').val() == auth.uid))",
@@ -122,11 +127,6 @@
               ".write": "auth != null && auth.uid == $uid && root.child('users/' + auth.uid + '/approved').val() == true",
               ".validate": "newData.hasChildren(['muted']) && newData.child('muted').val() == true || newData.child('muted').val() == false"
             }
-          },
-          "debug": {
-            ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
-            ".write": "auth != null && root.child('users/' + auth.uid + '/role').val() == 'admin'",
-            ".validate": "newData.isBoolean()"
           }
         },
         "voiceSignal": {

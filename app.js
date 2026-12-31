@@ -1076,6 +1076,10 @@ function authMessage(error) {
 onAuthStateChanged(auth, user => {
   if (profileUnsubscribe) profileUnsubscribe();
   currentUser = user;
+  // admin voice-debug switch (global node, read-only for non-admins)
+  if (user) {
+    onValue(ref(database, 'voiceDebug'), snap => { voiceDebug = snap.val() === true; }, () => {});
+  }
   if (!user) {
     currentProfile = null;
     fullscreenChatPreferenceInitialized = false;
@@ -1111,17 +1115,14 @@ onAuthStateChanged(auth, user => {
     const voiceDebugControl = document.getElementById('admin-voice-debug-control');
     const voiceDebugToggle = document.getElementById('admin-voice-debug');
     if (voiceDebugControl && voiceDebugToggle) {
-      // per-room switch — only meaningful inside a room
-      voiceDebugControl.hidden = profile.role !== 'admin' || !currentRoomCode;
-      if (currentRoomCode) {
-        voiceDebugToggle.checked = voiceDebug;
-        if (!voiceDebugToggle.dataset.bound) {
-          voiceDebugToggle.dataset.bound = '1';
-          voiceDebugToggle.addEventListener('change', () => {
-            if (currentProfile?.role !== 'admin' || !currentRoomCode) return;
-            set(ref(database, `rooms/${currentRoomCode}/voice/debug`), voiceDebugToggle.checked).catch(e => toast('Không lưu được: ' + (e.message||e)));
-          });
-        }
+      voiceDebugControl.hidden = profile.role !== 'admin';
+      voiceDebugToggle.checked = voiceDebug;
+      if (!voiceDebugToggle.dataset.bound) {
+        voiceDebugToggle.dataset.bound = '1';
+        voiceDebugToggle.addEventListener('change', () => {
+          if (currentProfile?.role !== 'admin') return;
+          set(ref(database, 'voiceDebug'), voiceDebugToggle.checked).catch(e => toast('Không lưu được: ' + (e.message||e)));
+        });
       }
     }
     if (typeof updateVoiceButton === 'function') setTimeout(updateVoiceButton,0);
@@ -1509,7 +1510,7 @@ let voiceSessionId = null;
 let voicePeerSessions = {};
 // uid -> boolean: remote users' mute state (from voice/state node)
 let voiceRemoteMuted = {};
-// admin switch (rooms/{code}/voice/debug) — when true, all users see "Copy log"
+// admin switch (global /voiceDebug node) — when true, all users see "Copy log"
 // in the voice menu and the "Voice lỗi" debug chip; when false/absent, hidden
 let voiceDebug = false;
 // unique per tab/page load — used to detect and evict ghost tabs sharing our uid
@@ -1964,7 +1965,6 @@ function voiceWatchSpeakers() {
     const newTabs = {};
     const newSessions = {};
     voiceSpeakerIds = {};
-    voiceDebug = !!(snapshot.val()||{}).debug;
     snapshot.child('speakers').forEach(child => { voiceSpeakerIds[child.key] = true; newTabs[child.key] = (child.val()||{}).tab || null; newSessions[child.key] = (child.val()||{}).sid || null; });
     voiceListenerIds = {};
     snapshot.child('listeners').forEach(child => { voiceListenerIds[child.key] = true; newTabs[child.key] = (child.val()||{}).tab || null; newSessions[child.key] = (child.val()||{}).sid || null; });
