@@ -1482,6 +1482,8 @@ let voiceSignalRef = null;
 let voiceSignalUnsub = null;
 let voiceSpeakingUnsubs = [];
 let voiceAnalyserTimer = null;
+// unique per tab/page load — used to detect and evict ghost tabs sharing our uid
+const VOICE_TAB_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 
 function voiceSupported() {
   return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.RTCPeerConnection);
@@ -1601,13 +1603,16 @@ async function voiceToggle(mode = 'auto') {
     voiceEnabled = true;
     if (voiceLocalStream) {
       _vlog('joined as SPEAKER, participants:', voiceSpeakerCount());
-      await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', joinedAt: serverTimestamp() });
+      await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', tab: VOICE_TAB_ID, joinedAt: serverTimestamp() });
       onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
     } else {
       _vlog('joined as LISTENER, participants:', voiceSpeakerCount());
-      await set(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`), { name: currentProfile.displayName || 'Người nghe', joinedAt: serverTimestamp() });
+      await set(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`), { name: currentProfile.displayName || 'Người nghe', tab: VOICE_TAB_ID, joinedAt: serverTimestamp() });
       onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`)).remove();
     }
+    // tab takeover: watch our own registration — if a NEWER tab takes over our
+    // uid, this (ghost) tab leaves voice immediately
+    voiceWatchOwnRegistration();
     await voiceStartSignalListener();
     voiceConnectToExistingSpeakers();
     voiceStartAnalyser();
@@ -1871,6 +1876,21 @@ function voiceWatchSpeakers() {
     renderVoiceRoster();
   });
   roomListeners.push(unsub);
+}
+
+let voiceOwnRegUnsub = null;
+function voiceWatchOwnRegistration() {
+  if (voiceOwnRegUnsub) { try { voiceOwnRegUnsub(); } catch(e){} voiceOwnRegUnsub = null; }
+  const regRef = ref(database, `rooms/${currentRoomCode}/voice`);
+  voiceOwnRegUnsub = onValue(regRef, snapshot => {
+    if (!voiceEnabled) return;
+    const mine = snapshot.child('speakers/' + currentUser.uid).val() || snapshot.child('listeners/' + currentUser.uid).val();
+    if (mine && mine.tab && mine.tab !== VOICE_TAB_ID) {
+      _vlog('another tab took over our voice slot — leaving');
+      voiceLeave();
+    }
+  });
+  roomListeners.push(voiceOwnRegUnsub);
 }
 
 function voiceStartAnalyser() {
