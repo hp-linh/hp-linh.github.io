@@ -1520,7 +1520,8 @@ function updateVoiceButton() {
     : (amSpeaker
         ? (voiceMuted ? 'Bật mic (giữ/chuột phải)' : 'Tắt mic (giữ/chuột phải)')
         : (voiceMyVip() ? 'Đang nghe — giữ/chuột phải để mở mic, chạm để thoát' : 'Đang nghe — chạm để thoát'));
-  btn.innerHTML = !voiceEnabled ? '🎙' : (amSpeaker ? (voiceMuted ? '🔇' : '🎙') : '👂');
+  btn.innerHTML = !voiceEnabled ? '🎙' : (amSpeaker ? '🎙' : '🎙');
+  btn.classList.toggle('mic-off', amSpeaker && voiceMuted);
 }
 
 function voiceSpeakerCount() { return Object.keys(voiceSpeakerIds).length; }
@@ -1835,9 +1836,10 @@ async function voiceStartSignalListener() {
   // backlog cutoff via push-key ordering: RTDB push keys sort chronologically
   // by SERVER time — no device clock involved. Any message with a key older
   // than this marker was written before we (re)started listening = dead
-  // session backlog.
+  // session backlog. We attach the listener IMMEDIATELY (no pre-delete):
+  // deleting first raced with an incoming offer — the offer got wiped along
+  // with the backlog and the session waited for it forever.
   voiceInboxMarker = push(signalRef).key;
-  await remove(signalRef).catch(()=>{});
   voiceSignalUnsub = onChildAdded(signalRef, async snapshot => {
     const raw = snapshot.val() || {};
     _vlog('signal received', { from: raw.from, v: raw.v, type: (raw.payload||'').slice(0,20) });
