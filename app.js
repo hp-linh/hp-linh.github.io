@@ -1485,6 +1485,8 @@ let voiceAnalyserTimer = null;
 // uid -> tab id currently registered in RTDB (maintained by voiceWatchSpeakers);
 // signals from a different tab of the same uid are ghost-tab noise — dropped
 let voicePeerTabs = {};
+// push-key marker: messages with keys below this are backlog from dead sessions
+let voiceInboxMarker = null;
 // unique per tab/page load — used to detect and evict ghost tabs sharing our uid
 const VOICE_TAB_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 // version derived from the ?v= query on our own script tag — can never drift
@@ -1830,15 +1832,24 @@ async function voiceStartSignalListener() {
   if (voiceSignalUnsub) { voiceSignalUnsub(); voiceSignalUnsub = null; }
   const signalRef = ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}`);
   voiceSignalRef = signalRef;
-  // clear queued (stale session) messages BEFORE attaching, and wait for the
-  // delete to land server-side — no wall-clock staleness check (device clock
-  // skew made it drop fresh signals)
+  // backlog cutoff via push-key ordering: RTDB push keys sort chronologically
+  // by SERVER time — no device clock involved. Any message with a key older
+  // than this marker was written before we (re)started listening = dead
+  // session backlog.
+  voiceInboxMarker = push(signalRef).key;
   await remove(signalRef).catch(()=>{});
   voiceSignalUnsub = onChildAdded(signalRef, async snapshot => {
     const raw = snapshot.val() || {};
     _vlog('signal received', { from: raw.from, v: raw.v, type: (raw.payload||'').slice(0,20) });
     const msg = snapshot.val();
     if (!msg || msg.from === currentUser.uid) return;
+    // backlog filter: push keys sort by server time — any key older than our
+    // session marker was queued before this session started = dead session
+    if (voiceInboxMarker && snapshot.key < voiceInboxMarker) {
+      _vlog('drop BACKLOG signal from', msg.from.slice(0,6), '(dead session)');
+      remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${snapshot.key}`));
+      return;
+    }
     // ghost-tab filter: signals MUST carry the sender's tab id AND match the
     // tab currently registered in RTDB. Missing tab = old-code tab (ghost) —
     // its signals are poison (competing answers corrupt the real session).
