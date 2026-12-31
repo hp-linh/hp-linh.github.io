@@ -1484,6 +1484,7 @@ let voiceSpeakingUnsubs = [];
 let voiceAnalyserTimer = null;
 // unique per tab/page load — used to detect and evict ghost tabs sharing our uid
 const VOICE_TAB_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
+const VOICE_VERSION = 21;
 
 function voiceSupported() {
   return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.RTCPeerConnection);
@@ -1517,7 +1518,7 @@ function voiceShowJoinMenu() {
   menu.id = 'voice-menu';
   menu.className = 'voice-menu';
   const isVip = voiceMyVip();
-  menu.innerHTML = '<div style="padding:4px 10px 2px;font-size:10px;color:#8b8f9c;letter-spacing:.5px;">VOICE v9</div>' + (isVip
+  menu.innerHTML = '<div style="padding:4px 10px 2px;font-size:10px;color:#8b8f9c;letter-spacing:.5px;">VOICE v' + VOICE_VERSION + '</div>' + (isVip
     ? `<button class="voice-menu-item" data-act="speak"><span>🎙</span>Nói (bật mic)</button>
     <button class="voice-menu-item" data-act="listen"><span>👂</span>Chỉ nghe</button>`
     : `<button class="voice-menu-item" data-act="listen"><span>👂</span>Nghe voice call</button>`);
@@ -1797,7 +1798,6 @@ function voiceFallbackCopy(text, done) {
   ta.remove();
   done();
 }
-const VOICE_VERSION = 14;
 function voiceSendSignal(toUid, payload) {
   _vlog('send ->', toUid, payload.type);
   if (!currentRoomCode || !currentUser) return;
