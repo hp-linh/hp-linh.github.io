@@ -145,6 +145,7 @@
     .online-user { position:relative; }
     .voice-badge { position:absolute; right:-4px; bottom:-3px; width:16px; height:16px; display:grid; place-items:center; border-radius:50%; background:#171922; border:1px solid var(--line); font-size:9px; line-height:1; z-index:2; }
     .voice-badge.muted { border-color:#e85d75; }
+    .voice-badge.muted::after { content:""; position:absolute; inset:2px; background:linear-gradient(to top right, transparent 46%, #e85d75 46%, #e85d75 54%, transparent 54%); border-radius:50%; }
     .player-controls { position:relative; z-index:2; height:58px; flex:none; display:flex; align-items:center; gap:10px; }
     .now-playing { min-width:0; flex:1; }
     .eyebrow { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.12em; font-weight:700; }
@@ -731,7 +732,7 @@
   </script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <script type="module" src="./app.js?v=voice32"></script>
+  <script type="module" src="./app.js?v=voice36"></script>
   <!--
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";

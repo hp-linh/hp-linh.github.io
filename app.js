@@ -130,6 +130,7 @@ const chatFontFamilies = {
   mono: '"Courier New",monospace'
 };
 const englishTranslations = {
+  'Đàm thoại':'Talk',
   'Ngôn ngữ':'Language',
   'Cài đặt':'Settings',
   'Giao diện':'Appearance',
@@ -1488,6 +1489,8 @@ let voiceAnalyserTimer = null;
 let voicePeerTabs = {};
 // push-key marker: messages with keys below this are backlog from dead sessions
 let voiceInboxMarker = null;
+// uid -> boolean: remote users' mute state (from voice/state node)
+let voiceRemoteMuted = {};
 // unique per tab/page load — used to detect and evict ghost tabs sharing our uid
 const VOICE_TAB_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 // version derived from the ?v= query on our own script tag — can never drift
@@ -1534,9 +1537,10 @@ function voiceShowJoinMenu() {
   menu.id = 'voice-menu';
   menu.className = 'voice-menu';
   const isVip = voiceMyVip();
+  // VIP sees only "Đàm thoại" — if mic slots are full they join muted (still
+  // hear everything, can unmute when a slot frees up). No separate listen mode.
   menu.innerHTML = '<div style="padding:4px 10px 2px;font-size:10px;color:#8b8f9c;letter-spacing:.5px;">VOICE v' + VOICE_VERSION + '</div>' + (isVip
-    ? `<button class="voice-menu-item" data-act="speak"><span>🎙</span>Nói (bật mic)</button>
-    <button class="voice-menu-item" data-act="listen"><span>👂</span>Chỉ nghe</button>`
+    ? `<button class="voice-menu-item" data-act="speak"><span>🎙</span>Đàm thoại</button>`
     : `<button class="voice-menu-item" data-act="listen"><span>👂</span>Nghe voice call</button>`);
   menu.querySelectorAll('.voice-menu-item').forEach(btn => {
     btn.onclick = () => {
@@ -1598,16 +1602,23 @@ async function voiceToggle(mode = 'auto') {
     if (wantSpeak) {
       const count = voiceSpeakerCount();
       if (count >= VOICE_MAX_SPEAKERS && !voiceSpeakerIds[currentUser.uid]) {
-        // mic slots full — fall back to listen-only instead of blocking
-        toast(`Đã đủ ${VOICE_MAX_SPEAKERS} mic — bạn vào ở chế độ nghe`);
-        voiceLocalStream = null;
-        voiceMuted = true;
+        // mic slots full — join muted (still registered as speaker so the
+        // listen→speak transition bug can't happen; unmute when a slot frees)
+        toast(`Đã đủ ${VOICE_MAX_SPEAKERS} mic — bạn vào với mic tắt, nghe vẫn bình thường`);
+        try {
+          voiceLocalStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
+          voiceMuted = true;
+          voiceLocalStream.getAudioTracks().forEach(t => { t.enabled = false; });
+        } catch (e) {
+          voiceLocalStream = null;
+          voiceMuted = true;
+        }
       } else {
         try {
           voiceLocalStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
           voiceMuted = false;
         } catch (e) {
-          // mic denied → listen-only
+          // mic denied → join as muted speaker without stream
           voiceLocalStream = null;
           voiceMuted = true;
         }
@@ -1619,17 +1630,23 @@ async function voiceToggle(mode = 'auto') {
     }
     voiceEnabled = true;
     if (voiceLocalStream) {
-      _vlog('joined as SPEAKER, participants:', voiceSpeakerCount());
-      await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', tab: VOICE_TAB_ID, joinedAt: serverTimestamp() });
-      onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
+      _vlog('joined as SPEAKER (muted:' + voiceMuted + '), participants:', voiceSpeakerCount());
     } else {
-      _vlog('joined as LISTENER, participants:', voiceSpeakerCount());
-      await set(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`), { name: currentProfile.displayName || 'Người nghe', tab: VOICE_TAB_ID, joinedAt: serverTimestamp() });
-      onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`)).remove();
+      _vlog('joined without mic (muted), participants:', voiceSpeakerCount());
     }
+    // VIPs always register as speakers (even muted/no-mic) — listeners are
+    // reserved for non-VIPs, avoiding the listen→speak transition bug entirely
+    await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', tab: VOICE_TAB_ID, joinedAt: serverTimestamp() });
+    onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
     // tab takeover: watch our own registration — if a NEWER tab takes over our
     // uid, this (ghost) tab leaves voice immediately
     voiceWatchOwnRegistration();
+    // watch everyone's mute state for remote badges
+    roomListeners.push(onValue(ref(database, `rooms/${currentRoomCode}/voice/state`), snap => {
+      voiceRemoteMuted = {};
+      snap.forEach(child => { voiceRemoteMuted[child.key] = !!(child.val()||{}).muted; });
+      voiceRenderSpeakingState();
+    }));
     await voiceStartSignalListener();
     voiceConnectToExistingSpeakers();
     voiceStartAnalyser();
@@ -1645,14 +1662,15 @@ function voiceToggleMute() {
   if (voiceLocalStream) {
     voiceMuted = !voiceMuted;
     voiceLocalStream.getAudioTracks().forEach(t => { t.enabled = !voiceMuted; });
+    // broadcast mute state so other users' badges update
+    set(ref(database, `rooms/${currentRoomCode}/voice/state/${currentUser.uid}`), { muted: voiceMuted }).catch(()=>{});
   } else if (voiceMyVip()) {
-    // listen-only VIP: try to claim a mic slot
-    if (voiceSpeakerCount() >= VOICE_MAX_SPEAKERS) return toast(`Đã đủ ${VOICE_MAX_SPEAKERS} mic`);
+    // VIP without a stream (mic denied or track lost): try to acquire one
+    if (voiceSpeakerCount() >= VOICE_MAX_SPEAKERS && !voiceSpeakerIds[currentUser.uid]) return toast(`Đã đủ ${VOICE_MAX_SPEAKERS} mic`);
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } }).then(async stream => {
       voiceLocalStream = stream;
       voiceMuted = false;
-      await set(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`), null);
-      await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', joinedAt: serverTimestamp() });
+      await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', tab: VOICE_TAB_ID, joinedAt: serverTimestamp() });
       onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
       // renegotiate: add mic track to existing peers
       Object.values(voicePeers).forEach(p => {
@@ -1681,6 +1699,7 @@ function voiceLeave() {
   if (currentRoomCode && currentUser) {
     remove(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`));
     remove(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`));
+    remove(ref(database, `rooms/${currentRoomCode}/voice/state/${currentUser.uid}`));
     remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}`));
   }
   voiceSpeakerIds = {};
@@ -2015,19 +2034,19 @@ function voiceRenderSpeakingState() {
     const uid = el.dataset.uid;
     const speaking = (uid === currentUser.uid) ? voiceSpeakingSelf : !!(voicePeers[uid] && voicePeers[uid].speaking);
     el.classList.toggle('speaking', !!speaking);
-    // badge: mic (muted variant) for speakers, ear for listeners
+    // badge: mic (muted variant) for speakers, ear for listen-only (non-VIP)
     let badge = el.querySelector('.voice-badge');
     const inVoice = (uid === currentUser.uid) ? voiceEnabled : !!(voiceSpeakerIds[uid] || voiceListenerIds[uid]);
-    const isSpeaker = (uid === currentUser.uid) ? (!!voiceLocalStream) : !!voiceSpeakerIds[uid];
-    const isMuted = (uid === currentUser.uid) ? (voiceMuted || !voiceLocalStream) : false;
+    const isSpeaker = (uid === currentUser.uid) ? (voiceEnabled && voiceMyVip()) : !!voiceSpeakerIds[uid];
+    const isMuted = (uid === currentUser.uid) ? (voiceMuted || !voiceLocalStream) : !!voiceRemoteMuted[uid];
     if (!inVoice) { if (badge) badge.remove(); return; }
     if (!badge) {
       badge = document.createElement('span');
       badge.className = 'voice-badge';
       el.appendChild(badge);
     }
-    badge.textContent = isSpeaker ? (isMuted ? '🔇' : '🎙') : '👂';
-    badge.classList.toggle('muted', isMuted);
+    badge.textContent = isSpeaker ? '🎙' : '👂';
+    badge.classList.toggle('muted', isSpeaker && isMuted);
   });
 }
 

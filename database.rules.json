@@ -117,9 +117,10 @@
             }
           },
           "state": {
+            ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
             "$uid": {
-              ".read": "auth != null && auth.uid == $uid",
-              ".write": "auth != null && auth.uid == $uid && root.child('users/' + auth.uid + '/approved').val() == true && root.child('users/' + auth.uid + '/vip').val() == true"
+              ".write": "auth != null && auth.uid == $uid && root.child('users/' + auth.uid + '/approved').val() == true",
+              ".validate": "newData.hasChildren(['muted']) && newData.child('muted').val() == true || newData.child('muted').val() == false"
             }
           }
         },
