@@ -1743,6 +1743,7 @@ function voiceLeave() {
 function voiceClosePeer(uid) {
   const p = voicePeers[uid];
   if (!p) return;
+  if (p.watchdog) { clearTimeout(p.watchdog); p.watchdog = null; }
   try { p.pc.close(); } catch(e){}
   if (p.audioEl) { p.audioEl.srcObject = null; p.audioEl.remove(); }
   delete voicePeers[uid];
@@ -1757,7 +1758,7 @@ function voiceEnsurePeer(uid, polite) {
     } else return existing;
   }
   const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-  const p = { pc, audioEl: null, stream: null, pendingCandidates: [], polite: !!polite, canOffer: !polite, makingOffer: false, ignoreOffer: false };
+  const p = { pc, audioEl: null, stream: null, pendingCandidates: [], polite: !!polite, canOffer: !polite, makingOffer: false, ignoreOffer: false, born: Date.now() };
   voicePeers[uid] = p;
   if (voiceLocalStream) {
     voiceLocalStream.getTracks().forEach(t => pc.addTrack(t, voiceLocalStream));
@@ -1804,6 +1805,17 @@ function voiceEnsurePeer(uid, polite) {
       if (voiceEnabled && (voiceSpeakerIds[uid] || voiceListenerIds[uid])) voiceConnectToSpeaker(uid);
     }
   };
+  // watchdog: a peer stuck non-connected for 12s is a deadlock — discard and
+  // redial (covers lost answers, glare deadlocks, candidates never arriving)
+  p.watchdog = setTimeout(() => {
+    if (voicePeers[uid] !== p || !voiceEnabled) return;
+    const st = pc.connectionState;
+    if (st !== 'connected' && st !== 'closed') {
+      _vlog('watchdog: peer', uid.slice(0,6), 'stuck in', st, '— redialing');
+      voiceClosePeer(uid);
+      voiceConnectToSpeaker(uid);
+    }
+  }, 12000);
   pc.onnegotiationneeded = async () => {
     // only the deterministic initiator offers; receivers never offer, which
     // prevents offer-glare loops when both sides create peers simultaneously
@@ -1831,7 +1843,15 @@ async function voiceHandleSignal(fromUid, msg) {
     if (msg.type === 'offer') {
       const offerCollision = p.makingOffer || pc.signalingState !== 'stable';
       p.ignoreOffer = !p.polite && offerCollision;
-      if (p.ignoreOffer) return;
+      if (p.ignoreOffer) {
+        _vlog('impolite glare — ignoring offer from', fromUid.slice(0,6));
+        // re-assert our own offer so the other side doesn't wait forever
+        // (their answer to our earlier offer may have died with an old inbox)
+        if (pc.localDescription && pc.localDescription.type === 'offer') {
+          voiceSendSignal(fromUid, { type:'offer', sdp: pc.localDescription.sdp });
+        }
+        return;
+      }
       if (offerCollision) {
         const rollback = Promise.resolve(pc.setLocalDescription({ type:'rollback' }));
         await rollback.catch(()=>{});
