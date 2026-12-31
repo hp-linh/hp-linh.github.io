@@ -1914,6 +1914,17 @@ function voiceConnectToSpeaker(uid) {
     }
   } else {
     _vlog('peer', uid.slice(0,6), 'created as receiver');
+    // safety net: if the initiator never dials (mobile backgrounded, missed
+    // the rejoin event, dead peer on their side), take over negotiation after
+    // a grace period — perfect negotiation resolves the possible glare
+    setTimeout(() => {
+      if (voicePeers[uid] !== p || !voiceEnabled) return;
+      if (p.pc.connectionState === 'connected' || p.pc.connectionState === 'connecting') return;
+      if (p.pc.signalingState === 'stable' && !p.makingOffer) {
+        _vlog('initiator silent — taking over negotiation for', uid.slice(0,6));
+        p.pc.onnegotiationneeded();
+      }
+    }, 6000);
   }
 }
 
@@ -1929,6 +1940,7 @@ function voiceWatchSpeakers() {
   const unsub = onValue(participantsRef, snapshot => {
     const previousSpeakers = { ...voiceSpeakerIds };
     const previousListeners = { ...voiceListenerIds };
+    const previousSessions = { ...voicePeerSessions };
     const newTabs = {};
     const newSessions = {};
     voiceSpeakerIds = {};
@@ -1951,16 +1963,19 @@ function voiceWatchSpeakers() {
         voiceClosePeer(uid);
       }
     });
-    // same uid but NEW tab id (ghost tab replaced by a fresh one): the old
-    // peer object is tied to the dead tab's session — rebuild it
+    // same uid but NEW tab id OR NEW session id (left + rejoined in the same
+    // tab): the old peer object is tied to their dead session — rebuild it
     Object.keys(newTabs).forEach(uid => {
-      if (uid !== currentUser.uid && previousTabs[uid] && newTabs[uid] && previousTabs[uid] !== newTabs[uid] && voicePeers[uid]) {
-        _vlog('peer re-registered from a new tab — rebuilding connection', uid.slice(0,6));
+      if (uid === currentUser.uid) return;
+      const tabChanged = previousTabs[uid] && newTabs[uid] && previousTabs[uid] !== newTabs[uid];
+      const sidChanged = previousSessions[uid] && newSessions[uid] && previousSessions[uid] !== newSessions[uid];
+      if ((tabChanged || sidChanged) && voicePeers[uid]) {
+        _vlog('peer re-registered (' + (tabChanged ? 'new tab' : 'new session') + ') — rebuilding connection', uid.slice(0,6));
         voiceClosePeer(uid);
         if (voiceEnabled) voiceConnectToSpeaker(uid);
       }
     });
-    Object.keys(newTabs).forEach(uid => { previousTabs[uid] = newTabs[uid]; });
+    Object.keys(newTabs).forEach(uid => { previousTabs[uid] = newTabs[uid]; previousSessions[uid] = newSessions[uid]; });
     if (voiceEnabled) {
       Object.keys(voiceSpeakerIds).forEach(uid => { if (!previousSpeakers[uid] && !previousListeners[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
       Object.keys(voiceListenerIds).forEach(uid => { if (!previousSpeakers[uid] && !previousListeners[uid] && uid !== currentUser.uid) voiceConnectToSpeaker(uid); });
