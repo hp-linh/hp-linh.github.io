@@ -2009,13 +2009,7 @@ setInterval(() => {
 }, 4000);
 
 function voiceRenderSpeakingState() {
-  const me = document.getElementById('voice-roster-me');
-  if (me) me.classList.toggle('speaking', voiceSpeakingSelf);
-  Object.keys(voicePeers).forEach(uid => {
-    const chip = document.getElementById('voice-chip-' + uid);
-    if (chip) chip.classList.toggle('speaking', !!voicePeers[uid].speaking);
-  });
-  // online-users bar red border for speakers
+  // speaking state shown on the online-users bar (red border + pulse)
   document.querySelectorAll('.online-user').forEach(el => {
     const uid = el.dataset.uid;
     const speaking = (uid === currentUser.uid) ? voiceSpeakingSelf : !!(voicePeers[uid] && voicePeers[uid].speaking);
@@ -2024,26 +2018,10 @@ function voiceRenderSpeakingState() {
 }
 
 function renderVoiceRoster() {
-  let roster = document.getElementById('voice-roster');
-  if (!roster) {
-    roster = document.createElement('div');
-    roster.id = 'voice-roster';
-    roster.className = 'voice-roster';
-    // absolutely positioned above .player-controls (which is position:relative)
-    // — floats over the bottom of the video, takes no layout space, never
-    // clipped by the chat panel on mobile
-    const bar = document.querySelector('.player-controls');
-    if (bar) bar.appendChild(roster);
-  }
-  const speakers = Object.keys(voiceSpeakerIds);
-  const listeners = Object.keys(voiceListenerIds).filter(uid => !voiceSpeakerIds[uid]);
-  roster.hidden = speakers.length === 0 && listeners.length === 0 && !voiceEnabled;
-  const chip = (uid, icon) => {
-    const name = roomMemberNames[uid] || (uid === currentUser.uid ? (currentProfile.displayName || 'Tôi') : '...');
-    const me = uid === currentUser.uid ? ' me' : '';
-    return `<div class="voice-chip${me}" id="${uid === currentUser.uid ? 'voice-roster-me' : 'voice-chip-' + uid}"><span class="voice-dot"></span>${icon} ${escapeHtml(name)}</div>`;
-  };
-  roster.innerHTML = speakers.map(uid => chip(uid, '🎙')).join('') + listeners.map(uid => chip(uid, '👂')).join('');
+  // voice-roster removed: participant/speaking state is already shown on the
+  // online-users bar (red border + pulse). No floating chips over the video.
+  const roster = document.getElementById('voice-roster');
+  if (roster) roster.remove();
 }
 // ===================== END VOICE CALL =====================
 
