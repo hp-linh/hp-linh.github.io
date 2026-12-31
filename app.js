@@ -1108,6 +1108,22 @@ onAuthStateChanged(auth, user => {
     applyLanguage(profile.language === 'en' ? 'en' : 'vi');
     adminEventControl.hidden = profile.role !== 'admin';
     adminEventMode.value = getSeasonalPreviewMode();
+    const voiceDebugControl = document.getElementById('admin-voice-debug-control');
+    const voiceDebugToggle = document.getElementById('admin-voice-debug');
+    if (voiceDebugControl && voiceDebugToggle) {
+      // per-room switch — only meaningful inside a room
+      voiceDebugControl.hidden = profile.role !== 'admin' || !currentRoomCode;
+      if (currentRoomCode) {
+        voiceDebugToggle.checked = voiceDebug;
+        if (!voiceDebugToggle.dataset.bound) {
+          voiceDebugToggle.dataset.bound = '1';
+          voiceDebugToggle.addEventListener('change', () => {
+            if (currentProfile?.role !== 'admin' || !currentRoomCode) return;
+            set(ref(database, `rooms/${currentRoomCode}/voice/debug`), voiceDebugToggle.checked).catch(e => toast('Không lưu được: ' + (e.message||e)));
+          });
+        }
+      }
+    }
     if (typeof updateVoiceButton === 'function') setTimeout(updateVoiceButton,0);
     updateSeasonalBackground();
     if (profile.accountStatus === 'suspended') {
@@ -1493,6 +1509,9 @@ let voiceSessionId = null;
 let voicePeerSessions = {};
 // uid -> boolean: remote users' mute state (from voice/state node)
 let voiceRemoteMuted = {};
+// admin switch (rooms/{code}/voice/debug) — when true, all users see "Copy log"
+// in the voice menu and the "Voice lỗi" debug chip; when false/absent, hidden
+let voiceDebug = false;
 // unique per tab/page load — used to detect and evict ghost tabs sharing our uid
 const VOICE_TAB_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 // version derived from the ?v= query on our own script tag — can never drift
@@ -1522,7 +1541,7 @@ function updateVoiceButton() {
   btn.classList.toggle('muted', amSpeaker && voiceMuted);
   btn.classList.toggle('listening', voiceEnabled && !amSpeaker);
   btn.title = !voiceEnabled
-    ? (voiceMyVip() ? 'Vào voice call (chạm = bật mic, giữ/chuột phải = chỉ nghe)' : 'Nghe voice call')
+    ? (voiceMyVip() ? 'Đàm thoại' : 'Nghe voice call')
     : (amSpeaker
         ? (voiceMuted ? 'Bật mic (giữ/chuột phải)' : 'Tắt mic (giữ/chuột phải)')
         : (voiceMyVip() ? 'Đang nghe — giữ/chuột phải để mở mic, chạm để thoát' : 'Đang nghe — chạm để thoát'));
@@ -1568,7 +1587,7 @@ function voiceShowInCallMenu() {
     ? '<button class="voice-menu-item" data-act="unmute"><span>🎙</span>Bật mic</button>'
     : '<button class="voice-menu-item" data-act="mute"><span>🔇</span>Tắt mic</button>');
   else if (voiceMyVip()) items.push('<button class="voice-menu-item" data-act="claim"><span>🎙</span>Mở mic nói</button>');
-  items.push('<button class="voice-menu-item" data-act="copylog"><span>📋</span>Copy log</button>');
+  if (voiceDebug) items.push('<button class="voice-menu-item" data-act="copylog"><span>📋</span>Copy log</button>');
   items.push('<button class="voice-menu-item danger" data-act="leave"><span>↩</span>Rời voice call</button>');
   menu.innerHTML = items.join('');
   menu.querySelectorAll('.voice-menu-item').forEach(btn => {
@@ -1925,7 +1944,7 @@ function voiceConnectToSpeaker(uid) {
         p.canOffer = true; // receivers can't offer by default — grant it for the takeover
         p.pc.onnegotiationneeded();
       }
-    }, 6000);
+    }, 3000);
   }
 }
 
@@ -1945,6 +1964,7 @@ function voiceWatchSpeakers() {
     const newTabs = {};
     const newSessions = {};
     voiceSpeakerIds = {};
+    voiceDebug = !!(snapshot.val()||{}).debug;
     snapshot.child('speakers').forEach(child => { voiceSpeakerIds[child.key] = true; newTabs[child.key] = (child.val()||{}).tab || null; newSessions[child.key] = (child.val()||{}).sid || null; });
     voiceListenerIds = {};
     snapshot.child('listeners').forEach(child => { voiceListenerIds[child.key] = true; newTabs[child.key] = (child.val()||{}).tab || null; newSessions[child.key] = (child.val()||{}).sid || null; });
@@ -2040,8 +2060,9 @@ function voiceStartAnalyser() {
 
 setInterval(() => {
   // show debug chip whenever voice is on but no remote audio is flowing
+  // (only while the admin voice-debug switch is on)
   const hasAudio = Object.values(voicePeers).some(p => p.audioEl && p.audioEl.srcObject);
-  const stuck = voiceEnabled && !hasAudio;
+  const stuck = voiceEnabled && voiceDebug && !hasAudio;
   let chip = document.getElementById('voice-log-chip');
   if (stuck && voiceEnabled && !chip) {
     chip = document.createElement('button');
@@ -2950,8 +2971,7 @@ const voiceToggleButton = document.getElementById('voice-toggle');
 voiceToggleButton.onclick = event => {
   event.stopPropagation();
   if (voiceEnabled) voiceShowInCallMenu();
-  else if (voiceMyVip()) voiceShowJoinMenu();
-  else voiceToggle('listen');
+  else voiceToggle('auto'); // VIP joins talking directly; non-VIP joins as listener
 };
 document.addEventListener('click', event => {
   const menu = document.getElementById('voice-menu');
