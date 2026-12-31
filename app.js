@@ -1820,11 +1820,12 @@ async function voiceStartSignalListener() {
     _vlog('signal received', { from: raw.from, v: raw.v, type: (raw.payload||'').slice(0,20) });
     const msg = snapshot.val();
     if (!msg || msg.from === currentUser.uid) return;
-    // ghost-tab filter: only accept signals from the tab that currently owns
-    // the sender's voice registration; a stale tab's signals are noise
+    // ghost-tab filter: signals MUST carry the sender's tab id AND match the
+    // tab currently registered in RTDB. Missing tab = old-code tab (ghost) —
+    // its signals are poison (competing answers corrupt the real session).
     const ownerTab = voicePeerTabs[msg.from];
-    if (ownerTab && msg.tab && msg.tab !== ownerTab) {
-      _vlog('drop signal from ghost tab of', msg.from.slice(0,6));
+    if (!msg.tab || (ownerTab && msg.tab !== ownerTab)) {
+      _vlog('drop signal from ghost/old-code tab of', msg.from.slice(0,6), msg.tab ? '(stale tab)' : '(no tab id)');
       remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${snapshot.key}`));
       return;
     }
