@@ -1482,6 +1482,9 @@ let voiceSignalRef = null;
 let voiceSignalUnsub = null;
 let voiceSpeakingUnsubs = [];
 let voiceAnalyserTimer = null;
+// uid -> tab id currently registered in RTDB (maintained by voiceWatchSpeakers);
+// signals from a different tab of the same uid are ghost-tab noise — dropped
+let voicePeerTabs = {};
 // unique per tab/page load — used to detect and evict ghost tabs sharing our uid
 const VOICE_TAB_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 const VOICE_VERSION = 21;
@@ -1801,7 +1804,7 @@ function voiceFallbackCopy(text, done) {
 function voiceSendSignal(toUid, payload) {
   _vlog('send ->', toUid, payload.type);
   if (!currentRoomCode || !currentUser) return;
-  push(ref(database, `rooms/${currentRoomCode}/voiceSignal/${toUid}`), { from: currentUser.uid, v: VOICE_VERSION, payload: JSON.stringify(payload), createdAt: serverTimestamp() });
+  push(ref(database, `rooms/${currentRoomCode}/voiceSignal/${toUid}`), { from: currentUser.uid, tab: VOICE_TAB_ID, v: VOICE_VERSION, payload: JSON.stringify(payload), createdAt: serverTimestamp() });
 }
 
 async function voiceStartSignalListener() {
@@ -1816,6 +1819,15 @@ async function voiceStartSignalListener() {
     const raw = snapshot.val() || {};
     _vlog('signal received', { from: raw.from, v: raw.v, type: (raw.payload||'').slice(0,20) });
     const msg = snapshot.val();
+    if (!msg || msg.from === currentUser.uid) return;
+    // ghost-tab filter: only accept signals from the tab that currently owns
+    // the sender's voice registration; a stale tab's signals are noise
+    const ownerTab = voicePeerTabs[msg.from];
+    if (ownerTab && msg.tab && msg.tab !== ownerTab) {
+      _vlog('drop signal from ghost tab of', msg.from.slice(0,6));
+      remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${snapshot.key}`));
+      return;
+    }
     if (!msg || msg.from === currentUser.uid) return;
     try {
       const parsed = JSON.parse(msg.payload);
@@ -1857,6 +1869,7 @@ function voiceWatchSpeakers() {
     snapshot.child('speakers').forEach(child => { voiceSpeakerIds[child.key] = true; newTabs[child.key] = (child.val()||{}).tab || null; });
     voiceListenerIds = {};
     snapshot.child('listeners').forEach(child => { voiceListenerIds[child.key] = true; newTabs[child.key] = (child.val()||{}).tab || null; });
+    voicePeerTabs = newTabs;
     const speakersChanged = JSON.stringify(Object.keys(previousSpeakers).sort()) !== JSON.stringify(Object.keys(voiceSpeakerIds).sort());
     const listenersChanged = JSON.stringify(Object.keys(previousListeners).sort()) !== JSON.stringify(Object.keys(voiceListenerIds).sort());
     if (speakersChanged || listenersChanged) {

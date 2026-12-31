@@ -101,6 +101,7 @@
           ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true"
         },
         "voice": {
+          ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
           "listeners": {
             ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
             "$uid": {
