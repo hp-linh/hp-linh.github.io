@@ -529,7 +529,7 @@
     html[data-theme="red"] .sidebar,html[data-theme="red"] .lobby-shell,html[data-theme="red"] .auth-card,html[data-theme="red"] .pending-card,html[data-theme="red"] .admin-card,html[data-theme="red"] .modal,html[data-theme="red"] .lobby-panel,html[data-theme="red"] .room-item,html[data-theme="red"] .chat-input-wrap,html[data-theme="red"] .reaction-picker,html[data-theme="red"] .chat-emoji-picker { background:var(--panel); }
     html[data-event] body { background:var(--event-background); }
     html[data-event] .lobby-shell,html[data-event] .gate { background:transparent; }
-    @media (max-width: 820px) { body { overflow:auto; } .app { min-height:100dvh; height:auto; grid-template-columns:1fr; grid-template-rows:minmax(360px,58dvh) minmax(320px,42dvh); } .layout-splitter { display:none; } header { height:58px; padding:0 12px; } .stage { padding:10px 12px 6px; } .video-wrap { min-height:220px; } .player-controls { height:52px; } .sidebar { border-left:0; border-top:1px solid var(--line); } .status span:last-child { display:none; } .floating-reaction { right:20px; } .lobby-shell { height:auto; min-height:100dvh; overflow:visible; } .lobby-grid { grid-template-columns:1fr; } .lobby-header { padding:0 12px; } .lobby-content { padding:24px 12px 50px; } }
+    @media (max-width: 820px) { body { overflow:auto; } .app { min-height:100dvh; height:auto; grid-template-columns:1fr; grid-template-rows:minmax(360px,58dvh) minmax(320px,42dvh); } .layout-splitter { display:none; } header { height:58px; padding:0 12px; } .stage { padding:10px 12px 6px; } .video-wrap { min-height:220px; } .player-controls { height:52px; } .main { position:relative; z-index:3; transform:translateZ(0); } .sidebar { border-left:0; border-top:1px solid var(--line); backdrop-filter:none; } .status span:last-child { display:none; } .floating-reaction { right:20px; } .lobby-shell { height:auto; min-height:100dvh; overflow:visible; } .lobby-grid { grid-template-columns:1fr; } .lobby-header { padding:0 12px; } .lobby-content { padding:24px 12px 50px; } }
   </style>
 </head>
 <body>
@@ -725,7 +725,7 @@
   </script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <script type="module" src="./app.js?v=voice19"></script>
+  <script type="module" src="./app.js?v=voice20"></script>
   <!--
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
