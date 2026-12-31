@@ -1679,7 +1679,7 @@ function voiceToggleMute() {
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } }).then(async stream => {
       voiceLocalStream = stream;
       voiceMuted = false;
-      await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', tab: VOICE_TAB_ID, joinedAt: serverTimestamp() });
+      await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', tab: VOICE_TAB_ID, sid: voiceSessionId, joinedAt: serverTimestamp() });
       onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
       // renegotiate: add mic track to existing peers
       Object.values(voicePeers).forEach(p => {
@@ -1862,7 +1862,8 @@ function voiceSendSignal(toUid, payload) {
   // participants watcher will trigger a fresh dial anyway
   const sid = voicePeerSessions[toUid];
   if (!sid) { _vlog('no session inbox yet for', toUid.slice(0,6), '- skipping signal'); return; }
-  push(ref(database, `rooms/${currentRoomCode}/voiceSignal/${toUid}/${sid}`), { from: currentUser.uid, tab: VOICE_TAB_ID, v: VOICE_VERSION, payload: JSON.stringify(payload), createdAt: serverTimestamp() });
+  push(ref(database, `rooms/${currentRoomCode}/voiceSignal/${toUid}/${sid}`), { from: currentUser.uid, tab: VOICE_TAB_ID, v: VOICE_VERSION, payload: JSON.stringify(payload), createdAt: serverTimestamp() })
+    .catch(e => _vlog('SIGNAL WRITE FAILED to', toUid.slice(0,6), String(e && e.message || e), '- run: firebase deploy --only database'));
 }
 
 async function voiceStartSignalListener() {
@@ -1871,9 +1872,14 @@ async function voiceStartSignalListener() {
   // voiceSignal/{uid}/{sessionId}. Old-session messages live under old
   // sessionIds and are never read again — no time-based filtering (push keys
   // come from the SENDER's clock; clock skew misfiled fresh offers as backlog)
-  voiceSessionId = push(ref(database, `rooms/${currentRoomCode}/voiceSignal`)).key;
+  // CRITICAL: reuse the sessionId generated in voiceToggle — the registration's
+  // `sid` MUST equal the inbox we listen on, or senders write into an inbox
+  // nobody reads (that was the voice38 total-silence bug)
+  if (!voiceSessionId) voiceSessionId = push(ref(database, `rooms/${currentRoomCode}/voiceSignal`)).key;
   const signalRef = ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${voiceSessionId}`);
   voiceSignalRef = signalRef;
+  _vlog('listening on session inbox', voiceSessionId.slice(0,8));
+  get(signalRef).catch(e => _vlog('INBOX READ FAILED —', String(e && e.message || e), '- run: firebase deploy --only database'));
   voiceSignalUnsub = onChildAdded(signalRef, async snapshot => {
     const raw = snapshot.val() || {};
     _vlog('signal received', { from: raw.from, v: raw.v, type: (raw.payload||'').slice(0,20) });
