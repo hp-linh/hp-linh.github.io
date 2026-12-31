@@ -1494,6 +1494,9 @@ const VOICE_VERSION = (() => {
     return m ? m[1] : 'unknown';
   } catch(e) { return 'unknown'; }
 })();
+function uid_key_of(p) {
+  return Object.keys(voicePeers).find(k => voicePeers[k] === p)?.slice(0,6) || '?';
+}
 
 function voiceSupported() {
   return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.RTCPeerConnection);
@@ -1715,6 +1718,8 @@ function voiceEnsurePeer(uid, polite) {
   pc.ontrack = event => {
     _vlog('TRACK received from', uid.slice(0,6));
     p.stream = event.streams[0] || new MediaStream([event.track]);
+    event.track.onmute = () => _vlog('remote track MUTED from', uid.slice(0,6), '(no audio frames arriving)');
+    event.track.onunmute = () => _vlog('remote track unmuted — audio flowing', uid.slice(0,6));
     if (!p.audioEl) {
       p.audioEl = document.createElement('audio');
       p.audioEl.autoplay = true;
@@ -1722,7 +1727,15 @@ function voiceEnsurePeer(uid, polite) {
       document.body.appendChild(p.audioEl);
     }
     p.audioEl.srcObject = p.stream;
-    p.audioEl.play().catch(()=>{});
+    p.audioEl.play().then(() => {
+      _vlog('audio PLAYING for', uid.slice(0,6));
+    }).catch(e => {
+      // autoplay blocked → start muted (always allowed), unmute on next tap
+      _vlog('play() blocked:', e.name, '— starting muted, tap to unmute');
+      p.playBlocked = true;
+      p.audioEl.muted = true;
+      p.audioEl.play().catch(()=>{});
+    });
     try {
       if (!voiceAnalyserCtx) voiceAnalyserCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (voiceAnalyserCtx.state === 'suspended') voiceAnalyserCtx.resume().catch(()=>{});
@@ -2889,10 +2902,14 @@ voiceToggleButton.onclick = event => {
 document.addEventListener('click', event => {
   const menu = document.getElementById('voice-menu');
   if (menu && !menu.contains(event.target) && event.target !== voiceToggleButton) menu.remove();
-  // mobile autoplay unlock: resume AudioContext + retry paused audio elements
+  // mobile autoplay unlock: resume AudioContext + retry paused/blocked audio
   if (voiceAnalyserCtx && voiceAnalyserCtx.state === 'suspended') voiceAnalyserCtx.resume().catch(()=>{});
   Object.values(voicePeers).forEach(p => {
-    if (p.audioEl && p.audioEl.paused) p.audioEl.play().catch(()=>{});
+    if (p.playBlocked && p.audioEl) {
+      // user gesture now available — unmute and play for real
+      p.audioEl.muted = false;
+      p.audioEl.play().then(() => { p.playBlocked = false; _vlog('audio unlocked after tap', uid_key_of(p)); }).catch(()=>{});
+    } else if (p.audioEl && p.audioEl.paused) p.audioEl.play().catch(()=>{});
   });
 });
 voiceToggleButton.oncontextmenu = event => {
