@@ -1487,7 +1487,13 @@ let voiceAnalyserTimer = null;
 let voicePeerTabs = {};
 // unique per tab/page load — used to detect and evict ghost tabs sharing our uid
 const VOICE_TAB_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
-const VOICE_VERSION = 21;
+// version derived from the ?v= query on our own script tag — can never drift
+const VOICE_VERSION = (() => {
+  try {
+    const m = (document.querySelector('script[src*="app.js"]')?.src || '').match(/v=(\w+)/);
+    return m ? m[1] : 'unknown';
+  } catch(e) { return 'unknown'; }
+})();
 
 function voiceSupported() {
   return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.RTCPeerConnection);
