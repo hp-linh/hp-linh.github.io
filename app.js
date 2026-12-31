@@ -1922,6 +1922,7 @@ function voiceConnectToSpeaker(uid) {
       if (p.pc.connectionState === 'connected' || p.pc.connectionState === 'connecting') return;
       if (p.pc.signalingState === 'stable' && !p.makingOffer) {
         _vlog('initiator silent — taking over negotiation for', uid.slice(0,6));
+        p.canOffer = true; // receivers can't offer by default — grant it for the takeover
         p.pc.onnegotiationneeded();
       }
     }, 6000);
