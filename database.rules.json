@@ -127,9 +127,11 @@
         "voiceSignal": {
           "$toUid": {
             ".read": "auth != null && auth.uid == $toUid && root.child('users/' + auth.uid + '/approved').val() == true && root.child('rooms/' + $room + '/members/' + auth.uid).exists()",
-            "$msgId": {
-              ".write": "auth != null && !data.exists() && newData.child('from').val() == auth.uid && root.child('users/' + auth.uid + '/approved').val() == true && root.child('rooms/' + $room + '/members/' + auth.uid).exists() && root.child('rooms/' + $room + '/members/' + $toUid).exists() && newData.child('payload').val().length <= 65536",
-              ".validate": "newData.hasChildren(['from','payload'])"
+            "$sessionId": {
+              "$msgId": {
+                ".write": "auth != null && !data.exists() && newData.child('from').val() == auth.uid && root.child('users/' + auth.uid + '/approved').val() == true && root.child('rooms/' + $room + '/members/' + auth.uid).exists() && root.child('rooms/' + $room + '/members/' + $toUid).exists() && newData.child('payload').val().length <= 65536",
+                ".validate": "newData.hasChildren(['from','payload'])"
+              }
             }
           }
         }

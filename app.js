@@ -1487,8 +1487,10 @@ let voiceAnalyserTimer = null;
 // uid -> tab id currently registered in RTDB (maintained by voiceWatchSpeakers);
 // signals from a different tab of the same uid are ghost-tab noise — dropped
 let voicePeerTabs = {};
-// push-key marker: messages with keys below this are backlog from dead sessions
-let voiceInboxMarker = null;
+// current voice session's inbox id — old sessions' messages are never read
+let voiceSessionId = null;
+// uid -> receiver's current session inbox id (from their registration)
+let voicePeerSessions = {};
 // uid -> boolean: remote users' mute state (from voice/state node)
 let voiceRemoteMuted = {};
 // unique per tab/page load — used to detect and evict ghost tabs sharing our uid
@@ -1624,7 +1626,7 @@ async function voiceToggle(mode = 'auto') {
         }
       }
     } else {
-      // listen-only (non-VIP, VIP right-click, or mic denied)
+      // listen-only (non-VIP)
       voiceLocalStream = null;
       voiceMuted = true;
     }
@@ -1632,12 +1634,19 @@ async function voiceToggle(mode = 'auto') {
     if (voiceLocalStream) {
       _vlog('joined as SPEAKER (muted:' + voiceMuted + '), participants:', voiceSpeakerCount());
     } else {
-      _vlog('joined without mic (muted), participants:', voiceSpeakerCount());
+      _vlog('joined as LISTENER, participants:', voiceSpeakerCount());
     }
     // VIPs always register as speakers (even muted/no-mic) — listeners are
     // reserved for non-VIPs, avoiding the listen→speak transition bug entirely
-    await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), { name: currentProfile.displayName || 'VIP', tab: VOICE_TAB_ID, joinedAt: serverTimestamp() });
-    onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
+    voiceSessionId = push(ref(database, `rooms/${currentRoomCode}/voiceSignal`)).key;
+    const reg = { name: currentProfile.displayName || (voiceLocalStream ? 'VIP' : 'Người nghe'), tab: VOICE_TAB_ID, sid: voiceSessionId, joinedAt: serverTimestamp() };
+    if (voiceLocalStream || voiceMyVip()) {
+      await set(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`), reg);
+      onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`)).remove();
+    } else {
+      await set(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`), reg);
+      onDisconnect(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`)).remove();
+    }
     // tab takeover: watch our own registration — if a NEWER tab takes over our
     // uid, this (ghost) tab leaves voice immediately
     voiceWatchOwnRegistration();
@@ -1700,7 +1709,8 @@ function voiceLeave() {
     remove(ref(database, `rooms/${currentRoomCode}/voice/speakers/${currentUser.uid}`));
     remove(ref(database, `rooms/${currentRoomCode}/voice/listeners/${currentUser.uid}`));
     remove(ref(database, `rooms/${currentRoomCode}/voice/state/${currentUser.uid}`));
-    remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}`));
+    // session-scoped inbox dies with its session
+    if (voiceSessionId) remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${voiceSessionId}`));
   }
   voiceSpeakerIds = {};
   voiceListenerIds = {};
@@ -1846,47 +1856,43 @@ function voiceFallbackCopy(text, done) {
 function voiceSendSignal(toUid, payload) {
   _vlog('send ->', toUid, payload.type);
   if (!currentRoomCode || !currentUser) return;
-  push(ref(database, `rooms/${currentRoomCode}/voiceSignal/${toUid}`), { from: currentUser.uid, tab: VOICE_TAB_ID, v: VOICE_VERSION, payload: JSON.stringify(payload), createdAt: serverTimestamp() });
+  // deliver into the receiver's CURRENT session inbox (session-scoped);
+  // if we haven't seen their registration yet, dial into their base inbox —
+  // their onChildAdded on their own session path won't see it, but the
+  // participants watcher will trigger a fresh dial anyway
+  const sid = voicePeerSessions[toUid];
+  if (!sid) { _vlog('no session inbox yet for', toUid.slice(0,6), '- skipping signal'); return; }
+  push(ref(database, `rooms/${currentRoomCode}/voiceSignal/${toUid}/${sid}`), { from: currentUser.uid, tab: VOICE_TAB_ID, v: VOICE_VERSION, payload: JSON.stringify(payload), createdAt: serverTimestamp() });
 }
 
 async function voiceStartSignalListener() {
   if (voiceSignalUnsub) { voiceSignalUnsub(); voiceSignalUnsub = null; }
-  const signalRef = ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}`);
+  // session-scoped inbox: each voice session listens on its own path
+  // voiceSignal/{uid}/{sessionId}. Old-session messages live under old
+  // sessionIds and are never read again — no time-based filtering (push keys
+  // come from the SENDER's clock; clock skew misfiled fresh offers as backlog)
+  voiceSessionId = push(ref(database, `rooms/${currentRoomCode}/voiceSignal`)).key;
+  const signalRef = ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${voiceSessionId}`);
   voiceSignalRef = signalRef;
-  // backlog cutoff via push-key ordering: RTDB push keys sort chronologically
-  // by SERVER time — no device clock involved. Any message with a key older
-  // than this marker was written before we (re)started listening = dead
-  // session backlog. We attach the listener IMMEDIATELY (no pre-delete):
-  // deleting first raced with an incoming offer — the offer got wiped along
-  // with the backlog and the session waited for it forever.
-  voiceInboxMarker = push(signalRef).key;
   voiceSignalUnsub = onChildAdded(signalRef, async snapshot => {
     const raw = snapshot.val() || {};
     _vlog('signal received', { from: raw.from, v: raw.v, type: (raw.payload||'').slice(0,20) });
     const msg = snapshot.val();
     if (!msg || msg.from === currentUser.uid) return;
-    // backlog filter: push keys sort by server time — any key older than our
-    // session marker was queued before this session started = dead session
-    if (voiceInboxMarker && snapshot.key < voiceInboxMarker) {
-      _vlog('drop BACKLOG signal from', msg.from.slice(0,6), '(dead session)');
-      remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${snapshot.key}`));
-      return;
-    }
     // ghost-tab filter: signals MUST carry the sender's tab id AND match the
     // tab currently registered in RTDB. Missing tab = old-code tab (ghost) —
     // its signals are poison (competing answers corrupt the real session).
     const ownerTab = voicePeerTabs[msg.from];
     if (!msg.tab || (ownerTab && msg.tab !== ownerTab)) {
       _vlog('drop signal from ghost/old-code tab of', msg.from.slice(0,6), msg.tab ? '(stale tab)' : '(no tab id)');
-      remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${snapshot.key}`));
+      remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${voiceSessionId}/${snapshot.key}`));
       return;
     }
-    if (!msg || msg.from === currentUser.uid) return;
     try {
       const parsed = JSON.parse(msg.payload);
       await voiceHandleSignal(msg.from, parsed);
     } catch(e){ _vlog('payload parse error', String(e)); }
-    remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${snapshot.key}`));
+    remove(ref(database, `rooms/${currentRoomCode}/voiceSignal/${currentUser.uid}/${voiceSessionId}/${snapshot.key}`));
   });
 }
 
@@ -1918,11 +1924,13 @@ function voiceWatchSpeakers() {
     const previousSpeakers = { ...voiceSpeakerIds };
     const previousListeners = { ...voiceListenerIds };
     const newTabs = {};
+    const newSessions = {};
     voiceSpeakerIds = {};
-    snapshot.child('speakers').forEach(child => { voiceSpeakerIds[child.key] = true; newTabs[child.key] = (child.val()||{}).tab || null; });
+    snapshot.child('speakers').forEach(child => { voiceSpeakerIds[child.key] = true; newTabs[child.key] = (child.val()||{}).tab || null; newSessions[child.key] = (child.val()||{}).sid || null; });
     voiceListenerIds = {};
-    snapshot.child('listeners').forEach(child => { voiceListenerIds[child.key] = true; newTabs[child.key] = (child.val()||{}).tab || null; });
+    snapshot.child('listeners').forEach(child => { voiceListenerIds[child.key] = true; newTabs[child.key] = (child.val()||{}).tab || null; newSessions[child.key] = (child.val()||{}).sid || null; });
     voicePeerTabs = newTabs;
+    voicePeerSessions = newSessions;
     const speakersChanged = JSON.stringify(Object.keys(previousSpeakers).sort()) !== JSON.stringify(Object.keys(voiceSpeakerIds).sort());
     const listenersChanged = JSON.stringify(Object.keys(previousListeners).sort()) !== JSON.stringify(Object.keys(voiceListenerIds).sort());
     if (speakersChanged || listenersChanged) {
