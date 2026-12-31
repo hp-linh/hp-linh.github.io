@@ -142,6 +142,9 @@
     .online-avatar { width:32px; height:32px; flex:none; position:relative; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg,#4f5b70,#6f7b91); color:white; font-weight:800; }
     .online-avatar::after { content:""; position:absolute; right:-1px; bottom:-1px; width:9px; height:9px; border:2px solid #11131b; border-radius:50%; background:#55d6a0; }
     .online-name { max-width:90px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; font-weight:600; }
+    .online-user { position:relative; }
+    .voice-badge { position:absolute; right:-4px; bottom:-3px; width:16px; height:16px; display:grid; place-items:center; border-radius:50%; background:#171922; border:1px solid var(--line); font-size:9px; line-height:1; z-index:2; }
+    .voice-badge.muted { border-color:#e85d75; }
     .player-controls { position:relative; z-index:2; height:58px; flex:none; display:flex; align-items:center; gap:10px; }
     .now-playing { min-width:0; flex:1; }
     .eyebrow { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.12em; font-weight:700; }
@@ -728,7 +731,7 @@
   </script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <script type="module" src="./app.js?v=voice31"></script>
+  <script type="module" src="./app.js?v=voice32"></script>
   <!--
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";

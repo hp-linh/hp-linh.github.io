@@ -1456,6 +1456,7 @@ function renderOnlineMembers(snapshot) {
     card.innerHTML = `<div class="online-avatar">${escapeHtml(name.trim()[0]?.toUpperCase() || 'U')}</div><div class="online-name">${escapeHtml(name)}</div>`;
     onlineUsers.appendChild(card);
   });
+  voiceRenderSpeakingState(); // restore voice badges after chips re-render
 }
 
 // ===================== VOICE CALL (P2P WebRTC, VIP only) =====================
@@ -2009,11 +2010,24 @@ setInterval(() => {
 }, 4000);
 
 function voiceRenderSpeakingState() {
-  // speaking state shown on the online-users bar (red border + pulse)
+  // per-user voice badge on the online-users chips
   document.querySelectorAll('.online-user').forEach(el => {
     const uid = el.dataset.uid;
     const speaking = (uid === currentUser.uid) ? voiceSpeakingSelf : !!(voicePeers[uid] && voicePeers[uid].speaking);
     el.classList.toggle('speaking', !!speaking);
+    // badge: mic (muted variant) for speakers, ear for listeners
+    let badge = el.querySelector('.voice-badge');
+    const inVoice = (uid === currentUser.uid) ? voiceEnabled : !!(voiceSpeakerIds[uid] || voiceListenerIds[uid]);
+    const isSpeaker = (uid === currentUser.uid) ? (!!voiceLocalStream) : !!voiceSpeakerIds[uid];
+    const isMuted = (uid === currentUser.uid) ? (voiceMuted || !voiceLocalStream) : false;
+    if (!inVoice) { if (badge) badge.remove(); return; }
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'voice-badge';
+      el.appendChild(badge);
+    }
+    badge.textContent = isSpeaker ? (isMuted ? '🔇' : '🎙') : '👂';
+    badge.classList.toggle('muted', isMuted);
   });
 }
 
