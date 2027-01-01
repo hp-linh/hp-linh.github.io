@@ -43,6 +43,36 @@ const colors = ['#7c6cf2','#e85d75','#3fa7d6','#4caf82','#b66bc3','#d49a45','#4a
 const basicReactionEmojis = ['❤️','😂','😮','👏'];
 const allReactionEmojis = ['❤️','😂','😮','👏','🔥','🎉','👍','👎','😍','🤔','😢','😡'];
 const chatEmojis = ['😀','😂','😍','😎','😡','😱','😢','🤔','😴','🤯','😮','👏','👍','👎','🔥','🎉','❤️','👀','🙏','💯','🥳','😈','🤩','😅'];
+const chatStickerGroups = [
+  {
+    id:'qoobee',
+    label:'Qoobee Agapi',
+    stickers:[
+      { id:'qoobee-01',label:'Ngại ngùng',src:'./assets/stickers/qoobee/qoobee-01.png' },
+      { id:'qoobee-02',label:'Suy nghĩ',src:'./assets/stickers/qoobee/qoobee-02.png' },
+      { id:'qoobee-03',label:'Nhìn trộm',src:'./assets/stickers/qoobee/qoobee-03.png' },
+      { id:'qoobee-04',label:'Thư giãn',src:'./assets/stickers/qoobee/qoobee-04.png' },
+      { id:'qoobee-05',label:'Giận dỗi',src:'./assets/stickers/qoobee/qoobee-05.png' },
+      { id:'qoobee-06',label:'Nói cho rõ',src:'./assets/stickers/qoobee/qoobee-06.png' },
+      { id:'qoobee-07',label:'Ngại quá',src:'./assets/stickers/qoobee/qoobee-07.png' },
+      { id:'qoobee-08',label:'Yêu thương',src:'./assets/stickers/qoobee/qoobee-08.png' },
+      { id:'qoobee-09',label:'Khóc',src:'./assets/stickers/qoobee/qoobee-09.png' },
+      { id:'qoobee-10',label:'Thì thầm',src:'./assets/stickers/qoobee/qoobee-10.png' },
+      { id:'qoobee-11',label:'Hẹn gặp lại',src:'./assets/stickers/qoobee/qoobee-11.png' },
+      { id:'qoobee-12',label:'Giúp?',src:'./assets/stickers/qoobee/qoobee-12.png' },
+      { id:'qoobee-13',label:'Mỉm cười',src:'./assets/stickers/qoobee/qoobee-13.png' },
+      { id:'qoobee-14',label:'Cười híp',src:'./assets/stickers/qoobee/qoobee-14.png' },
+      { id:'qoobee-15',label:'Mệt',src:'./assets/stickers/qoobee/qoobee-15.png' },
+      { id:'qoobee-16',label:'Ha ha',src:'./assets/stickers/qoobee/qoobee-16.png' },
+      { id:'qoobee-17',label:'Good Night',src:'./assets/stickers/qoobee/qoobee-17.png' },
+      { id:'qoobee-18',label:'Xin chào',src:'./assets/stickers/qoobee/qoobee-18.png' },
+      { id:'qoobee-19',label:'Ôm ôm',src:'./assets/stickers/qoobee/qoobee-19.png' }
+    ]
+  }
+];
+const chatStickers = chatStickerGroups.flatMap(group => group.stickers);
+let giphyApiKey = '';
+const giphyApiBase = 'https://api.giphy.com/v1/gifs';
 let currentUser = null;
 let currentProfile = null;
 let currentRoomCode = null;
@@ -1115,13 +1145,21 @@ function authMessage(error) {
 
 onAuthStateChanged(auth, user => {
   if (profileUnsubscribe) profileUnsubscribe();
+  if (giphyConfigUnsubscribe) giphyConfigUnsubscribe();
   currentUser = user;
   loadHlsRecoveryPreference(user);
   // admin voice-debug switch (global node, read-only for non-admins)
   if (user) {
+    giphyConfigUnsubscribe = onValue(ref(database,'config/giphyApiKey'),snapshot => {
+      giphyApiKey = typeof snapshot.val() === 'string' ? snapshot.val().trim() : '';
+      if (chatGifPanel && !chatGifPanel.hidden && giphyApiKey) loadGiphy(chatGifSearch.value.trim());
+    },error => {
+      console.error('Không thể tải cấu hình Giphy.',error);
+    });
     onValue(ref(database, 'voiceDebug'), snap => { voiceDebug = snap.val() === true; }, () => {});
   }
   if (!user) {
+    giphyApiKey = '';
     currentProfile = null;
     fullscreenChatPreferenceInitialized = false;
     applyFullscreenChatAlwaysVisible(false);
@@ -2570,7 +2608,7 @@ function renderMessages(snapshot) {
     }
     const grouped = messagesAreGrouped(previousMessage,message);
     const showTime = !grouped || formatChatTime(previousMessage.time) !== formatChatTime(message.time);
-    addChat(message.name,message.text,message.time,message.color,childKey,message.reactions,message.vip,message.uid,message.replyTo,grouped,showTime);
+    addChat(message.name,message.text,message.time,message.color,childKey,message.reactions,message.vip,message.uid,message.replyTo,grouped,showTime,message.sticker,message.gif);
     previousMessage = message;
   });
   messagesInitialized = true;
@@ -2694,6 +2732,18 @@ function showFullscreenMessage(message) {
     if (textContainer) {
       const line = document.createElement('div');
       line.className = 'fullscreen-message-line';
+      if (message.sticker) {
+        const sticker = chatStickers.find(item => item.id === message.sticker);
+        if (sticker) {
+          const image = document.createElement('img');
+          image.className = 'chat-sticker-message';
+          image.src = sticker.src;
+          image.alt = sticker.label;
+          line.replaceWith(image);
+          scheduleFullscreenMessageRemoval(previousCard);
+          return;
+        }
+      }
       line.textContent = convertChatEmoticons(message.text || '');
       textContainer.appendChild(line);
       scheduleFullscreenMessageRemoval(previousCard);
@@ -2713,8 +2763,17 @@ function showFullscreenMessage(message) {
   text.className = 'fullscreen-message-text';
   const line = document.createElement('div');
   line.className = 'fullscreen-message-line';
-  line.textContent = convertChatEmoticons(message.text || '');
-  text.appendChild(line);
+  const sticker = chatStickers.find(item => item.id === message.sticker);
+  if (sticker) {
+    const image = document.createElement('img');
+    image.className = 'chat-sticker-message';
+    image.src = sticker.src;
+    image.alt = sticker.label;
+    text.appendChild(image);
+  } else {
+    line.textContent = convertChatEmoticons(message.text || '');
+    text.appendChild(line);
+  }
   const replyButton = document.createElement('button');
   replyButton.type = 'button';
   replyButton.className = 'fullscreen-message-reply';
@@ -2740,7 +2799,7 @@ function showFullscreenMessage(message) {
   scheduleFullscreenMessageRemoval(card);
 }
 
-function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid = '',replyTo = null,grouped = false,showTime = true) {
+function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid = '',replyTo = null,grouped = false,showTime = true,stickerId = '',gifUrl = '') {
   const box = document.getElementById('messages');
   const row = document.createElement('div');
   row.className = 'message';
@@ -2755,6 +2814,12 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
   if (uid && uid === currentUser.uid) row.classList.add('own-message');
   const safeName = escapeHtml(name || 'Người xem');
   const safeText = escapeHtml(convertChatEmoticons(text || ''));
+  const sticker = chatStickers.find(item => item.id === stickerId);
+  const contentText = sticker
+    ? `<img class="chat-sticker-message" src="${escapeHtml(sticker.src)}" alt="${escapeHtml(sticker.label)}" title="${escapeHtml(sticker.label)}">`
+    : gifUrl
+      ? `<img class="chat-gif-message" src="${escapeHtml(gifUrl)}" alt="GIF" loading="lazy">`
+      : safeText;
   const allowedEmojis = currentProfile.vip ? allReactionEmojis : basicReactionEmojis;
   let hasVisibleReaction = false;
   const reactionButtons = allowedEmojis.map(emoji => {
@@ -2772,7 +2837,7 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
     ? `<div class="message-quote">${quoteAuthorIsSame ? '' : `<span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span>`}<div>${escapeHtml(convertChatEmoticons(replyTo.text || ''))}</div></div>`
     : '';
   const timeMarkup = showTime ? `<span class="message-time">${escapeHtml(formatChatTime(time))}</span>` : '';
-  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div class="message-content"><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}</div>${quote}<div class="message-content-row"><div class="message-text">${safeText}</div><div class="message-actions"><button class="message-action-button message-like-button" type="button" title="Chọn cảm xúc" aria-label="Chọn cảm xúc" aria-expanded="false">👍</button><button class="message-action-button message-reply-button" type="button" title="Trả lời tin nhắn" aria-label="Trả lời tin nhắn">❞</button></div></div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
+  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div class="message-content"><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}</div>${quote}<div class="message-content-row"><div class="message-text${sticker?' has-sticker':''}">${contentText}</div><div class="message-actions"><button class="message-action-button message-like-button" type="button" title="Chọn cảm xúc" aria-label="Chọn cảm xúc" aria-expanded="false">👍</button><button class="message-action-button message-reply-button" type="button" title="Trả lời tin nhắn" aria-label="Trả lời tin nhắn">❞</button></div></div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
   box.appendChild(row);
   row.querySelectorAll('.message-reaction').forEach(button => {
     const reactors = Object.entries(reactions?.[button.dataset.emoji] || {}).map(([reactorId,reactorName]) =>
@@ -2993,38 +3058,219 @@ async function sendChat(input = document.getElementById('chat-input')) {
   }
 }
 
+async function sendSticker(sticker) {
+  if (!sticker || !currentRoomCode) return;
+  stopTyping();
+  const now = new Date().toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'vi-VN',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
+  const message = {
+    name:currentProfile.displayName,
+    text:'',
+    sticker:sticker.id,
+    time:now,
+    color:hashColor(currentProfile.displayName),
+    createdAt:serverTimestamp(),
+    uid:currentUser.uid,
+    vip:!!currentProfile.vip
+  };
+  chatEmojiPicker.hidden = true;
+  try {
+    await set(messageRef,message);
+  } catch (error) {
+    console.error(error);
+    toast('Không gửi được sticker.');
+  }
+}
+
+async function sendGif(gif) {
+  if (!gif?.images?.fixed_width?.url || !currentRoomCode) return;
+  stopTyping();
+  const now = new Date().toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'vi-VN',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
+  const message = {
+    name:currentProfile.displayName,
+    text:'',
+    gif:gif.images.fixed_width.url,
+    time:now,
+    color:hashColor(currentProfile.displayName),
+    createdAt:serverTimestamp(),
+    uid:currentUser.uid,
+    vip:!!currentProfile.vip
+  };
+  chatEmojiPicker.hidden = true;
+  try {
+    await set(messageRef,message);
+  } catch (error) {
+    console.error(error);
+    toast('Không gửi được GIF.');
+  }
+}
+
 document.getElementById('send-btn').onclick = () => sendChat();
 const chatInput = document.getElementById('chat-input');
 chatInput.addEventListener('input',() => markTyping(chatInput.value));
 chatInput.addEventListener('blur',() => stopTyping());
+chatInput.addEventListener('pointerdown',() => {
+  chatEmojiPicker.hidden = true;
+});
 chatInput.addEventListener('keydown',event => {
   if (event.key === 'Enter') sendChat();
 });
 const chatEmojiPicker = document.getElementById('chat-emoji-picker');
 const chatEmojiButton = document.getElementById('chat-emoji-button');
-chatEmojis.forEach(emoji => {
+chatInput.addEventListener('mousedown',event => {
+  chatEmojiPicker.hidden = true;
+});
+const chatEmojiGrid = document.getElementById('chat-emoji-grid');
+const chatStickerGrid = document.getElementById('chat-sticker-grid');
+const chatStickerPanel = document.getElementById('chat-sticker-panel');
+const chatStickerGroupTabs = document.getElementById('chat-sticker-group-tabs');
+const chatGifPanel = document.getElementById('chat-gif-panel');
+const chatGifSearch = document.getElementById('chat-gif-search');
+const chatGifGrid = document.getElementById('chat-gif-grid');
+let giphySearchTimer = null;
+let giphyRequestId = 0;
+let giphyConfigUnsubscribe = null;
+function insertChatEmoji(value) {
+  const start = chatInput.selectionStart ?? chatInput.value.length;
+  const end = chatInput.selectionEnd ?? start;
+  chatInput.value = (chatInput.value.slice(0,start) + value + chatInput.value.slice(end)).slice(0,300);
+  const cursor = Math.min(start + value.length,300);
+  chatInput.focus();
+  chatInput.setSelectionRange(cursor,cursor);
+  chatEmojiPicker.hidden = true;
+}
+function renderChatPickerItems(values,grid,className) {
+  values.forEach(value => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    if (typeof value === 'string') {
+      button.textContent = value;
+      button.title = value;
+      button.onclick = () => insertChatEmoji(value);
+    } else {
+      const image = document.createElement('img');
+      image.src = value.src;
+      image.alt = value.label;
+      image.title = value.label;
+      image.draggable = false;
+      button.title = value.label;
+      button.appendChild(image);
+      button.onclick = () => sendSticker(value);
+    }
+    grid.appendChild(button);
+  });
+}
+renderChatPickerItems(chatEmojis,chatEmojiGrid,'chat-emoji');
+chatStickerGroupTabs.replaceChildren();
+chatStickerGroups.forEach((group,index) => {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'chat-emoji';
-  button.textContent = emoji;
-  button.title = emoji;
+  button.className = `chat-sticker-group-tab${index === 0 ? ' active' : ''}`;
+  button.title = group.label;
+  const image = document.createElement('img');
+  image.src = group.stickers[0].src;
+  image.alt = group.label;
+  button.appendChild(image);
   button.onclick = () => {
-    const start = chatInput.selectionStart ?? chatInput.value.length;
-    const end = chatInput.selectionEnd ?? start;
-    const value = chatInput.value.slice(0,start) + emoji + chatInput.value.slice(end);
-    chatInput.value = value.slice(0,300);
-    const cursor = Math.min(start + emoji.length,300);
-    chatInput.focus();
-    chatInput.setSelectionRange(cursor,cursor);
-    chatEmojiPicker.hidden = true;
+    chatStickerGroupTabs.querySelectorAll('.chat-sticker-group-tab').forEach(tab => tab.classList.toggle('active',tab === button));
+    chatStickerGrid.replaceChildren();
+    renderChatPickerItems(group.stickers,chatStickerGrid,'chat-sticker');
   };
-  chatEmojiPicker.appendChild(button);
+  chatStickerGroupTabs.appendChild(button);
+});
+renderChatPickerItems(chatStickerGroups[0].stickers,chatStickerGrid,'chat-sticker');
+chatEmojiPicker.querySelectorAll('[data-picker-tab]').forEach(tab => {
+  tab.onclick = () => {
+    const mode = tab.dataset.pickerTab;
+    const sticker = mode === 'sticker';
+    const gif = mode === 'gif';
+    chatEmojiPicker.querySelectorAll('[data-picker-tab]').forEach(item => item.classList.toggle('active',item === tab));
+    chatEmojiGrid.hidden = sticker;
+    chatStickerPanel.hidden = !sticker;
+    chatGifPanel.hidden = !gif;
+    chatEmojiGrid.hidden = sticker || gif;
+    if (gif) loadGiphyTrending();
+  };
 });
 chatEmojiButton.onclick = () => {
-  chatEmojiPicker.hidden = !chatEmojiPicker.hidden;
+  const wasHidden = chatEmojiPicker.hidden;
+  chatEmojiPicker.hidden = !wasHidden;
+  if (!wasHidden) return;
+  const emojiTab = chatEmojiPicker.querySelector('[data-picker-tab="emoji"]');
+  const stickerTab = chatEmojiPicker.querySelector('[data-picker-tab="sticker"]');
+  emojiTab.classList.add('active');
+  stickerTab.classList.remove('active');
+  chatEmojiGrid.hidden = false;
+  chatStickerPanel.hidden = true;
+  chatGifPanel.hidden = true;
 };
+async function loadGiphy(query = '') {
+  if (!giphyApiKey) {
+    chatGifGrid.replaceChildren();
+    const status = document.createElement('div');
+    status.className = 'chat-gif-status';
+    status.textContent = 'Chưa cấu hình Giphy.';
+    chatGifGrid.appendChild(status);
+    return;
+  }
+  const requestId = ++giphyRequestId;
+  chatGifGrid.replaceChildren();
+  const status = document.createElement('div');
+  status.className = 'chat-gif-status';
+  status.textContent = 'Đang tải GIF...';
+  chatGifGrid.appendChild(status);
+  const endpoint = query ? 'search' : 'trending';
+  const params = new URLSearchParams({
+    api_key:giphyApiKey,
+    limit:'24',
+    rating:'g',
+    lang:'vi'
+  });
+  if (query) params.set('q',query);
+  try {
+    const response = await fetch(`${giphyApiBase}/${endpoint}?${params}`);
+    if (!response.ok) throw new Error(`Giphy ${response.status}`);
+    const payload = await response.json();
+    if (requestId !== giphyRequestId) return;
+    chatGifGrid.replaceChildren();
+    if (!payload.data?.length) {
+      status.textContent = 'Không tìm thấy GIF.';
+      chatGifGrid.appendChild(status);
+      return;
+    }
+    payload.data.forEach(gif => {
+      const url = gif.images?.fixed_width?.url;
+      if (!url) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'chat-gif';
+      button.title = gif.title || 'GIF';
+      const image = document.createElement('img');
+      image.src = url;
+      image.alt = gif.title || 'GIF';
+      image.loading = 'lazy';
+      button.appendChild(image);
+      button.onclick = () => sendGif(gif);
+      chatGifGrid.appendChild(button);
+    });
+  } catch (error) {
+    console.error(error);
+    if (requestId !== giphyRequestId) return;
+    status.textContent = 'Không tải được GIF.';
+    chatGifGrid.replaceChildren(status);
+  }
+}
+function loadGiphyTrending() {
+  if (!chatGifSearch.value.trim()) loadGiphy();
+}
+chatGifSearch.addEventListener('input',() => {
+  clearTimeout(giphySearchTimer);
+  giphySearchTimer = setTimeout(() => loadGiphy(chatGifSearch.value.trim()),350);
+});
 document.addEventListener('click',event => {
-  if (!event.target.closest('.chat-box')) chatEmojiPicker.hidden = true;
+  if (!event.target.closest('.chat-box') && !event.target.closest('#chat-emoji-picker')) chatEmojiPicker.hidden = true;
 });
 
 const reactionPicker = document.getElementById('reaction-picker');

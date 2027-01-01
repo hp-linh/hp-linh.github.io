@@ -65,6 +65,13 @@
       ".write": "auth != null && root.child('users/' + auth.uid + '/role').val() == 'admin'",
       ".validate": "newData.isBoolean()"
     },
+    "config": {
+      "giphyApiKey": {
+        ".read": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true",
+        ".write": "auth != null && root.child('users/' + auth.uid + '/role').val() == 'admin'",
+        ".validate": "newData.isString() && newData.val().length <= 128"
+      }
+    },
     "rooms": {
       "$room": {
         ".write": "auth != null && root.child('users/' + auth.uid + '/approved').val() == true && (root.child('users/' + auth.uid + '/role').val() == 'admin' || !data.exists() || (root.child('users/' + auth.uid + '/role').val() != 'moderator' && data.child('meta/creatorUid').val() == auth.uid))",

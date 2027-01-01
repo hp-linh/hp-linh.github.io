@@ -261,18 +261,42 @@
     .reply-preview-close { width:26px; height:26px; flex:none; border:0; border-radius:6px; background:transparent; color:var(--muted); }
     .chat-typing-indicator { flex:none; min-height:18px; padding:0 16px 5px; color:var(--muted); font-size:11px; line-height:18px; }
     .chat-typing-indicator[hidden] { display:none; }
-    .chat-input-wrap { height:44px; display:flex; align-items:center; gap:8px; border:1px solid var(--line); background:#171922; border-radius:11px; padding-left:12px; }
+    .chat-input-wrap { height:44px; display:flex; align-items:center; gap:8px; border:1px solid var(--line); background:#171922; border-radius:11px; padding:0 5px 0 12px; }
     .chat-input-wrap:focus-within { border-color:rgba(255,77,103,.5); }
     #chat-input { min-width:0; flex:1; border:0; outline:0; background:transparent; color:white; }
     #chat-input::placeholder { color:#727581; font-family:var(--chat-font-family,"DM Sans",sans-serif); font-size:inherit; font-style:normal; font-weight:400; }
     #send-btn { width:34px; height:34px; border:0; border-radius:8px; margin-right:5px; background:var(--accent); color:white; display:grid; place-items:center; }
     #send-btn svg { width:16px; fill:white; }
-    .chat-emoji-button { width:34px; height:34px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:19px; }
+    .chat-emoji-button { width:34px; height:34px; flex:none; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:19px; }
     .chat-emoji-button:hover { color:var(--text); background:var(--surface); }
-    .chat-emoji-picker { position:absolute; z-index:30; right:16px; bottom:70px; width:244px; max-height:220px; overflow:auto; display:grid; grid-template-columns:repeat(6,34px); gap:6px; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--panel); box-shadow:0 16px 40px rgba(0,0,0,.38); }
+    .chat-emoji-picker { position:absolute; z-index:30; right:16px; bottom:70px; width:244px; max-height:260px; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:var(--panel); box-shadow:0 16px 40px rgba(0,0,0,.38); }
     .chat-emoji-picker[hidden] { display:none; }
+    .chat-picker-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); height:38px; border-bottom:1px solid var(--line); }
+    .chat-picker-tab { border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); font-size:12px; font-weight:700; }
+    .chat-picker-tab.active { border-bottom-color:var(--accent); color:var(--text); }
+    .chat-gif-panel { padding:8px 10px 10px; }
+    .chat-gif-panel[hidden] { display:none; }
+    .chat-gif-search { width:100%; height:34px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); outline:0; padding:0 10px; }
+    .chat-gif-grid { max-height:190px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:8px; scrollbar-width:thin; }
+    .chat-gif-grid[hidden] { display:none; }
+    .chat-gif { min-width:0; height:82px; border:0; border-radius:8px; overflow:hidden; background:#20232e; padding:0; }
+    .chat-gif img { width:100%; height:100%; display:block; object-fit:cover; }
+    .chat-gif-status { grid-column:1/-1; color:var(--muted); font-size:11px; text-align:center; padding:16px 4px; }
+    .chat-giphy-credit { margin:7px 0 0; color:var(--muted); font-size:10px; text-align:center; }
+    .chat-gif-message { width:min(260px,100%); max-height:220px; display:block; border-radius:10px; object-fit:contain; }
+    .chat-picker-grid { max-height:220px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; display:grid; grid-template-columns:repeat(6,minmax(0,34px)); gap:6px; padding:10px; scrollbar-width:thin; }
+    .chat-picker-grid[hidden] { display:none; }
+    .chat-sticker-group-tabs { display:flex; align-items:center; gap:6px; padding:6px 10px 0; overflow-x:hidden; }
+    .chat-sticker-group-tab { width:34px; height:34px; flex:none; border:1px solid transparent; border-radius:9px; background:#20232e; padding:3px; }
+    .chat-sticker-group-tab img { width:26px; height:26px; display:block; object-fit:contain; }
+    .chat-sticker-group-tab.active { border-color:var(--accent); background:rgba(255,77,103,.12); }
     .chat-emoji { width:34px; height:34px; border:0; border-radius:8px; background:transparent; font-size:20px; }
     .chat-emoji:hover { background:var(--surface); }
+    .chat-sticker { width:34px; height:34px; border:0; border-radius:9px; background:#20232e; font-size:25px; line-height:1; }
+    .chat-sticker img { width:32px; height:32px; display:block; object-fit:contain; pointer-events:none; }
+    .chat-sticker:hover { background:#303544; transform:scale(1.08); }
+    .message-text.has-sticker { min-width:84px; max-width:96px; padding:0; background:transparent; }
+    .chat-sticker-message { width:96px; height:96px; display:block; object-fit:contain; filter:drop-shadow(0 4px 8px rgba(0,0,0,.28)); }
     .sidebar-tabs { height:48px; flex:none; display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--line); }
     .sidebar-tab { border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); font-weight:700; }
     .sidebar-tab.active { border-bottom-color:var(--accent); color:var(--text); }
@@ -673,7 +697,7 @@
       <div class="sidebar-panel" id="chat-panel">
         <div class="messages" id="messages"><div id="chat-scroll-date" class="chat-scroll-date" hidden><span></span></div><div class="system-message">Chào mừng đến phòng xem!</div></div>
         <div class="chat-typing-indicator" id="chat-typing-indicator" hidden></div>
-        <div class="chat-box"><div class="reply-preview" id="reply-preview" hidden><div class="reply-preview-content"><div>Đang trả lời <span class="reply-preview-name" id="reply-preview-name"></span></div><div class="reply-preview-text" id="reply-preview-text"></div></div><button id="reply-preview-close" class="reply-preview-close" type="button" title="Huỷ trả lời">✕</button></div><div class="chat-tools"><label class="chat-font-label" for="chat-font-select"><span aria-hidden="true">Aa</span><select id="chat-font-select" class="chat-font-select" aria-label="Kiểu chữ chat"><option value="default">DM Sans</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="mono">Monospace</option></select></label><button id="chat-notification-button" class="chat-notification-button" type="button" aria-label="Bật thông báo tin nhắn" aria-pressed="false">🔔 Thông báo</button></div><div class="chat-input-wrap"><button class="chat-emoji-button" id="chat-emoji-button" title="Chọn icon chat">☺</button><input id="chat-input" maxlength="300" placeholder="Nhắn tin..." autocomplete="off"><button id="send-btn" title="Gửi"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></div><div class="chat-emoji-picker" id="chat-emoji-picker" hidden></div></div>
+        <div class="chat-box"><div class="reply-preview" id="reply-preview" hidden><div class="reply-preview-content"><div>Đang trả lời <span class="reply-preview-name" id="reply-preview-name"></span></div><div class="reply-preview-text" id="reply-preview-text"></div></div><button id="reply-preview-close" class="reply-preview-close" type="button" title="Huỷ trả lời">✕</button></div><div class="chat-tools"><label class="chat-font-label" for="chat-font-select"><span aria-hidden="true">Aa</span><select id="chat-font-select" class="chat-font-select" aria-label="Kiểu chữ chat"><option value="default">DM Sans</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="mono">Monospace</option></select></label><button id="chat-notification-button" class="chat-notification-button" type="button" aria-label="Bật thông báo tin nhắn" aria-pressed="false">🔔 Thông báo</button></div><div class="chat-input-wrap"><input id="chat-input" maxlength="300" placeholder="Nhắn tin..." autocomplete="off"><button class="chat-emoji-button" id="chat-emoji-button" title="Chọn icon chat">☺</button><button id="send-btn" title="Gửi"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></div><div class="chat-emoji-picker" id="chat-emoji-picker" hidden><div class="chat-picker-tabs"><button type="button" class="chat-picker-tab active" data-picker-tab="emoji">Emoji</button><button type="button" class="chat-picker-tab" data-picker-tab="sticker">Sticker</button><button type="button" class="chat-picker-tab" data-picker-tab="gif">GIF</button></div><div class="chat-picker-grid" id="chat-emoji-grid"></div><div id="chat-sticker-panel" hidden><div class="chat-sticker-group-tabs" id="chat-sticker-group-tabs"></div><div class="chat-picker-grid" id="chat-sticker-grid"></div></div><div class="chat-gif-panel" id="chat-gif-panel" hidden><input id="chat-gif-search" class="chat-gif-search" placeholder="Tìm GIF..." autocomplete="off"><div class="chat-gif-grid" id="chat-gif-grid"></div><div class="chat-giphy-credit">Powered by GIPHY</div></div></div></div>
       </div>
       <div class="sidebar-panel" id="playlists-panel" hidden>
         <div class="playlist-toolbar">
