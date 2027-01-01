@@ -4484,13 +4484,13 @@ function cancelHlsTransitionRecovery() {
   clearTimeout(recovery.timer);
   recovery.video.removeEventListener('loadedmetadata',recovery.onMetadata);
   recovery.video.removeEventListener('playing',recovery.onPlaying);
-  recovery.hls.config.startPosition = recovery.startPosition;
   return recovery.pendingSync;
 }
 
 function recoverHlsTransition(hls,video) {
   const position = video.currentTime;
-  const recovery = { hls,video,startPosition:hls.config.startPosition,pendingSync:null,timer:null,onMetadata:null,onPlaying:null };
+  const wasPlaying = !video.paused;
+  const recovery = { hls,video,pendingSync:null,timer:null,onMetadata:null,onPlaying:null };
   hlsTransitionRecovery = recovery;
   const finish = error => {
     if (hlsTransitionRecovery !== recovery) return;
@@ -4504,25 +4504,38 @@ function recoverHlsTransition(hls,video) {
   recovery.onMetadata = () => {
     if (hlsTransitionRecovery !== recovery) return;
     try {
-      video.currentTime = position;
-      video.play().catch(finish);
+      recovery.video.currentTime = position;
+      if (wasPlaying) recovery.video.play().catch(finish);
+      else finish();
     } catch (error) {
       finish(error);
     }
   };
   recovery.onPlaying = () => finish();
-  video.addEventListener('loadedmetadata',recovery.onMetadata,{ once:true });
-  video.addEventListener('playing',recovery.onPlaying,{ once:true });
+  const replacement = video.cloneNode(false);
+  replacement.id = 'hls-video';
+  replacement.controls = true;
+  replacement.controlsList = 'nofullscreen';
+  replacement.playsInline = true;
+  replacement.volume = video.volume;
+  replacement.muted = video.muted;
+  replacement.style.display = 'block';
+  video.pause();
+  video.replaceWith(replacement);
+  replacement.addEventListener('loadedmetadata',recovery.onMetadata,{ once:true });
+  replacement.addEventListener('playing',recovery.onPlaying,{ once:true });
+  recovery.video = replacement;
   recovery.timer = setTimeout(() => finish(new Error('HLS recovery timed out')),20000);
   try {
-    hls.config.startPosition = position;
-    hls.recoverMediaError();
+    hls.destroy();
+    window.hls = null;
+    loadHLS(currentMedia.url,position);
   } catch (error) {
     finish(error);
   }
 }
 
-function loadHLS(url) {
+function loadHLS(url,startPosition = -1) {
   document.getElementById('player').style.display = 'none';
   const video = document.getElementById('hls-video');
   video.onerror = null;
@@ -4539,7 +4552,7 @@ function loadHLS(url) {
   };
   if (window.hls) window.hls.destroy();
   if (window.Hls && Hls.isSupported()) {
-    window.hls = new Hls({enableWorker:true});
+    window.hls = new Hls({enableWorker:true,startPosition});
     const hls = window.hls;
     let previousContinuity = null;
     let lastRecoveryAt = -Infinity;
