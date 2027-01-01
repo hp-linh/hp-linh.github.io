@@ -3600,9 +3600,24 @@ document.addEventListener('click',event => {
 async function reactToMessage(messageId,emoji) {
   if (!currentRoomCode || !currentUser) return;
   const reactionRef = ref(database, `rooms/${currentRoomCode}/messages/${messageId}/reactions/${emoji}/${currentUser.uid}`);
-  const existing = await get(reactionRef);
-  if (existing.exists()) await remove(reactionRef);
-  else await set(reactionRef,currentProfile.displayName || 'Người xem');
+  const button = document.querySelector(`.message-reaction[data-message="${CSS.escape(messageId)}"][data-emoji="${CSS.escape(emoji)}"]`);
+  const isActive = button?.dataset.active === 'true';
+  if (isActive) {
+    button.dataset.active = 'false';
+    button.title = 'Đang bỏ...';
+    remove(reactionRef).catch(error => {
+      button.dataset.active = 'true';
+      console.error(error);
+    });
+  } else {
+    button?.setAttribute('data-active','true');
+    button.title = 'Đang thêm...';
+    set(reactionRef,currentProfile.displayName || 'Người xem').catch(error => {
+      button.dataset.active = 'false';
+      console.error(error);
+    });
+  }
+  void requestId;
 }
 
 function setReplyDraft(message,focusInput = true) {
@@ -3695,7 +3710,7 @@ function convertChatEmoticons(text) {
 async function sendChat(input = document.getElementById('chat-input')) {
   const text = convertChatEmoticons(input.value.trim());
   if (!text || !currentRoomCode) return;
-  stopTyping();
+  stopTyping(false);
   const now = new Date().toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'vi-VN',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
   const sentReplyDraft = replyDraft;
@@ -3705,8 +3720,10 @@ async function sendChat(input = document.getElementById('chat-input')) {
   setReplyDraft(null);
   try {
     await set(messageRef,message);
+    removeTypingIndicatorRemote();
   } catch (error) {
     console.error(error);
+    removeTypingIndicatorRemote();
     if (!input.value) input.value = text;
     toast('Không gửi được tin nhắn.');
   }
@@ -3714,7 +3731,7 @@ async function sendChat(input = document.getElementById('chat-input')) {
 
 async function sendSticker(sticker) {
   if (!sticker || !currentRoomCode) return;
-  stopTyping();
+  stopTyping(false);
   const now = new Date().toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'vi-VN',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
   const message = {
@@ -3730,15 +3747,17 @@ async function sendSticker(sticker) {
   chatEmojiPicker.hidden = true;
   try {
     await set(messageRef,message);
+    removeTypingIndicatorRemote();
   } catch (error) {
     console.error(error);
+    removeTypingIndicatorRemote();
     toast('Không gửi được sticker.');
   }
 }
 
 async function sendGif(gif) {
   if (!gif?.images?.fixed_width?.url || !currentRoomCode) return;
-  stopTyping();
+  stopTyping(false);
   const now = new Date().toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'vi-VN',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const messageRef = push(ref(database, `rooms/${currentRoomCode}/messages`));
   const message = {
@@ -3754,8 +3773,10 @@ async function sendGif(gif) {
   chatEmojiPicker.hidden = true;
   try {
     await set(messageRef,message);
+    removeTypingIndicatorRemote();
   } catch (error) {
     console.error(error);
+    removeTypingIndicatorRemote();
     toast('Không gửi được GIF.');
   }
 }
@@ -5220,15 +5241,18 @@ function markTyping(value) {
   typingStopTimer = setTimeout(stopTyping,3000);
 }
 
-function stopTyping() {
+function stopTyping(removeRemote = true) {
   clearTimeout(typingStopTimer);
   clearTimeout(typingRefreshTimer);
   if (!typingActive) return;
   typingActive = false;
   typingLastWrite = 0;
-  if (currentRoomCode && currentUser) {
-    remove(ref(database, `rooms/${currentRoomCode}/typing/${currentUser.uid}`)).catch(error => console.error(error));
-  }
+  if (removeRemote) removeTypingIndicatorRemote();
+}
+
+function removeTypingIndicatorRemote() {
+  if (!currentRoomCode || !currentUser) return;
+  remove(ref(database, `rooms/${currentRoomCode}/typing/${currentUser.uid}`)).catch(error => console.error(error));
 }
 
 function renderTypingIndicators() {
