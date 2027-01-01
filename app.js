@@ -1451,6 +1451,12 @@ onAuthStateChanged(auth, user => {
       stickerGroupOrder = Array.isArray(savedOrder) ? savedOrder.filter(id => chatStickerGroups.some(g => g.id === id)) : [];
       if (changed && typeof renderAllStickers === 'function') { renderAllStickers(); rebuildStickerGroupTabs(); }
     }
+    // empty collection → auto-open the pack manager so the user picks packs
+    if (stickerGroupOrder.length === 0 && typeof openStickerOrderEditor === 'function') {
+      const openOnce = () => { if (chatEmojiPicker.hidden) return; openStickerOrderEditor(); };
+      // don't auto-open here — the picker may not be visible yet; just hint
+      toast('Chọn ✏️ trong tab Sticker để thêm bộ sticker bạn thích');
+    }
     applyFullscreenClockVisible(profile.settings?.fullscreenClockVisible === true);
     const savedFullscreenChatPreference = profile.settings?.fullscreenChatAlwaysVisible;
     if (typeof savedFullscreenChatPreference === 'boolean') {
@@ -3661,14 +3667,12 @@ function updateEmojiNavigation() {
   active?.scrollIntoView({ behavior:'smooth',block:'nearest',inline:'center' });
 }
 updateEmojiNavigation();
-// user-customizable pack order (per-user, saved on their profile) — declared
-// before any code that reads it, since this module runs top-to-bottom
+// user's added sticker packs, in their chosen order (per-user, saved on
+// profile). Empty by default — the user picks packs in the ✏️ editor.
 let stickerGroupOrder = [];
 function applyStickerGroupOrder() {
   const byId = new Map(chatStickerGroups.map(group => [group.id,group]));
-  const ordered = stickerGroupOrder.map(id => byId.get(id)).filter(Boolean);
-  chatStickerGroups.forEach(group => { if (!ordered.includes(group)) ordered.push(group); });
-  return ordered;
+  return stickerGroupOrder.map(id => byId.get(id)).filter(Boolean);
 }
 chatStickerGroupTabs.replaceChildren();
 applyStickerGroupOrder().forEach((group,index) => {
@@ -3687,7 +3691,7 @@ applyStickerGroupOrder().forEach((group,index) => {
 const stickerEditTab = document.createElement('button');
 stickerEditTab.type = 'button';
 stickerEditTab.className = 'chat-sticker-group-tab chat-sticker-edit-tab';
-stickerEditTab.title = 'Sắp xếp kho sticker';
+stickerEditTab.title = 'Quản lý kho sticker';
 stickerEditTab.textContent = '✏️';
 stickerEditTab.onclick = () => openStickerOrderEditor();
 chatStickerGroupTabs.appendChild(stickerEditTab);
@@ -3796,7 +3800,8 @@ function openStickerPickerAt(stickerId) {
   }
 }
 window.openStickerPickerAt = openStickerPickerAt;
-// ✏️ pack-order editor: modal listing packs with up/down arrows; saved per-user
+// ✏️ pack manager: lists ALL packs — ✚ adds a pack to the user's collection,
+// − removes it; added packs are sortable (drag or ↑/↓). Saved per-user.
 function openStickerOrderEditor() {
   let overlay = document.getElementById('sticker-order-modal');
   if (overlay) { overlay.remove(); return; }
@@ -3807,42 +3812,71 @@ function openStickerOrderEditor() {
   modal.style.cssText = 'width:300px;max-height:70vh;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 16px 40px rgba(0,0,0,.45);';
   const head = document.createElement('div');
   head.style.cssText = 'padding:14px 16px 8px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center;';
-  head.innerHTML = '<span>Sắp xếp kho sticker</span><button type="button" style="border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;">✕</button>';
+  head.innerHTML = '<span>Quản lý kho sticker</span><button type="button" style="border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;">✕</button>';
   head.querySelector('button').onclick = () => overlay.remove();
   const list = document.createElement('div');
   list.style.cssText = 'flex:1;min-height:0;overflow-y:auto;padding:4px 10px 10px;display:flex;flex-direction:column;gap:6px;';
-  const commitOrder = () => { draw(); saveStickerGroupOrder(); };
+  // search box to filter packs by name
+  const search = document.createElement('input');
+  search.type = 'text';
+  search.placeholder = 'Tìm bộ sticker...';
+  search.style.cssText = 'margin:2px 2px 8px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);padding:0 10px;font-size:12px;outline:none;flex:none;';
+  search.addEventListener('input',() => draw());
+  search.addEventListener('keydown',event => { if (event.key === 'Escape') { search.value = ''; draw(); } });
+  const commit = () => { draw(); saveStickerGroupOrder(); };
+  const togglePack = id => {
+    if (stickerGroupOrder.includes(id)) stickerGroupOrder = stickerGroupOrder.filter(item => item !== id);
+    else stickerGroupOrder = [...stickerGroupOrder,id];
+    commit();
+  };
   const moveRow = (fromIndex,toIndex) => {
-    const order = applyStickerGroupOrder().map(g => g.id);
+    const order = [...stickerGroupOrder];
     const [moved] = order.splice(fromIndex,1);
     order.splice(toIndex,0,moved);
     stickerGroupOrder = order;
-    commitOrder();
+    commit();
   };
+  const btnStyle = 'width:28px;height:28px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);cursor:pointer;font-size:14px;';
   const draw = () => {
+    const query = search.value.trim().toLowerCase();
+    const added = applyStickerGroupOrder().filter(group => !query || group.label.toLowerCase().includes(query));
     list.replaceChildren();
-    applyStickerGroupOrder().forEach((group,index) => {
+    list.appendChild(search);
+    // all packs, in the user's chosen order first, then the not-added ones
+    const rest = chatStickerGroups.filter(group => !stickerGroupOrder.includes(group.id) && (!query || group.label.toLowerCase().includes(query)));
+    if (!added.length && !rest.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'color:var(--muted);font-size:12px;text-align:center;padding:12px 0;';
+      empty.textContent = 'Không có bộ sticker nào khớp.';
+      list.appendChild(empty);
+      return;
+    }
+    [...added,...rest].forEach(group => {
+      const isAdded = stickerGroupOrder.includes(group.id);
+      const addedIndex = stickerGroupOrder.indexOf(group.id);
       const row = document.createElement('div');
-      row.draggable = true;
-      row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#20232e;cursor:grab;';
-      row.ondragstart = event => {
-        event.dataTransfer.setData('text/plain',String(index));
-        event.dataTransfer.effectAllowed = 'move';
-        row.style.opacity = '.45';
-      };
-      row.ondragend = () => { row.style.opacity = ''; };
-      row.ondragover = event => {
-        event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
-        row.style.outline = '2px solid var(--accent)';
-      };
-      row.ondragleave = () => { row.style.outline = ''; };
-      row.ondrop = event => {
-        event.preventDefault();
-        row.style.outline = '';
-        const fromIndex = Number(event.dataTransfer.getData('text/plain'));
-        if (Number.isInteger(fromIndex) && fromIndex !== index) moveRow(fromIndex,index);
-      };
+      row.draggable = isAdded;
+      row.style.cssText = `display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#20232e;${isAdded ? 'cursor:grab;' : 'opacity:.55;'}`;
+      if (isAdded) {
+        row.ondragstart = event => {
+          event.dataTransfer.setData('text/plain',String(addedIndex));
+          event.dataTransfer.effectAllowed = 'move';
+          row.style.opacity = '.45';
+        };
+        row.ondragend = () => { row.style.opacity = ''; };
+        row.ondragover = event => {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = 'move';
+          row.style.outline = '2px solid var(--accent)';
+        };
+        row.ondragleave = () => { row.style.outline = ''; };
+        row.ondrop = event => {
+          event.preventDefault();
+          row.style.outline = '';
+          const fromIndex = Number(event.dataTransfer.getData('text/plain'));
+          if (Number.isInteger(fromIndex) && fromIndex !== addedIndex) moveRow(fromIndex,addedIndex);
+        };
+      }
       const preview = makeStickerImage(group.stickers[0], 'chat-sticker-item-img', false);
       preview.style.setProperty('width','26px');
       preview.style.setProperty('height','26px');
@@ -3850,17 +3884,25 @@ function openStickerOrderEditor() {
       const label = document.createElement('span');
       label.style.cssText = 'flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
       label.textContent = group.label;
-      const up = document.createElement('button');
-      up.type = 'button'; up.textContent = '↑';
-      up.style.cssText = 'width:26px;height:26px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);cursor:pointer;';
-      up.disabled = index === 0;
-      up.onclick = () => moveRow(index,index - 1);
-      const down = document.createElement('button');
-      down.type = 'button'; down.textContent = '↓';
-      down.style.cssText = up.style.cssText;
-      down.disabled = index === chatStickerGroups.length - 1;
-      down.onclick = () => moveRow(index,index + 1);
-      row.append(preview,label,up,down);
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.textContent = isAdded ? '−' : '+';
+      toggle.style.cssText = btnStyle + (isAdded ? 'background:var(--accent);border-color:var(--accent);color:#fff;' : 'background:var(--green);border-color:var(--green);color:#08281e;');
+      toggle.onclick = () => togglePack(group.id);
+      row.append(preview,label,toggle);
+      if (isAdded) {
+        const up = document.createElement('button');
+        up.type = 'button'; up.textContent = '↑';
+        up.style.cssText = btnStyle;
+        up.disabled = addedIndex === 0;
+        up.onclick = () => moveRow(addedIndex,addedIndex - 1);
+        const down = document.createElement('button');
+        down.type = 'button'; down.textContent = '↓';
+        down.style.cssText = btnStyle;
+        down.disabled = addedIndex === stickerGroupOrder.length - 1;
+        down.onclick = () => moveRow(addedIndex,addedIndex + 1);
+        row.append(up,down);
+      }
       list.appendChild(row);
     });
   };
@@ -3894,7 +3936,7 @@ function rebuildStickerGroupTabs() {
   const editTab = document.createElement('button');
   editTab.type = 'button';
   editTab.className = 'chat-sticker-group-tab chat-sticker-edit-tab';
-  editTab.title = 'Sắp xếp kho sticker';
+  editTab.title = 'Quản lý kho sticker';
   editTab.textContent = '✏️';
   editTab.onclick = () => openStickerOrderEditor();
   chatStickerGroupTabs.appendChild(editTab);
