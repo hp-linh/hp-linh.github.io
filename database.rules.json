@@ -47,6 +47,10 @@
             ".write": "auth != null && auth.uid == $uid",
             ".validate": "newData.hasChildren() || newData.val() == null"
           },
+          "stickerGroupOrder": {
+            ".write": "auth != null && auth.uid == $uid",
+            ".validate": "newData.hasChildren() || newData.val() == null"
+          },
           "fullscreenChatAlwaysVisible": {
             ".write": "auth != null && auth.uid == $uid",
             ".validate": "newData.isBoolean()"
