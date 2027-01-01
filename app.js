@@ -3546,6 +3546,9 @@ function buildChatRow(messageId,message,grouped,showTime,sig) {
   const reactionButtons = allowedEmojis.map(emoji =>
     `<button class="message-reaction" data-message="${messageId}" data-emoji="${emoji}" data-active="false" data-visible="false">${emoji}</button>`
   ).join('');
+  const pickerButtons = allowedEmojis.map(emoji =>
+    `<button class="message-reaction" data-message="${messageId}" data-emoji="${emoji}" data-active="false" data-visible="false">${emoji}</button>`
+  ).join('');
   const vipBadge = vip ? '<span class="vip-badge" title="VIP">★</span>' : '';
   const quoteAuthorIsSame = replyTo && (
     (replyTo.uid && uid && replyTo.uid === uid) ||
@@ -3555,7 +3558,7 @@ function buildChatRow(messageId,message,grouped,showTime,sig) {
     ? `<div class="message-quote">${quoteAuthorIsSame ? '' : `<span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span>`}<div>${escapeHtml(convertChatEmoticons(replyTo.text || ''))}</div></div>`
     : '';
   const timeMarkup = showTime ? `<span class="message-time">${escapeHtml(formatChatTime(time))}</span>` : '';
-  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div class="message-content"><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}</div>${quote}<div class="message-content-row"><div class="message-text${sticker?' has-sticker':''}">${contentText}</div>${sticker?'':`<div class="message-actions"><button class="message-action-button message-like-button" type="button" title="Chọn cảm xúc" aria-label="Chọn cảm xúc" aria-expanded="false">👍</button><button class="message-action-button message-reply-button" type="button" title="Trả lời tin nhắn" aria-label="Trả lời tin nhắn">❞</button></div>`}</div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
+  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div class="message-content"><div class="message-reaction-picker">${pickerButtons}</div><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}</div>${quote}<div class="message-content-row"><div class="message-text${sticker?' has-sticker':''}">${contentText}</div>${sticker?'':`<div class="message-actions"><button class="message-action-button message-like-button" type="button" aria-label="Chọn cảm xúc" aria-expanded="false">👍</button><button class="message-action-button message-reply-button" type="button" title="Trả lời tin nhắn" aria-label="Trả lời tin nhắn">❞</button></div>`}</div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
   renderReactionStrip(row,reactions);
   const likeButton = row.querySelector('.message-like-button');
   let pickerCloseTimer = null;
@@ -3581,7 +3584,7 @@ function buildChatRow(messageId,message,grouped,showTime,sig) {
   likeButton?.addEventListener('pointerleave',event => {
     if (event.pointerType === 'mouse' || event.pointerType === 'pen') schedulePickerClose();
   });
-  const reactionPicker = row.querySelector('.message-reactions');
+  const reactionPicker = row.querySelector('.message-reaction-picker');
   reactionPicker?.addEventListener('pointerenter',event => {
     if (event.pointerType === 'mouse' || event.pointerType === 'pen') clearTimeout(pickerCloseTimer);
   });
@@ -3594,6 +3597,13 @@ function buildChatRow(messageId,message,grouped,showTime,sig) {
   };
   row.querySelectorAll('.message-reaction').forEach(button => {
     button.addEventListener('click',() => {
+      setPickerOpen(false);
+    });
+  });
+  // clicking a picker emoji reacts directly
+  reactionPicker?.querySelectorAll('.message-reaction').forEach(button => {
+    button.addEventListener('click',() => {
+      reactToMessage(button.dataset.message,button.dataset.emoji);
       setPickerOpen(false);
     });
   });
@@ -3626,7 +3636,7 @@ function renderReactionStrip(row,reactions = {}) {
   });
   const strip = row.querySelector('.message-reactions');
   if (strip) {
-    const hasVisibleReaction = [...row.querySelectorAll('.message-reaction')].some(button => button.dataset.visible === 'true');
+    const hasVisibleReaction = [...strip.querySelectorAll('.message-reaction')].some(button => button.dataset.visible === 'true');
     strip.classList.toggle('has-visible-reaction',hasVisibleReaction);
   }
 }
@@ -4669,22 +4679,44 @@ function syncReactionPermissions() {
 }
 
 function showReaction(reaction) {
+  // burst of several icons per click, drifting toward screen centre
+  const count = 6 + Math.floor(Math.random() * 3); // 6-8 icons
+  for (let i = 0;i < count;i++) spawnReactionIcon(reaction,i);
+}
+
+function spawnReactionIcon(reaction,index) {
+  const delay = index * 90 + Math.random() * 60;
   if (isVideoFullscreen()) {
-    const element = document.createElement('div');
-    element.className = 'fullscreen-reaction';
-    element.textContent = reaction;
-    element.style.left = `${15 + Math.random() * 70}%`;
-    element.style.bottom = `${60 + Math.random() * 70}px`;
-    document.getElementById('video-wrap').appendChild(element);
-    setTimeout(() => element.remove(),2400);
+    setTimeout(() => {
+      const element = document.createElement('div');
+      element.className = 'fullscreen-reaction';
+      element.textContent = reaction;
+      element.style.left = `${20 + Math.random() * 60}%`;
+      element.style.bottom = `${40 + Math.random() * 60}px`;
+      document.getElementById('video-wrap').appendChild(element);
+      setTimeout(() => element.remove(),2400);
+    },delay);
     return;
   }
-  const element = document.createElement('div');
-  element.className = 'floating-reaction';
-  element.textContent = reaction;
-  element.style.setProperty('--drift',(Math.random()*180-90)+'px');
-  document.body.appendChild(element);
-  setTimeout(() => element.remove(),2300);
+  setTimeout(() => {
+    // start at the reaction picker button, spread out across the player centre
+    const anchor = document.getElementById('reaction-picker-button')?.getBoundingClientRect();
+    const player = document.getElementById('video-wrap')?.getBoundingClientRect();
+    const element = document.createElement('div');
+    element.className = 'floating-reaction';
+    element.textContent = reaction;
+    if (anchor && player) {
+      // spread horizontally across the middle 60% of the player
+      element.style.left = `${player.left + player.width * (0.2 + Math.random() * 0.6) - 24}px`;
+      element.style.bottom = `${window.innerHeight - player.bottom + 12 + Math.random() * 50}px`;
+    } else if (anchor) {
+      element.style.left = `${anchor.left + anchor.width / 2 - 24 + (Math.random() * 36 - 18)}px`;
+      element.style.bottom = `${window.innerHeight - anchor.top + 6}px`;
+    }
+    element.style.setProperty('--drift',(Math.random()*120-60)+'px');
+    document.body.appendChild(element);
+    setTimeout(() => element.remove(),2300);
+  },delay);
 }
 
 const videoWrap = document.getElementById('video-wrap');

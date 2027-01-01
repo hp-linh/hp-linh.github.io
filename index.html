@@ -101,7 +101,9 @@
     .fullscreen-mini-chat-message-row:hover .message-actions,.fullscreen-mini-chat-message-row:focus-within .message-actions { opacity:1; pointer-events:auto; }
     .fullscreen-mini-chat-message-row .message-action-button { width:23px; height:23px; font-size:12px; }
     .fullscreen-mini-chat-message-row .message-reactions.has-visible-reaction { margin-top:4px; }
-    .fullscreen-mini-chat-message-row.message.reaction-picker-open .message-reactions { grid-template-columns:repeat(5,26px); max-width:150px; max-height:90px; overflow-y:auto; }
+    .fullscreen-mini-chat-message-row .message-reaction-picker { grid-template-columns:repeat(5,28px); bottom:calc(100% - 6px); left:32px; padding:6px; }
+    .fullscreen-mini-chat-message-row .message-reaction-picker .message-reaction { width:28px; padding:0; min-width:0; }
+    .fullscreen-mini-chat-message-row.own-message .message-reaction-picker { left:auto; right:32px; }
     .fullscreen-mini-chat-message-row .message-reaction { height:22px; min-width:26px; padding:0 4px; font-size:10px; }
     .fullscreen-mini-chat-reply-preview { min-width:0; display:flex; align-items:center; gap:6px; padding:5px 7px; border-left:2px solid var(--accent); border-radius:6px; background:rgba(255,255,255,.07); }
     .fullscreen-mini-chat-reply-preview[hidden] { display:none; }
@@ -116,8 +118,8 @@
     .fullscreen-mini-chat-composer input { min-width:0; flex:1; height:40px; border:0; outline:0; background:transparent; color:white; padding:0 6px; font-family:var(--chat-font-family,"DM Sans",sans-serif); font-size:var(--fullscreen-chat-font-size,var(--chat-font-size,13px)); }
     .fullscreen-mini-chat-composer input::placeholder { color:rgba(255,255,255,.5); font:inherit; }
     .fullscreen-mini-chat-composer button { width:34px; height:34px; flex:none; margin-right:5px; border:0; border-radius:8px; background:var(--accent); color:white; font-size:15px; }
-    .fullscreen-reaction { position:absolute; z-index:13; font-size:38px; pointer-events:none; filter:drop-shadow(0 3px 8px rgba(0,0,0,.4)); animation:fullscreenReactionFloat 2.4s ease-out forwards; }
-    @keyframes fullscreenReactionFloat { 0% { opacity:0; transform:translateY(12px) scale(.7); } 15% { opacity:.9; } 100% { opacity:0; transform:translateY(-28vh) scale(1.25); } }
+    .fullscreen-reaction { position:absolute; z-index:13; font-size:52px; pointer-events:none; filter:drop-shadow(0 4px 10px rgba(0,0,0,.55)); animation:fullscreenReactionFloat 2.4s ease-out forwards; }
+    @keyframes fullscreenReactionFloat { 0% { opacity:0; transform:translateY(14px) scale(.5); } 10% { opacity:.35; transform:translateY(0) scale(1.15); } 20% { transform:translateY(-4vh) scale(1); } 80% { opacity:.35; } 100% { opacity:0; transform:translateY(-30vh) scale(1.1); } }
     #player,#youtube-player,#hls-video { position:absolute; inset:0; width:100%; height:100%; border:0; }
     #hls-video { display:none; object-fit:contain; background:#050609; }
     #fullscreen-brightness-overlay { display:none; position:absolute; z-index:5; inset:0; background:#000; opacity:0; pointer-events:none; }
@@ -231,12 +233,17 @@
     .message-quote { max-width:100%; margin-top:4px; padding:5px 8px; border-left:2px solid var(--accent); border-radius:4px; background:var(--panel2); color:var(--muted); font-size:11px; line-height:1.35; overflow:hidden; }
     .message-quote-name { color:var(--text); font-weight:700; }
     .own-message .message-quote { border-left:0; border-right:2px solid var(--accent); text-align:right; }
-    .message-reactions { display:flex; flex-wrap:nowrap; gap:5px; margin-top:0; max-height:0; opacity:0; overflow:hidden; transition:.18s ease; }
+    .message-reactions { display:flex; flex-wrap:nowrap; gap:5px; margin-top:0; max-height:0; opacity:0; overflow:hidden; transition:opacity .18s ease; }
     .message-reactions.has-visible-reaction { margin-top:6px; max-height:58px; opacity:1; }
     .message-reactions .message-reaction { display:none; }
     .message-reactions.has-visible-reaction .message-reaction[data-visible="true"] { display:inline-flex; }
-    .message.reaction-picker-open .message-reactions { display:grid; grid-template-columns:repeat(6,30px); flex-wrap:unset; max-width:205px; margin-top:6px; max-height:58px; opacity:1; }
-    .message.reaction-picker-open .message-reactions .message-reaction { display:inline-flex; }
+    .message { position:relative; }
+    /* reaction picker is a separate floating overlay — the in-flow reaction
+       strip below the message never moves, so nothing shifts the layout */
+    .message-reaction-picker { display:none; position:absolute; bottom:calc(100% - 8px); left:41px; grid-template-columns:repeat(6,34px); padding:7px; border:1px solid rgba(255,255,255,.14); border-radius:14px; background:#26282e; box-shadow:0 8px 24px rgba(0,0,0,.5); z-index:40; }
+    .message.reaction-picker-open .message-reaction-picker { display:grid; }
+    .message-reaction-picker .message-reaction { min-width:0; width:34px; padding:0; justify-content:center; }
+    .own-message .message-reaction-picker { left:auto; right:41px; }
     .message-content-row { display:flex; align-items:center; gap:5px; min-width:0; }
     .message-text { width:fit-content; max-width:100%; }
     .message-actions { display:flex; flex:none; align-items:center; gap:4px; opacity:0; pointer-events:none; transition:opacity .15s ease; }
@@ -422,8 +429,8 @@
     .modal-actions { display:flex; justify-content:flex-end; gap:8px; }
     .toast { position:fixed; z-index:100; left:50%; bottom:22px; transform:translate(-50%,20px); opacity:0; pointer-events:none; border:1px solid var(--line); border-radius:9px; background:#232630; padding:10px 14px; font-size:13px; box-shadow:0 12px 40px rgba(0,0,0,.35); transition:.22s ease; }
     .toast.show { opacity:1; transform:translate(-50%,0); }
-    .floating-reaction { position:fixed; z-index:40; bottom:85px; right:350px; font-size:34px; pointer-events:none; animation:floatUp 2.2s ease-out forwards; }
-    @keyframes floatUp { 0% { opacity:0; transform:translateY(20px) scale(.6) rotate(-8deg); } 12% { opacity:1; } 100% { opacity:0; transform:translate(var(--drift),-55vh) scale(1.35) rotate(12deg); } }
+    .floating-reaction { position:fixed; z-index:40; bottom:85px; right:auto; font-size:48px; pointer-events:none; filter:drop-shadow(0 4px 10px rgba(0,0,0,.45)); animation:floatUp 2.3s ease-out forwards; }
+    @keyframes floatUp { 0% { opacity:0; transform:translateY(20px) scale(.5) rotate(-8deg); } 10% { opacity:.4; transform:translateY(6px) scale(1.15) rotate(0deg); } 22% { transform:translate(calc(var(--drift) * .25),-10vh) scale(1) rotate(4deg); } 60% { opacity:.4; } 100% { opacity:0; transform:translate(var(--drift),-38vh) scale(1.2) rotate(12deg); } }
     [hidden] { display:none !important; }
     .gate { position:relative; z-index:2; min-height:100dvh; display:grid; place-items:center; padding:24px; background:radial-gradient(circle at 20% 20%,rgba(255,77,103,.14),transparent 26rem),radial-gradient(circle at 80% 80%,rgba(85,214,160,.08),transparent 24rem),#090a10; }
     .auth-card { position:relative; z-index:2; width:min(430px,100%); padding:28px; border:1px solid var(--line); border-radius:16px; background:rgba(17,19,27,.94); box-shadow:0 24px 80px rgba(0,0,0,.38); }
@@ -840,7 +847,7 @@
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <div id="sticker-preview"></div>
-  <script type="module" src="./app.js?v=sticker69"></script>
+  <script type="module" src="./app.js?v=sticker77"></script>
   <!--
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
@@ -981,7 +988,7 @@
 
     function showReaction(r) {
       const el=document.createElement('div'); el.className='floating-reaction'; el.textContent=r;
-      el.style.setProperty('--drift',(Math.random()*180-90)+'px'); document.body.appendChild(el); setTimeout(()=>el.remove(),2300);
+      el.style.setProperty('--drift',(Math.random()*180-90)+'px'); document.body.appendChild(el); setTimeout(()=>el.remove(),2350);
     }
 
     const mediaModal=document.getElementById('media-modal');
