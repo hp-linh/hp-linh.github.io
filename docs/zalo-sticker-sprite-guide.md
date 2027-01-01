@@ -98,6 +98,61 @@ Mở đúng bộ **STATIC_NAME** trên bảng sticker rồi chạy:
 })();
 ```
 
+### Cách 2: xuất trực tiếp từ `div.sticker` theo tiêu đề bộ
+
+Đổi `packPrefix` thành tên thư mục và `count` thành số sticker cần tải:
+
+```js
+(async () => {
+  const packPrefix = 'quynh_aka_2';
+  const count = 16;
+  const titleEl = [...document.querySelectorAll('*')]
+    .find(el => el.textContent.trim().toLowerCase() === 'quỳnh aka 2' && el.children.length === 0);
+
+  if (!titleEl) return 'Không tìm thấy tiêu đề!';
+  const titleRect = titleEl.getBoundingClientRect();
+  const items = [...document.querySelectorAll('div.sticker')]
+    .map(el => ({
+      el,
+      rect:el.getBoundingClientRect(),
+      background:el.style.backgroundImage || getComputedStyle(el).backgroundImage
+    }))
+    .filter(item => item.rect.top > titleRect.top && item.rect.width > 0 && item.background.includes('emoticon'))
+    .sort((a,b) => Math.abs(a.rect.top - b.rect.top) < 10
+      ? a.rect.left - b.rect.left
+      : a.rect.top - b.rect.top)
+    .slice(0,count);
+
+  if (!items.length) return 'Không tìm thấy thẻ div.sticker nào!';
+
+  for (let i = 0; i < items.length; i++) {
+    try {
+      const url = items[i].background.match(/url\(["']?(.*?)["']?\)/)[1];
+      const eid = new URL(url).searchParams.get('eid') || (i + 1);
+      const hdUrl = url.replace(/size=\d+/, 'size=240');
+      const blob = await (await fetch(hdUrl)).blob();
+      const bitmap = await createImageBitmap(blob);
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      canvas.getContext('2d').drawImage(bitmap, 0, 0);
+
+      await new Promise(resolve => {
+        canvas.toBlob(pngBlob => {
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(pngBlob);
+          link.download = `${packPrefix}_${eid}.png`;
+          link.click();
+          setTimeout(resolve, 300);
+        }, 'image/png');
+      });
+    } catch (error) {}
+  }
+
+  return `Hoàn tất! Đã tải đúng ${items.length} sticker bộ ${packPrefix}.`;
+})();
+```
+
 ## Xuất sticker từ trang chi tiết Zalo Store
 
 Mở trang chi tiết sticker/bộ sticker trên Zalo Store, chờ ảnh tải xong rồi chạy:
