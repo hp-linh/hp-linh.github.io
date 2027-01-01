@@ -256,7 +256,7 @@ const englishTranslations = {
   'Tắt (ngày thường)':'Off (regular appearance)',
   'Xem trước sự kiện':'Event previews',
   'Thử khôi phục âm thanh HLS khi chuyển đoạn':'Try HLS audio recovery at transitions',
-  'Chỉ áp dụng trên trình duyệt này; video có thể khựng khi chuyển đoạn.':'Only applies in this browser; playback may pause briefly at transitions.',
+  'Tự động bật và lưu theo tài khoản trong RTDB; video có thể khựng ngắn khi chuyển đoạn.':'Automatically enabled and saved per account in RTDB; playback may pause briefly at transitions.',
   'Không thể khôi phục video. Hãy tải lại trang.':'Could not recover the video. Please reload the page.',
   'Giáng sinh':'Christmas',
   'Đếm ngược năm mới dương lịch':'New Year Countdown',
@@ -686,8 +686,40 @@ applyFullscreenChatSize(
 const settingsModal = document.getElementById('settings-modal');
 const hlsRecoveryPreferenceKey = 'rap-dem-hls-transition-recovery';
 const hlsRecoverySetting = document.getElementById('settings-hls-recovery');
-hlsRecoverySetting.checked = localStorage.getItem(hlsRecoveryPreferenceKey) === 'true';
-hlsRecoverySetting.onchange = () => localStorage.setItem(hlsRecoveryPreferenceKey,String(hlsRecoverySetting.checked));
+hlsRecoverySetting.checked = true;
+hlsRecoverySetting.onchange = () => saveHlsRecoveryPreference(hlsRecoverySetting.checked);
+let hlsRecoveryPreferenceRequest = 0;
+
+async function loadHlsRecoveryPreference(user) {
+  const request = ++hlsRecoveryPreferenceRequest;
+  if (!user) {
+    hlsRecoverySetting.checked = true;
+    return;
+  }
+  try {
+    const snapshot = await get(ref(database,`users/${user.uid}/settings/hlsTransitionRecovery`));
+    const enabled = typeof snapshot.val() === 'boolean' ? snapshot.val() : true;
+    if (request !== hlsRecoveryPreferenceRequest) return;
+    hlsRecoverySetting.checked = enabled;
+    localStorage.setItem(hlsRecoveryPreferenceKey,String(enabled));
+    if (!snapshot.exists()) await set(ref(database,`users/${user.uid}/settings/hlsTransitionRecovery`),true);
+  } catch (error) {
+    console.error('Không thể tải tùy chọn khôi phục HLS.',error);
+    hlsRecoverySetting.checked = localStorage.getItem(hlsRecoveryPreferenceKey) !== 'false';
+  }
+}
+
+async function saveHlsRecoveryPreference(enabled) {
+  hlsRecoverySetting.checked = enabled;
+  localStorage.setItem(hlsRecoveryPreferenceKey,String(enabled));
+  if (!currentUser) return;
+  try {
+    await set(ref(database,`users/${currentUser.uid}/settings/hlsTransitionRecovery`),enabled);
+  } catch (error) {
+    console.error('Không thể lưu tùy chọn khôi phục HLS.',error);
+    toast('Không lưu được tùy chọn khôi phục video.');
+  }
+}
 function openSettingsModal() {
   settingsModal.classList.add('open');
   chatSizeSelect.focus();
@@ -1084,6 +1116,7 @@ function authMessage(error) {
 onAuthStateChanged(auth, user => {
   if (profileUnsubscribe) profileUnsubscribe();
   currentUser = user;
+  loadHlsRecoveryPreference(user);
   // admin voice-debug switch (global node, read-only for non-admins)
   if (user) {
     onValue(ref(database, 'voiceDebug'), snap => { voiceDebug = snap.val() === true; }, () => {});

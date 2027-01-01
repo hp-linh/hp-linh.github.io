@@ -35,6 +35,10 @@
           ".write": "auth != null && (auth.uid == $uid || root.child('users/' + auth.uid + '/role').val() == 'admin')"
         },
         "settings": {
+          "hlsTransitionRecovery": {
+            ".write": "auth != null && auth.uid == $uid",
+            ".validate": "newData.isBoolean()"
+          },
           "fullscreenChatAlwaysVisible": {
             ".write": "auth != null && auth.uid == $uid",
             ".validate": "newData.isBoolean()"
