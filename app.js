@@ -52,33 +52,282 @@ const chatEmojis = [
   '🌍','🌎','🌏','🌕','🌖','🌗','🌘','🌑','🌒','🌓','🌔','🌚','🌝','🌞','🪐','💫','⭐','🌟','✨','⚡','☄️','💥','🔥','🌪️','🌈','☀️','🌤️','⛅','🌥️','☁️','🌦️','🌧️','⛈️','🌩️','🌨️','❄️','☃️','⛄','🌬️','💨','💧','💦','☔','☂️','🌊','🌫️'
 ];
 const chatStickerGroups = [
-  {
-    id:'qoobee',
-    label:'Qoobee Agapi',
-    stickers:[
-      { id:'qoobee-01',label:'Ngại ngùng',src:'./assets/stickers/qoobee/qoobee-01.png' },
-      { id:'qoobee-02',label:'Suy nghĩ',src:'./assets/stickers/qoobee/qoobee-02.png' },
-      { id:'qoobee-03',label:'Nhìn trộm',src:'./assets/stickers/qoobee/qoobee-03.png' },
-      { id:'qoobee-04',label:'Thư giãn',src:'./assets/stickers/qoobee/qoobee-04.png' },
-      { id:'qoobee-05',label:'Giận dỗi',src:'./assets/stickers/qoobee/qoobee-05.png' },
-      { id:'qoobee-06',label:'Nói cho rõ',src:'./assets/stickers/qoobee/qoobee-06.png' },
-      { id:'qoobee-07',label:'Ngại quá',src:'./assets/stickers/qoobee/qoobee-07.png' },
-      { id:'qoobee-08',label:'Yêu thương',src:'./assets/stickers/qoobee/qoobee-08.png' },
-      { id:'qoobee-09',label:'Khóc',src:'./assets/stickers/qoobee/qoobee-09.png' },
-      { id:'qoobee-10',label:'Thì thầm',src:'./assets/stickers/qoobee/qoobee-10.png' },
-      { id:'qoobee-11',label:'Hẹn gặp lại',src:'./assets/stickers/qoobee/qoobee-11.png' },
-      { id:'qoobee-12',label:'Giúp?',src:'./assets/stickers/qoobee/qoobee-12.png' },
-      { id:'qoobee-13',label:'Mỉm cười',src:'./assets/stickers/qoobee/qoobee-13.png' },
-      { id:'qoobee-14',label:'Cười híp',src:'./assets/stickers/qoobee/qoobee-14.png' },
-      { id:'qoobee-15',label:'Mệt',src:'./assets/stickers/qoobee/qoobee-15.png' },
-      { id:'qoobee-16',label:'Ha ha',src:'./assets/stickers/qoobee/qoobee-16.png' },
-      { id:'qoobee-17',label:'Good Night',src:'./assets/stickers/qoobee/qoobee-17.png' },
-      { id:'qoobee-18',label:'Xin chào',src:'./assets/stickers/qoobee/qoobee-18.png' },
-      { id:'qoobee-19',label:'Ôm ôm',src:'./assets/stickers/qoobee/qoobee-19.png' }
-    ]
-  }
+  { id:'ami',label:'Ami',stickers:[
+    { id:'ami-01',label:'ami_43516',src:'./assets/stickers/ami/ami_43516.png',frames:20 },
+    { id:'ami-02',label:'ami_43517',src:'./assets/stickers/ami/ami_43517.png',frames:25 },
+    { id:'ami-03',label:'ami_43520',src:'./assets/stickers/ami/ami_43520.png',frames:19 },
+    { id:'ami-04',label:'ami_43521',src:'./assets/stickers/ami/ami_43521.png',frames:19 },
+    { id:'ami-05',label:'ami_43522',src:'./assets/stickers/ami/ami_43522.png',frames:14 },
+    { id:'ami-06',label:'ami_43523',src:'./assets/stickers/ami/ami_43523.png',frames:14 },
+    { id:'ami-07',label:'ami_43525',src:'./assets/stickers/ami/ami_43525.png',frames:24 },
+    { id:'ami-08',label:'ami_43526',src:'./assets/stickers/ami/ami_43526.png',frames:19 },
+    { id:'ami-09',label:'ami_43527',src:'./assets/stickers/ami/ami_43527.png',frames:20 },
+    { id:'ami-10',label:'ami_43528',src:'./assets/stickers/ami/ami_43528.png',frames:16 },
+    { id:'ami-11',label:'ami_43548',src:'./assets/stickers/ami/ami_43548.png',frames:16 },
+    { id:'ami-12',label:'ami_43550',src:'./assets/stickers/ami/ami_43550.png',frames:14 },
+    { id:'ami-13',label:'ami_43551',src:'./assets/stickers/ami/ami_43551.png',frames:11 },
+    { id:'ami-14',label:'ami_43554',src:'./assets/stickers/ami/ami_43554.png',frames:6 },
+    { id:'ami-15',label:'ami_43557',src:'./assets/stickers/ami/ami_43557.png',frames:23 },
+    { id:'ami-16',label:'ami_43558',src:'./assets/stickers/ami/ami_43558.png',frames:16 },
+    { id:'ami-17',label:'ami_45351',src:'./assets/stickers/ami/ami_45351.png',frames:22 },
+    { id:'ami-18',label:'ami_45384',src:'./assets/stickers/ami/ami_45384.png',frames:10 },
+    { id:'ami-19',label:'ami_45417',src:'./assets/stickers/ami/ami_45417.png',frames:18 },
+    { id:'ami-20',label:'ami_45418',src:'./assets/stickers/ami/ami_45418.png',frames:15 },
+  ]},
+  { id:'bu-mat-ngao',label:'Bư Mặt Ngáo',stickers:[
+    { id:'bu-mat-ngao-01',label:'bu_mat_ngao_13b4569b6ade8380dacf',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_13b4569b6ade8380dacf.png',frames:1 },
+    { id:'bu-mat-ngao-02',label:'bu_mat_ngao_193f57106b55820bdb44',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_193f57106b55820bdb44.png',frames:1 },
+    { id:'bu-mat-ngao-03',label:'bu_mat_ngao_1965524a6e0f8751de1e',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_1965524a6e0f8751de1e.png',frames:1 },
+    { id:'bu-mat-ngao-04',label:'bu_mat_ngao_1a8828a714e2fdbca4f3',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_1a8828a714e2fdbca4f3.png',frames:1 },
+    { id:'bu-mat-ngao-05',label:'bu_mat_ngao_23516f7e533bba65e32a',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_23516f7e533bba65e32a.png',frames:1 },
+    { id:'bu-mat-ngao-06',label:'bu_mat_ngao_4d0e05213964d03a8975',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_4d0e05213964d03a8975.png',frames:1 },
+    { id:'bu-mat-ngao-07',label:'bu_mat_ngao_4f517c7e403ba965f02a',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_4f517c7e403ba965f02a.png',frames:1 },
+    { id:'bu-mat-ngao-08',label:'bu_mat_ngao_57f962d65e93b7cdee82',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_57f962d65e93b7cdee82.png',frames:1 },
+    { id:'bu-mat-ngao-09',label:'bu_mat_ngao_5cb6159929dcc08299cd',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_5cb6159929dcc08299cd.png',frames:1 },
+    { id:'bu-mat-ngao-10',label:'bu_mat_ngao_8658b2778e32676c3e23',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_8658b2778e32676c3e23.png',frames:1 },
+    { id:'bu-mat-ngao-11',label:'bu_mat_ngao_9d03ac2c906979372078',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_9d03ac2c906979372078.png',frames:1 },
+    { id:'bu-mat-ngao-12',label:'bu_mat_ngao_9eb3a59c99d9708729c8',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_9eb3a59c99d9708729c8.png',frames:1 },
+    { id:'bu-mat-ngao-13',label:'bu_mat_ngao_b155fc7ac03f2961702e',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_b155fc7ac03f2961702e.png',frames:1 },
+    { id:'bu-mat-ngao-14',label:'bu_mat_ngao_b214fd3bc17e2820716f',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_b214fd3bc17e2820716f.png',frames:1 },
+    { id:'bu-mat-ngao-15',label:'bu_mat_ngao_b3ed84c2b88751d90896',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_b3ed84c2b88751d90896.png',frames:1 },
+    { id:'bu-mat-ngao-16',label:'bu_mat_ngao_b54ff160cd25247b7d34',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_b54ff160cd25247b7d34.png',frames:1 },
+    { id:'bu-mat-ngao-17',label:'bu_mat_ngao_b5d785f8b9bd50e309ac',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_b5d785f8b9bd50e309ac.png',frames:1 },
+    { id:'bu-mat-ngao-18',label:'bu_mat_ngao_ba328c1db05859060049',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_ba328c1db05859060049.png',frames:1 },
+    { id:'bu-mat-ngao-19',label:'bu_mat_ngao_cfea85c5b98050de0991',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_cfea85c5b98050de0991.png',frames:1 },
+    { id:'bu-mat-ngao-20',label:'bu_mat_ngao_e485deaae2ef0bb152fe',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_e485deaae2ef0bb152fe.png',frames:1 },
+  ]},
+  { id:'bu-don-tet',label:'Bư Đón Tết',stickers:[
+    { id:'bu-don-tet-01',label:'bu_don_tet1884c5eaf8af11f148be',src:'./assets/stickers/bu-don-tet/bu_don_tet1884c5eaf8af11f148be.png',frames:1 },
+    { id:'bu-don-tet-02',label:'bu_don_tet31f9e997d4d23d8c64c3',src:'./assets/stickers/bu-don-tet/bu_don_tet31f9e997d4d23d8c64c3.png',frames:1 },
+    { id:'bu-don-tet-03',label:'bu_don_tet6650b23e8f7b66253f6a',src:'./assets/stickers/bu-don-tet/bu_don_tet6650b23e8f7b66253f6a.png',frames:1 },
+    { id:'bu-don-tet-04',label:'bu_don_tet7212a87c95397c672528',src:'./assets/stickers/bu-don-tet/bu_don_tet7212a87c95397c672528.png',frames:1 },
+    { id:'bu-don-tet-05',label:'bu_don_tet7794b5fa88bf61e138ae',src:'./assets/stickers/bu-don-tet/bu_don_tet7794b5fa88bf61e138ae.png',frames:1 },
+    { id:'bu-don-tet-06',label:'bu_don_tet8f10507e6d3b8465dd2a',src:'./assets/stickers/bu-don-tet/bu_don_tet8f10507e6d3b8465dd2a.png',frames:1 },
+    { id:'bu-don-tet-07',label:'bu_don_tet98275e49630c8a52d31d',src:'./assets/stickers/bu-don-tet/bu_don_tet98275e49630c8a52d31d.png',frames:1 },
+    { id:'bu-don-tet-08',label:'bu_don_teta643782d4568ac36f579',src:'./assets/stickers/bu-don-tet/bu_don_teta643782d4568ac36f579.png',frames:1 },
+    { id:'bu-don-tet-09',label:'bu_don_tetb79570fb4dbea4e0fdaf',src:'./assets/stickers/bu-don-tet/bu_don_tetb79570fb4dbea4e0fdaf.png',frames:1 },
+    { id:'bu-don-tet-10',label:'bu_don_tetbd0c64625927b079e936',src:'./assets/stickers/bu-don-tet/bu_don_tetbd0c64625927b079e936.png',frames:1 },
+    { id:'bu-don-tet-11',label:'bu_don_tetc845132b2e6ec7309e7f',src:'./assets/stickers/bu-don-tet/bu_don_tetc845132b2e6ec7309e7f.png',frames:1 },
+    { id:'bu-don-tet-12',label:'bu_don_tetcbd01ebe23fbcaa593ea',src:'./assets/stickers/bu-don-tet/bu_don_tetcbd01ebe23fbcaa593ea.png',frames:1 },
+    { id:'bu-don-tet-13',label:'bu_don_tetceec12822fc7c6999fd6',src:'./assets/stickers/bu-don-tet/bu_don_tetceec12822fc7c6999fd6.png',frames:1 },
+    { id:'bu-don-tet-14',label:'bu_don_teteb9b28f515b0fceea5a1',src:'./assets/stickers/bu-don-tet/bu_don_teteb9b28f515b0fceea5a1.png',frames:1 },
+    { id:'bu-don-tet-15',label:'bu_don_tetf38733e90eace7f2bebd',src:'./assets/stickers/bu-don-tet/bu_don_tetf38733e90eace7f2bebd.png',frames:1 },
+    { id:'bu-don-tet-16',label:'bu_don_tetf5f7349909dce082b9cd',src:'./assets/stickers/bu-don-tet/bu_don_tetf5f7349909dce082b9cd.png',frames:1 },
+  ]},
+  { id:'crazy-frog',label:'Crazy Frog',stickers:[
+    { id:'crazy-frog-01',label:'crazy_frog_33781',src:'./assets/stickers/crazy-frog/crazy_frog_33781.png',frames:5 },
+    { id:'crazy-frog-02',label:'crazy_frog_33782',src:'./assets/stickers/crazy-frog/crazy_frog_33782.png',frames:6 },
+    { id:'crazy-frog-03',label:'crazy_frog_33783',src:'./assets/stickers/crazy-frog/crazy_frog_33783.png',frames:4 },
+    { id:'crazy-frog-04',label:'crazy_frog_33784',src:'./assets/stickers/crazy-frog/crazy_frog_33784.png',frames:7 },
+    { id:'crazy-frog-05',label:'crazy_frog_33785',src:'./assets/stickers/crazy-frog/crazy_frog_33785.png',frames:4 },
+    { id:'crazy-frog-06',label:'crazy_frog_33786',src:'./assets/stickers/crazy-frog/crazy_frog_33786.png',frames:6 },
+    { id:'crazy-frog-07',label:'crazy_frog_33787',src:'./assets/stickers/crazy-frog/crazy_frog_33787.png',frames:9 },
+    { id:'crazy-frog-08',label:'crazy_frog_33788',src:'./assets/stickers/crazy-frog/crazy_frog_33788.png',frames:5 },
+    { id:'crazy-frog-09',label:'crazy_frog_33789',src:'./assets/stickers/crazy-frog/crazy_frog_33789.png',frames:6 },
+    { id:'crazy-frog-10',label:'crazy_frog_33790',src:'./assets/stickers/crazy-frog/crazy_frog_33790.png',frames:6 },
+    { id:'crazy-frog-11',label:'crazy_frog_33791',src:'./assets/stickers/crazy-frog/crazy_frog_33791.png',frames:8 },
+  ]},
+  { id:'hoang-thuong-meo',label:'Hoàng Thượng Mèo',stickers:[
+    { id:'hoang-thuong-meo-01',label:'hoang_thuong_meo_31795',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31795.png',frames:14 },
+    { id:'hoang-thuong-meo-02',label:'hoang_thuong_meo_31796',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31796.png',frames:16 },
+    { id:'hoang-thuong-meo-03',label:'hoang_thuong_meo_31797',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31797.png',frames:16 },
+    { id:'hoang-thuong-meo-04',label:'hoang_thuong_meo_31798',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31798.png',frames:17 },
+    { id:'hoang-thuong-meo-05',label:'hoang_thuong_meo_31799',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31799.png',frames:12 },
+    { id:'hoang-thuong-meo-06',label:'hoang_thuong_meo_31800',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31800.png',frames:12 },
+    { id:'hoang-thuong-meo-07',label:'hoang_thuong_meo_31801',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31801.png',frames:18 },
+    { id:'hoang-thuong-meo-08',label:'hoang_thuong_meo_31802',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31802.png',frames:18 },
+    { id:'hoang-thuong-meo-09',label:'hoang_thuong_meo_31803',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31803.png',frames:16 },
+    { id:'hoang-thuong-meo-10',label:'hoang_thuong_meo_31804',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31804.png',frames:12 },
+    { id:'hoang-thuong-meo-11',label:'hoang_thuong_meo_31805',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31805.png',frames:24 },
+    { id:'hoang-thuong-meo-12',label:'hoang_thuong_meo_31806',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31806.png',frames:11 },
+    { id:'hoang-thuong-meo-13',label:'hoang_thuong_meo_31807',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31807.png',frames:14 },
+    { id:'hoang-thuong-meo-14',label:'hoang_thuong_meo_31808',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31808.png',frames:16 },
+    { id:'hoang-thuong-meo-15',label:'hoang_thuong_meo_31809',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31809.png',frames:17 },
+    { id:'hoang-thuong-meo-16',label:'hoang_thuong_meo_31810',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31810.png',frames:8 },
+    { id:'hoang-thuong-meo-17',label:'hoang_thuong_meo_31811',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31811.png',frames:20 },
+    { id:'hoang-thuong-meo-18',label:'hoang_thuong_meo_31812',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31812.png',frames:6 },
+    { id:'hoang-thuong-meo-19',label:'hoang_thuong_meo_31813',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31813.png',frames:12 },
+    { id:'hoang-thuong-meo-20',label:'hoang_thuong_meo_31814',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31814.png',frames:12 },
+  ]},
+  { id:'mimi-neko',label:'Mimi Neko',stickers:[
+    { id:'mimi-neko-01',label:'mimi_neko_32047',src:'./assets/stickers/mimi-neko/mimi_neko_32047.png',frames:24 },
+    { id:'mimi-neko-02',label:'mimi_neko_32048',src:'./assets/stickers/mimi-neko/mimi_neko_32048.png',frames:20 },
+    { id:'mimi-neko-03',label:'mimi_neko_32049',src:'./assets/stickers/mimi-neko/mimi_neko_32049.png',frames:24 },
+    { id:'mimi-neko-04',label:'mimi_neko_32050',src:'./assets/stickers/mimi-neko/mimi_neko_32050.png',frames:24 },
+    { id:'mimi-neko-05',label:'mimi_neko_32051',src:'./assets/stickers/mimi-neko/mimi_neko_32051.png',frames:12 },
+    { id:'mimi-neko-06',label:'mimi_neko_32052',src:'./assets/stickers/mimi-neko/mimi_neko_32052.png',frames:23 },
+    { id:'mimi-neko-07',label:'mimi_neko_32053',src:'./assets/stickers/mimi-neko/mimi_neko_32053.png',frames:24 },
+    { id:'mimi-neko-08',label:'mimi_neko_32054',src:'./assets/stickers/mimi-neko/mimi_neko_32054.png',frames:23 },
+    { id:'mimi-neko-09',label:'mimi_neko_32055',src:'./assets/stickers/mimi-neko/mimi_neko_32055.png',frames:24 },
+    { id:'mimi-neko-10',label:'mimi_neko_32056',src:'./assets/stickers/mimi-neko/mimi_neko_32056.png',frames:23 },
+    { id:'mimi-neko-11',label:'mimi_neko_32057',src:'./assets/stickers/mimi-neko/mimi_neko_32057.png',frames:24 },
+    { id:'mimi-neko-12',label:'mimi_neko_32058',src:'./assets/stickers/mimi-neko/mimi_neko_32058.png',frames:24 },
+    { id:'mimi-neko-13',label:'mimi_neko_32059',src:'./assets/stickers/mimi-neko/mimi_neko_32059.png',frames:8 },
+    { id:'mimi-neko-14',label:'mimi_neko_32060',src:'./assets/stickers/mimi-neko/mimi_neko_32060.png',frames:23 },
+    { id:'mimi-neko-15',label:'mimi_neko_32061',src:'./assets/stickers/mimi-neko/mimi_neko_32061.png',frames:24 },
+    { id:'mimi-neko-16',label:'mimi_neko_32062',src:'./assets/stickers/mimi-neko/mimi_neko_32062.png',frames:24 },
+    { id:'mimi-neko-17',label:'mimi_neko_32063',src:'./assets/stickers/mimi-neko/mimi_neko_32063.png',frames:24 },
+    { id:'mimi-neko-18',label:'mimi_neko_32064',src:'./assets/stickers/mimi-neko/mimi_neko_32064.png',frames:24 },
+    { id:'mimi-neko-19',label:'mimi_neko_32065',src:'./assets/stickers/mimi-neko/mimi_neko_32065.png',frames:24 },
+    { id:'mimi-neko-20',label:'mimi_neko_32066',src:'./assets/stickers/mimi-neko/mimi_neko_32066.png',frames:9 },
+    { id:'mimi-neko-21',label:'mimi_neko_32067',src:'./assets/stickers/mimi-neko/mimi_neko_32067.png',frames:20 },
+    { id:'mimi-neko-22',label:'mimi_neko_32068',src:'./assets/stickers/mimi-neko/mimi_neko_32068.png',frames:12 },
+    { id:'mimi-neko-23',label:'mimi_neko_32069',src:'./assets/stickers/mimi-neko/mimi_neko_32069.png',frames:24 },
+    { id:'mimi-neko-24',label:'mimi_neko_32070',src:'./assets/stickers/mimi-neko/mimi_neko_32070.png',frames:18 },
+  ]},
+  { id:'mimi-neko-5',label:'Mimi Neko 5',stickers:[
+    { id:'mimi-neko-5-01',label:'mimi_neko_5_47740',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47740.png',frames:24 },
+    { id:'mimi-neko-5-02',label:'mimi_neko_5_47741',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47741.png',frames:24 },
+    { id:'mimi-neko-5-03',label:'mimi_neko_5_47742',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47742.png',frames:24 },
+    { id:'mimi-neko-5-04',label:'mimi_neko_5_47743',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47743.png',frames:24 },
+    { id:'mimi-neko-5-05',label:'mimi_neko_5_47744',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47744.png',frames:18 },
+    { id:'mimi-neko-5-06',label:'mimi_neko_5_47745',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47745.png',frames:24 },
+    { id:'mimi-neko-5-07',label:'mimi_neko_5_47746',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47746.png',frames:24 },
+    { id:'mimi-neko-5-08',label:'mimi_neko_5_47747',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47747.png',frames:18 },
+    { id:'mimi-neko-5-09',label:'mimi_neko_5_47748',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47748.png',frames:24 },
+    { id:'mimi-neko-5-10',label:'mimi_neko_5_47749',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47749.png',frames:24 },
+    { id:'mimi-neko-5-11',label:'mimi_neko_5_47750',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47750.png',frames:18 },
+    { id:'mimi-neko-5-12',label:'mimi_neko_5_47751',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47751.png',frames:24 },
+    { id:'mimi-neko-5-13',label:'mimi_neko_5_47752',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47752.png',frames:24 },
+    { id:'mimi-neko-5-14',label:'mimi_neko_5_47753',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47753.png',frames:18 },
+    { id:'mimi-neko-5-15',label:'mimi_neko_5_47754',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47754.png',frames:24 },
+    { id:'mimi-neko-5-16',label:'mimi_neko_5_47755',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47755.png',frames:24 },
+  ]},
+  { id:'mimi-neko-6',label:'Mimi Neko 6',stickers:[
+    { id:'mimi-neko-6-01',label:'mimi_neko_6_49496',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49496.png',frames:25 },
+    { id:'mimi-neko-6-02',label:'mimi_neko_6_49497',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49497.png',frames:24 },
+    { id:'mimi-neko-6-03',label:'mimi_neko_6_49498',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49498.png',frames:24 },
+    { id:'mimi-neko-6-04',label:'mimi_neko_6_49499',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49499.png',frames:20 },
+    { id:'mimi-neko-6-05',label:'mimi_neko_6_49500',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49500.png',frames:24 },
+    { id:'mimi-neko-6-06',label:'mimi_neko_6_49501',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49501.png',frames:16 },
+    { id:'mimi-neko-6-07',label:'mimi_neko_6_49502',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49502.png',frames:24 },
+    { id:'mimi-neko-6-08',label:'mimi_neko_6_49503',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49503.png',frames:25 },
+    { id:'mimi-neko-6-09',label:'mimi_neko_6_49504',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49504.png',frames:21 },
+    { id:'mimi-neko-6-10',label:'mimi_neko_6_49505',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49505.png',frames:24 },
+    { id:'mimi-neko-6-11',label:'mimi_neko_6_49506',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49506.png',frames:24 },
+    { id:'mimi-neko-6-12',label:'mimi_neko_6_49507',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49507.png',frames:33 },
+    { id:'mimi-neko-6-13',label:'mimi_neko_6_49508',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49508.png',frames:25 },
+    { id:'mimi-neko-6-14',label:'mimi_neko_6_49509',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49509.png',frames:24 },
+    { id:'mimi-neko-6-15',label:'mimi_neko_6_49510',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49510.png',frames:25 },
+    { id:'mimi-neko-6-16',label:'mimi_neko_6_49511',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49511.png',frames:22 },
+    { id:'mimi-neko-6-17',label:'mimi_neko_6_49512',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49512.png',frames:24 },
+    { id:'mimi-neko-6-18',label:'mimi_neko_6_49513',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49513.png',frames:16 },
+    { id:'mimi-neko-6-19',label:'mimi_neko_6_49514',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49514.png',frames:24 },
+    { id:'mimi-neko-6-20',label:'mimi_neko_6_49515',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49515.png',frames:20 },
+    { id:'mimi-neko-6-21',label:'mimi_neko_6_49516',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49516.png',frames:24 },
+    { id:'mimi-neko-6-22',label:'mimi_neko_6_49517',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49517.png',frames:20 },
+    { id:'mimi-neko-6-23',label:'mimi_neko_6_49518',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49518.png',frames:24 },
+    { id:'mimi-neko-6-24',label:'mimi_neko_6_49519',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49519.png',frames:25 },
+  ]},
+  { id:'meo-meo-meo',label:'Mèo Méo Meo',stickers:[
+    { id:'meo-meo-meo-01',label:'meo_meo_meo_02a304fe38bbd1e588aa',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_02a304fe38bbd1e588aa.png',frames:1 },
+    { id:'meo-meo-meo-02',label:'meo_meo_meo_0412f74fcb0a22547b1b',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_0412f74fcb0a22547b1b.png',frames:1 },
+    { id:'meo-meo-meo-03',label:'meo_meo_meo_0ba202ff3ebad7e48eab',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_0ba202ff3ebad7e48eab.png',frames:1 },
+    { id:'meo-meo-meo-04',label:'meo_meo_meo_1',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_1.png',frames:1 },
+    { id:'meo-meo-meo-05',label:'meo_meo_meo_10f31cae20ebc9b590fa',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_10f31cae20ebc9b590fa.png',frames:1 },
+    { id:'meo-meo-meo-06',label:'meo_meo_meo_2a80dedde2980bc65289',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_2a80dedde2980bc65289.png',frames:1 },
+    { id:'meo-meo-meo-07',label:'meo_meo_meo_3ae639bb05feeca0b5ef',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_3ae639bb05feeca0b5ef.png',frames:1 },
+    { id:'meo-meo-meo-08',label:'meo_meo_meo_3e57c80af44f1d11445e',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_3e57c80af44f1d11445e.png',frames:1 },
+    { id:'meo-meo-meo-09',label:'meo_meo_meo_3f3a31670d22e47cbd33',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_3f3a31670d22e47cbd33.png',frames:1 },
+    { id:'meo-meo-meo-10',label:'meo_meo_meo_4d16bd4b810e6850311f',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_4d16bd4b810e6850311f.png',frames:1 },
+    { id:'meo-meo-meo-11',label:'meo_meo_meo_5046aa1b965e7f00264f',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_5046aa1b965e7f00264f.png',frames:1 },
+    { id:'meo-meo-meo-12',label:'meo_meo_meo_51045c59601c8942d00d',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_51045c59601c8942d00d.png',frames:1 },
+    { id:'meo-meo-meo-13',label:'meo_meo_meo_533c586164248d7ad435',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_533c586164248d7ad435.png',frames:1 },
+    { id:'meo-meo-meo-14',label:'meo_meo_meo_5a3f5b6267278e79d736',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_5a3f5b6267278e79d736.png',frames:1 },
+    { id:'meo-meo-meo-15',label:'meo_meo_meo_66ca9d97a1d2488c11c3',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_66ca9d97a1d2488c11c3.png',frames:1 },
+    { id:'meo-meo-meo-16',label:'meo_meo_meo_8a1a73474f02a65cff13',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_8a1a73474f02a65cff13.png',frames:1 },
+    { id:'meo-meo-meo-17',label:'meo_meo_meo_9270952da96840361979',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_9270952da96840361979.png',frames:1 },
+    { id:'meo-meo-meo-18',label:'meo_meo_meo_9703975eab1b42451b0a',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_9703975eab1b42451b0a.png',frames:1 },
+    { id:'meo-meo-meo-19',label:'meo_meo_meo_9f8c6dd15194b8cae185',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_9f8c6dd15194b8cae185.png',frames:1 },
+    { id:'meo-meo-meo-20',label:'meo_meo_meo_b2e34abe76fb9fa5c6ea',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_b2e34abe76fb9fa5c6ea.png',frames:1 },
+    { id:'meo-meo-meo-21',label:'meo_meo_meo_b37546287a6d9333ca7c',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_b37546287a6d9333ca7c.png',frames:1 },
+    { id:'meo-meo-meo-22',label:'meo_meo_meo_bce9b9b485f16caf35e0',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_bce9b9b485f16caf35e0.png',frames:1 },
+    { id:'meo-meo-meo-23',label:'meo_meo_meo_c3f934a408e1e1bfb8f0',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_c3f934a408e1e1bfb8f0.png',frames:1 },
+    { id:'meo-meo-meo-24',label:'meo_meo_meo_cfd53e8802cdeb93b2dc',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_cfd53e8802cdeb93b2dc.png',frames:1 },
+    { id:'meo-meo-meo-25',label:'meo_meo_meo_d977dd2ae16f0831517e',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_d977dd2ae16f0831517e.png',frames:1 },
+    { id:'meo-meo-meo-26',label:'meo_meo_meo_dcf5d3a8efed06b35ffc',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_dcf5d3a8efed06b35ffc.png',frames:1 },
+    { id:'meo-meo-meo-27',label:'meo_meo_meo_dfd6d78bebce02905bdf',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_dfd6d78bebce02905bdf.png',frames:1 },
+    { id:'meo-meo-meo-28',label:'meo_meo_meo_eb49e914d5513c0f6540',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_eb49e914d5513c0f6540.png',frames:1 },
+    { id:'meo-meo-meo-29',label:'meo_meo_meo_fccff692cad723897ac6',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_fccff692cad723897ac6.png',frames:1 },
+  ]},
+  { id:'quynh-aka-2',label:'Quỳnh Aka 2',stickers:[
+    { id:'quynh-aka-2-01',label:'quynh_aka_2_21271',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21271.png',frames:1 },
+    { id:'quynh-aka-2-02',label:'quynh_aka_2_21272',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21272.png',frames:1 },
+    { id:'quynh-aka-2-03',label:'quynh_aka_2_21273',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21273.png',frames:1 },
+    { id:'quynh-aka-2-04',label:'quynh_aka_2_21274',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21274.png',frames:1 },
+    { id:'quynh-aka-2-05',label:'quynh_aka_2_21275',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21275.png',frames:1 },
+    { id:'quynh-aka-2-06',label:'quynh_aka_2_21276',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21276.png',frames:1 },
+    { id:'quynh-aka-2-07',label:'quynh_aka_2_21277',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21277.png',frames:1 },
+    { id:'quynh-aka-2-08',label:'quynh_aka_2_21278',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21278.png',frames:1 },
+    { id:'quynh-aka-2-09',label:'quynh_aka_2_21279',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21279.png',frames:1 },
+    { id:'quynh-aka-2-10',label:'quynh_aka_2_21280',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21280.png',frames:1 },
+    { id:'quynh-aka-2-11',label:'quynh_aka_2_21281',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21281.png',frames:1 },
+    { id:'quynh-aka-2-12',label:'quynh_aka_2_21282',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21282.png',frames:1 },
+    { id:'quynh-aka-2-13',label:'quynh_aka_2_21283',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21283.png',frames:1 },
+    { id:'quynh-aka-2-14',label:'quynh_aka_2_21284',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21284.png',frames:1 },
+    { id:'quynh-aka-2-15',label:'quynh_aka_2_21285',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21285.png',frames:1 },
+    { id:'quynh-aka-2-16',label:'quynh_aka_2_21286',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21286.png',frames:1 },
+  ]},
+  { id:'troc-trang',label:'Trọc Trắng',stickers:[
+    { id:'troc-trang-01',label:'troc_trang_46952',src:'./assets/stickers/troc-trang/troc_trang_46952.png',frames:1 },
+    { id:'troc-trang-02',label:'troc_trang_46953',src:'./assets/stickers/troc-trang/troc_trang_46953.png',frames:1 },
+    { id:'troc-trang-03',label:'troc_trang_46954',src:'./assets/stickers/troc-trang/troc_trang_46954.png',frames:1 },
+    { id:'troc-trang-04',label:'troc_trang_46955',src:'./assets/stickers/troc-trang/troc_trang_46955.png',frames:1 },
+    { id:'troc-trang-05',label:'troc_trang_46956',src:'./assets/stickers/troc-trang/troc_trang_46956.png',frames:1 },
+    { id:'troc-trang-06',label:'troc_trang_46957',src:'./assets/stickers/troc-trang/troc_trang_46957.png',frames:1 },
+    { id:'troc-trang-07',label:'troc_trang_46958',src:'./assets/stickers/troc-trang/troc_trang_46958.png',frames:1 },
+    { id:'troc-trang-08',label:'troc_trang_46959',src:'./assets/stickers/troc-trang/troc_trang_46959.png',frames:1 },
+    { id:'troc-trang-09',label:'troc_trang_46960',src:'./assets/stickers/troc-trang/troc_trang_46960.png',frames:1 },
+    { id:'troc-trang-10',label:'troc_trang_46961',src:'./assets/stickers/troc-trang/troc_trang_46961.png',frames:1 },
+    { id:'troc-trang-11',label:'troc_trang_46962',src:'./assets/stickers/troc-trang/troc_trang_46962.png',frames:1 },
+    { id:'troc-trang-12',label:'troc_trang_46963',src:'./assets/stickers/troc-trang/troc_trang_46963.png',frames:1 },
+  ]},
+  { id:'zapy-do-tri',label:'Zapy Dô Tri',stickers:[
+    { id:'zapy-do-tri-01',label:'zapy_do_tri_1342e32ade6f37316e7e',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_1342e32ade6f37316e7e.png',frames:1 },
+    { id:'zapy-do-tri-02',label:'zapy_do_tri_1391edf9d0bc39e260ad',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_1391edf9d0bc39e260ad.png',frames:1 },
+    { id:'zapy-do-tri-03',label:'zapy_do_tri_1c66e50ed84b3115685a',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_1c66e50ed84b3115685a.png',frames:1 },
+    { id:'zapy-do-tri-04',label:'zapy_do_tri_2cdad7b2eaf703a95ae6',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_2cdad7b2eaf703a95ae6.png',frames:1 },
+    { id:'zapy-do-tri-05',label:'zapy_do_tri_2ddcdab4e7f10eaf57e0',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_2ddcdab4e7f10eaf57e0.png',frames:1 },
+    { id:'zapy-do-tri-06',label:'zapy_do_tri_5bccaaa497e17ebf27f0',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_5bccaaa497e17ebf27f0.png',frames:1 },
+    { id:'zapy-do-tri-07',label:'zapy_do_tri_76be83d6be9357cd0e82',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_76be83d6be9357cd0e82.png',frames:1 },
+    { id:'zapy-do-tri-08',label:'zapy_do_tri_a155593d64788d26d469',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_a155593d64788d26d469.png',frames:1 },
+    { id:'zapy-do-tri-09',label:'zapy_do_tri_a2fd549569d0808ed9c1',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_a2fd549569d0808ed9c1.png',frames:1 },
+    { id:'zapy-do-tri-10',label:'zapy_do_tri_b0804fe872ad9bf3c2bc',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_b0804fe872ad9bf3c2bc.png',frames:1 },
+    { id:'zapy-do-tri-11',label:'zapy_do_tri_e5eb11832cc6c5989cd7',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_e5eb11832cc6c5989cd7.png',frames:1 },
+    { id:'zapy-do-tri-12',label:'zapy_do_tri_f5eb0f8332c6db9882d7',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_f5eb0f8332c6db9882d7.png',frames:1 },
+  ]}
 ];
 const chatStickers = chatStickerGroups.flatMap(group => group.stickers);
+// build the element for a sticker; multi-frame pack files are horizontal sprite
+// sheets (N frames of 130x130) — rendered as a span with animated background-position
+let stickerSpriteSeq = 0;
+function makeStickerImage(sticker, className, withTitle = true) {
+  if (sticker.frames > 1) {
+    const el = document.createElement('span');
+    el.className = className + ' sticker-sprite';
+    if (withTitle) el.title = sticker.label;
+    const name = `sticker-sprite-${sticker.frames}f`;
+    if (!document.getElementById(name)) {
+      // px-based sweep: background-position-x goes 0 → -(frames * frame-size),
+      // so steps(frames) lands exactly on each frame boundary
+      const style = document.createElement('style');
+      style.id = name;
+      style.textContent = `@keyframes ${name}{from{background-position-x:0}to{background-position-x:calc(-1 * var(--frames) * var(--fs,32px))}}`;
+      document.head.appendChild(style);
+    }
+    el.style.backgroundImage = `url("${sticker.src}")`;
+    el.style.setProperty('--frames', sticker.frames);
+    el.style.animation = `${name} ${Math.max(0.8, sticker.frames * 0.08)}s steps(${sticker.frames}) infinite`;
+    return el;
+  }
+  const image = document.createElement('img');
+  image.className = className;
+  image.src = sticker.src;
+  image.alt = sticker.label;
+  if (withTitle) image.title = sticker.label;
+  image.draggable = false;
+  return image;
+}
 let giphyApiKey = '';
 const giphyApiBase = 'https://api.giphy.com/v1/gifs';
 let currentUser = null;
@@ -1185,6 +1434,7 @@ onAuthStateChanged(auth, user => {
       return;
     }
     currentProfile = profile;
+    if (typeof applyVipPickerTabs === 'function') applyVipPickerTabs();
     const savedRecentEmojis = profile.settings?.recentChatEmojis;
     const savedRecentStickers = profile.settings?.recentChatStickers;
     if (Array.isArray(savedRecentEmojis)) {
@@ -1194,6 +1444,18 @@ onAuthStateChanged(auth, user => {
     if (Array.isArray(savedRecentStickers)) {
       recentChatStickers = savedRecentStickers.filter(id => chatStickers.some(sticker => sticker.id === id)).slice(0,10);
       renderRecentChatSticker();
+    }
+    if (typeof applyStickerGroupOrder === 'function') {
+      const savedOrder = profile.settings?.stickerGroupOrder;
+      const changed = JSON.stringify(savedOrder) !== JSON.stringify(stickerGroupOrder);
+      stickerGroupOrder = Array.isArray(savedOrder) ? savedOrder.filter(id => chatStickerGroups.some(g => g.id === id)) : [];
+      if (changed && typeof renderAllStickers === 'function') { renderAllStickers(); rebuildStickerGroupTabs(); }
+    }
+    // empty collection → auto-open the pack manager so the user picks packs
+    if (stickerGroupOrder.length === 0 && typeof openStickerOrderEditor === 'function') {
+      const openOnce = () => { if (chatEmojiPicker.hidden) return; openStickerOrderEditor(); };
+      // don't auto-open here — the picker may not be visible yet; just hint
+      toast('Chọn ✏️ trong tab Sticker để thêm bộ sticker bạn thích');
     }
     applyFullscreenClockVisible(profile.settings?.fullscreenClockVisible === true);
     const savedFullscreenChatPreference = profile.settings?.fullscreenChatAlwaysVisible;
@@ -2753,11 +3015,7 @@ function showFullscreenMessage(message) {
       if (message.sticker) {
         const sticker = chatStickers.find(item => item.id === message.sticker);
         if (sticker) {
-          const image = document.createElement('img');
-          image.className = 'chat-sticker-message';
-          image.src = sticker.src;
-          image.alt = sticker.label;
-          line.replaceWith(image);
+          line.replaceWith(makeStickerImage(sticker, 'chat-sticker-message', false));
           scheduleFullscreenMessageRemoval(previousCard);
           return;
         }
@@ -2783,11 +3041,7 @@ function showFullscreenMessage(message) {
   line.className = 'fullscreen-message-line';
   const sticker = chatStickers.find(item => item.id === message.sticker);
   if (sticker) {
-    const image = document.createElement('img');
-    image.className = 'chat-sticker-message';
-    image.src = sticker.src;
-    image.alt = sticker.label;
-    text.appendChild(image);
+    text.appendChild(makeStickerImage(sticker, 'chat-sticker-message', false));
   } else {
     line.textContent = convertChatEmoticons(message.text || '');
     text.appendChild(line);
@@ -2834,11 +3088,11 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
   const safeText = escapeHtml(convertChatEmoticons(text || ''));
   const sticker = chatStickers.find(item => item.id === stickerId);
   const contentText = sticker
-    ? `<img class="chat-sticker-message" src="${escapeHtml(sticker.src)}" alt="${escapeHtml(sticker.label)}" title="${escapeHtml(sticker.label)}">`
+    ? makeStickerImage(sticker, 'chat-sticker-message', false).outerHTML
     : gifUrl
       ? `<img class="chat-gif-message" src="${escapeHtml(gifUrl)}" alt="GIF" loading="lazy">`
       : safeText;
-  const allowedEmojis = currentProfile.vip ? allReactionEmojis : basicReactionEmojis;
+  const allowedEmojis = sticker ? [] : (currentProfile.vip ? allReactionEmojis : basicReactionEmojis);
   let hasVisibleReaction = false;
   const reactionButtons = allowedEmojis.map(emoji => {
     const count = reactions?.[emoji] ? Object.keys(reactions[emoji]).length : 0;
@@ -2855,7 +3109,7 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
     ? `<div class="message-quote">${quoteAuthorIsSame ? '' : `<span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span>`}<div>${escapeHtml(convertChatEmoticons(replyTo.text || ''))}</div></div>`
     : '';
   const timeMarkup = showTime ? `<span class="message-time">${escapeHtml(formatChatTime(time))}</span>` : '';
-  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div class="message-content"><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}</div>${quote}<div class="message-content-row"><div class="message-text${sticker?' has-sticker':''}">${contentText}</div><div class="message-actions"><button class="message-action-button message-like-button" type="button" title="Chọn cảm xúc" aria-label="Chọn cảm xúc" aria-expanded="false">👍</button><button class="message-action-button message-reply-button" type="button" title="Trả lời tin nhắn" aria-label="Trả lời tin nhắn">❞</button></div></div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
+  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div class="message-content"><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}</div>${quote}<div class="message-content-row"><div class="message-text${sticker?' has-sticker':''}">${contentText}</div>${sticker?'':`<div class="message-actions"><button class="message-action-button message-like-button" type="button" title="Chọn cảm xúc" aria-label="Chọn cảm xúc" aria-expanded="false">👍</button><button class="message-action-button message-reply-button" type="button" title="Trả lời tin nhắn" aria-label="Trả lời tin nhắn">❞</button></div>`}</div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
   box.appendChild(row);
   row.querySelectorAll('.message-reaction').forEach(button => {
     const reactors = Object.entries(reactions?.[button.dataset.emoji] || {}).map(([reactorId,reactorName]) =>
@@ -2867,6 +3121,7 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
   const likeButton = row.querySelector('.message-like-button');
   let pickerCloseTimer = null;
   const setPickerOpen = isOpen => {
+    if (!likeButton) return;
     clearTimeout(pickerCloseTimer);
     if (isOpen) {
       messagesContainer.querySelectorAll('.message.reaction-picker-open').forEach(openMessage => {
@@ -2881,20 +3136,20 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
     clearTimeout(pickerCloseTimer);
     pickerCloseTimer = setTimeout(() => setPickerOpen(false),180);
   };
-  likeButton.addEventListener('pointerenter',event => {
+  likeButton?.addEventListener('pointerenter',event => {
     if (event.pointerType === 'mouse' || event.pointerType === 'pen') setPickerOpen(true);
   });
-  likeButton.addEventListener('pointerleave',event => {
+  likeButton?.addEventListener('pointerleave',event => {
     if (event.pointerType === 'mouse' || event.pointerType === 'pen') schedulePickerClose();
   });
   const reactionPicker = row.querySelector('.message-reactions');
-  reactionPicker.addEventListener('pointerenter',event => {
+  reactionPicker?.addEventListener('pointerenter',event => {
     if (event.pointerType === 'mouse' || event.pointerType === 'pen') clearTimeout(pickerCloseTimer);
   });
-  reactionPicker.addEventListener('pointerleave',event => {
+  reactionPicker?.addEventListener('pointerleave',event => {
     if (event.pointerType === 'mouse' || event.pointerType === 'pen') schedulePickerClose();
   });
-  likeButton.onclick = event => {
+  if (likeButton) likeButton.onclick = event => {
     event.stopPropagation();
     setPickerOpen(true);
   };
@@ -2903,11 +3158,15 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
       setPickerOpen(false);
     });
   });
-  row.querySelector('.message-reply-button').onclick = event => {
+  row.querySelector('.message-reply-button')?.addEventListener('click',event => {
     event.stopPropagation();
     setPickerOpen(false);
     setReplyDraft({ messageId,name,text,uid });
-  };
+  });
+  if (sticker) row.querySelector('.chat-sticker-message')?.addEventListener('click',event => {
+    event.stopPropagation(); // keep the outside-click handler from closing the picker
+    openStickerPickerAt(stickerId);
+  });
   box.scrollTop = box.scrollHeight;
 }
 
@@ -3141,6 +3400,12 @@ chatInput.addEventListener('mousedown',event => {
 });
 const chatEmojiGrid = document.getElementById('chat-emoji-grid');
 const chatEmojiGroupTabs = document.getElementById('chat-emoji-group-tabs');
+// hover the emoji group strip and roll the wheel → strip scrolls horizontally
+chatEmojiGroupTabs.addEventListener('wheel',event => {
+  if (!event.deltaY) return;
+  event.preventDefault();
+  chatEmojiGroupTabs.scrollLeft += event.deltaY;
+},{ passive:false });
 const chatEmojiPrev = document.getElementById('chat-emoji-prev');
 const chatEmojiNext = document.getElementById('chat-emoji-next');
 const chatEmojiGroupNavigation = document.getElementById('chat-emoji-group-navigation');
@@ -3149,11 +3414,17 @@ const chatPickerFooter = document.getElementById('chat-picker-footer');
 const chatStickerGrid = document.getElementById('chat-sticker-grid');
 const chatStickerPanel = document.getElementById('chat-sticker-panel');
 const chatStickerGroupTabs = document.getElementById('chat-sticker-group-tabs');
+// hover the pack strip and roll the wheel → strip scrolls horizontally
+chatStickerGroupTabs.addEventListener('wheel',event => {
+  if (!event.deltaY) return;
+  event.preventDefault();
+  chatStickerGroupTabs.scrollLeft += event.deltaY;
+},{ passive:false });
 const chatStickerPrev = document.getElementById('chat-sticker-prev');
 const chatStickerNext = document.getElementById('chat-sticker-next');
 const chatStickerGroupNavigation = document.getElementById('chat-sticker-group-navigation');
 const chatRecentEmoji = document.getElementById('chat-recent-emoji');
-const chatRecentSticker = document.getElementById('chat-recent-sticker');
+let chatRecentSticker = document.getElementById('chat-recent-sticker');
 let recentChatEmojis = [];
 let recentChatStickers = [];
 const chatGifPanel = document.getElementById('chat-gif-panel');
@@ -3191,14 +3462,10 @@ function renderChatPickerItems(values,grid,className) {
       button.title = value;
       button.onclick = () => insertChatEmoji(value);
     } else {
-      const image = document.createElement('img');
-      image.src = value.src;
-      image.alt = value.label;
-      image.title = value.label;
-      image.draggable = false;
-      button.title = value.label;
-      button.appendChild(image);
+      button.dataset.stickerId = value.id;
+      button.appendChild(makeStickerImage(value, 'chat-sticker-item-img', false));
       button.onclick = () => {
+        hideStickerPreview();
         rememberChatSticker(value);
         sendSticker(value);
       };
@@ -3206,6 +3473,38 @@ function renderChatPickerItems(values,grid,className) {
     grid.appendChild(button);
   });
 }
+
+// hover preview: enlarged (still-animated) sticker floating above the picker
+const stickerPreviewEl = document.getElementById('sticker-preview');
+let stickerPreviewSticker = null;
+function showStickerPreview(sticker, anchor) {
+  if (stickerPreviewSticker !== sticker) {
+    stickerPreviewEl.replaceChildren(makeStickerImage(sticker, 'chat-sticker-message', false));
+    stickerPreviewSticker = sticker;
+  }
+  const rect = anchor.getBoundingClientRect();
+  stickerPreviewEl.style.display = 'flex';
+  // place above and centered on the hovered cell, clamped to the viewport
+  const left = Math.max(8, Math.min(rect.left + rect.width / 2 - 70, window.innerWidth - 148));
+  const top = Math.max(8, rect.top - 148);
+  stickerPreviewEl.style.left = left + 'px';
+  stickerPreviewEl.style.top = top + 'px';
+}
+function hideStickerPreview() {
+  stickerPreviewEl.style.display = 'none';
+  stickerPreviewSticker = null;
+}
+chatEmojiPicker.addEventListener('mouseover', event => {
+  const button = event.target.closest('.chat-sticker');
+  if (!button || !button.dataset.stickerId) return;
+  const sticker = chatStickers.find(item => item.id === button.dataset.stickerId);
+  if (sticker) showStickerPreview(sticker, button);
+});
+chatEmojiPicker.addEventListener('mouseout', event => {
+  if (event.target.closest('.chat-sticker')) hideStickerPreview();
+});
+chatEmojiPicker.addEventListener('mouseleave', hideStickerPreview);
+chatEmojiPicker.addEventListener('scroll', hideStickerPreview, true);
 function rememberChatEmoji(value) {
   recentChatEmojis = [value,...recentChatEmojis.filter(item => item !== value)].slice(0,10);
   renderRecentChatEmoji();
@@ -3253,11 +3552,8 @@ function renderRecentChatSticker() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'chat-sticker';
-    button.title = sticker.label;
-    const image = document.createElement('img');
-    image.src = sticker.src;
-    image.alt = sticker.label;
-    button.appendChild(image);
+    button.dataset.stickerId = sticker.id;
+    button.appendChild(makeStickerImage(sticker, 'chat-sticker-item-img', false));
     button.onclick = () => sendSticker(sticker);
     chatRecentSticker.appendChild(button);
   });
@@ -3335,12 +3631,27 @@ chatEmojiGroups.forEach((group,index) => {
     updateEmojiNavigation();
     const title = chatEmojiGrid.querySelector(`[data-emoji-group="${group.id}"]`);
     if (title) {
-      chatEmojiGrid.scrollTo({ top:title.offsetTop - chatEmojiGrid.offsetTop - 8,behavior:'smooth' });
+      chatEmojiGrid.scrollTo({ top:title.offsetTop - chatEmojiGrid.offsetTop - 8 });
     }
   };
   chatEmojiGroupTabs.appendChild(button);
 });
 renderEmojiGroups();
+// track which emoji section is in view so prev/next follow the scroll position
+chatEmojiGrid.addEventListener('scroll',() => {
+  const gridTop = chatEmojiGrid.getBoundingClientRect().top;
+  const titles = [...chatEmojiGrid.querySelectorAll('.chat-emoji-section-title')];
+  let active = -1;
+  titles.forEach((title,index) => {
+    if (title.getBoundingClientRect().top <= gridTop + 24) active = index;
+  });
+  activeEmojiGroupIndex = Math.max(0, active);
+  chatEmojiGroupTabs.querySelectorAll('.chat-emoji-group-tab').forEach((tab,i) => {
+    tab.classList.toggle('active',i === active);
+    if (i === active) tab.scrollIntoView({ behavior:'smooth',block:'nearest',inline:'center' });
+  });
+  chatPickerFooter.textContent = active < 0 ? 'Recent' : chatEmojiGroups[active]?.label || 'Cảm xúc';
+},{ passive:true });
 chatEmojiPrev.onclick = () => {
   if (activeEmojiGroupIndex <= 0) return;
   chatEmojiGroupTabs.querySelectorAll('.chat-emoji-group-tab')[activeEmojiGroupIndex - 1].click();
@@ -3356,28 +3667,292 @@ function updateEmojiNavigation() {
   active?.scrollIntoView({ behavior:'smooth',block:'nearest',inline:'center' });
 }
 updateEmojiNavigation();
+// user's added sticker packs, in their chosen order (per-user, saved on
+// profile). Empty by default — the user picks packs in the ✏️ editor.
+let stickerGroupOrder = [];
+function applyStickerGroupOrder() {
+  const byId = new Map(chatStickerGroups.map(group => [group.id,group]));
+  return stickerGroupOrder.map(id => byId.get(id)).filter(Boolean);
+}
 chatStickerGroupTabs.replaceChildren();
-chatStickerGroups.forEach((group,index) => {
+applyStickerGroupOrder().forEach((group,index) => {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = `chat-sticker-group-tab${index === 0 ? ' active' : ''}`;
   button.title = group.label;
-  const image = document.createElement('img');
-  image.src = group.stickers[0].src;
-  image.alt = group.label;
-  button.appendChild(image);
+  button.appendChild(makeStickerImage(group.stickers[0], 'chat-sticker-item-img'));
   button.onclick = () => {
     chatStickerGroupTabs.querySelectorAll('.chat-sticker-group-tab').forEach(tab => tab.classList.toggle('active',tab === button));
-    chatStickerGrid.replaceChildren();
-    renderChatPickerItems(group.stickers,chatStickerGrid,'chat-sticker');
+    scrollToStickerGroup(index); // jump within the long all-packs list
   };
   chatStickerGroupTabs.appendChild(button);
 });
+// ✏️ at the end of the pack strip — opens the pack-order editor
+const stickerEditTab = document.createElement('button');
+stickerEditTab.type = 'button';
+stickerEditTab.className = 'chat-sticker-group-tab chat-sticker-edit-tab';
+stickerEditTab.title = 'Quản lý kho sticker';
+stickerEditTab.textContent = '✏️';
+stickerEditTab.onclick = () => openStickerOrderEditor();
+chatStickerGroupTabs.appendChild(stickerEditTab);
 renderChatPickerItems(chatStickerGroups[0].stickers,chatStickerGrid,'chat-sticker');
-chatStickerPrev.disabled = true;
-chatStickerNext.disabled = chatStickerGroups.length <= 1;
+// one long scroll: Recent + every pack listed one after another (4 cells/row),
+// each pack titled — with a search box to filter packs by name
+function renderAllStickers(filter = '') {
+  const query = filter.trim().toLowerCase();
+  const groups = applyStickerGroupOrder().filter(group => !query || group.label.toLowerCase().includes(query));
+  chatStickerGrid.replaceChildren();
+  if (query) {
+    if (!groups.length) {
+      const empty = document.createElement('div');
+      empty.className = 'chat-picker-recent';
+      empty.textContent = 'Không có bộ sticker nào khớp.';
+      chatStickerGrid.appendChild(empty);
+    }
+    groups.forEach(group => {
+      const title = document.createElement('div');
+      title.className = 'chat-emoji-section-title';
+      title.textContent = group.label;
+      chatStickerGrid.appendChild(title);
+      renderChatPickerItems(group.stickers,chatStickerGrid,'chat-sticker');
+    });
+    return;
+  }
+  const recent = document.createElement('div');
+  recent.className = 'chat-picker-recent';
+  recent.textContent = 'Recent';
+  chatStickerGrid.appendChild(recent);
+  const recentGrid = document.createElement('div');
+  recentGrid.className = 'chat-picker-recent-grid';
+  recentGrid.id = 'chat-recent-sticker';
+  chatStickerGrid.appendChild(recentGrid);
+  chatRecentSticker = recentGrid;
+  renderRecentChatSticker();
+  groups.forEach(group => {
+    const title = document.createElement('div');
+    title.className = 'chat-emoji-section-title';
+    title.textContent = group.label;
+    chatStickerGrid.appendChild(title);
+    renderChatPickerItems(group.stickers,chatStickerGrid,'chat-sticker');
+  });
+}
+renderAllStickers();
+// search box filters packs by name as you type
+const chatStickerSearch = document.getElementById('chat-sticker-search');
+chatStickerSearch.addEventListener('input',() => renderAllStickers(chatStickerSearch.value));
+chatStickerSearch.addEventListener('keydown',event => {
+  if (event.key === 'Escape') { chatStickerSearch.value = ''; renderAllStickers(); }
+});
+// pack tab strip kept as a quick jump bar: click scrolls to that pack
+let activeStickerGroupIndex = 0;
+function scrollToStickerGroup(index) {
+  const titles = chatStickerGrid.querySelectorAll('.chat-emoji-section-title');
+  const title = titles[index];
+  if (title) chatStickerGrid.scrollTo({ top:title.offsetTop - chatStickerGrid.offsetTop - 4 });
+}
+chatStickerPrev.onclick = () => scrollToStickerGroup(Math.max(0, activeStickerGroupIndex - 1));
+chatStickerNext.onclick = () => scrollToStickerGroup(Math.min(chatStickerGroups.length - 1, (parseInt(chatStickerGrid.dataset.section||'0',10)) + 1));
+// ordered group list helper for all scroll/footer logic below
+const orderedStickerGroups = applyStickerGroupOrder;
+// track which pack section is currently in view for prev/next jumps
+chatStickerGrid.addEventListener('scroll',() => {
+  const gridTop = chatStickerGrid.getBoundingClientRect().top;
+  const titles = [...chatStickerGrid.querySelectorAll('.chat-emoji-section-title')];
+  let active = -1; // -1 = still in the Recent section
+  titles.forEach((title,index) => {
+    if (title.getBoundingClientRect().top <= gridTop + 24) active = index;
+  });
+  activeStickerGroupIndex = Math.max(0, active);
+  chatStickerGrid.dataset.section = Math.max(0, active);
+  chatStickerGroupTabs.querySelectorAll('.chat-sticker-group-tab').forEach((tab,i) => {
+    tab.classList.toggle('active',i === active);
+    if (i === active) tab.scrollIntoView({ behavior:'smooth',block:'nearest',inline:'center' });
+  });
+  chatPickerFooter.textContent = active < 0 ? 'Recent' : orderedStickerGroups()[active].label;
+},{ passive:true });
+chatStickerGroupTabs.querySelectorAll('.chat-sticker-group-tab').forEach((tab,index) => {
+  tab.onclick = () => {
+    chatStickerGroupTabs.querySelectorAll('.chat-sticker-group-tab').forEach(t => t.classList.toggle('active',t === tab));
+    scrollToStickerGroup(index);
+  };
+});
+// clicking a sticker in a sent message re-opens the picker scrolled to the
+// sticker's pack, with that sticker briefly highlighted
+function openStickerPickerAt(stickerId) {
+  const groupIndex = chatStickerGroups.findIndex(group => group.stickers.some(item => item.id === stickerId));
+  const stickerTab = chatEmojiPicker.querySelector('[data-picker-tab="sticker"]');
+  if (stickerTab) stickerTab.click();
+  chatEmojiPicker.hidden = false;
+  if (groupIndex >= 0) {
+    scrollToStickerGroup(groupIndex);
+    const group = chatStickerGroups[groupIndex];
+    const memberIndex = group.stickers.findIndex(item => item.id === stickerId);
+    const title = chatStickerGrid.querySelectorAll('.chat-emoji-section-title')[groupIndex];
+    if (title && memberIndex >= 0) {
+      // cells follow the title in pack order — walk siblings
+      let cell = title.nextElementSibling;
+      for (let i = 0; cell && i < memberIndex; i++) cell = cell.nextElementSibling;
+      if (cell && cell.classList.contains('chat-sticker')) {
+        cell.classList.add('sticker-flash');
+        setTimeout(() => cell.classList.remove('sticker-flash'),1800);
+      }
+    }
+  }
+}
+window.openStickerPickerAt = openStickerPickerAt;
+// ✏️ pack manager: lists ALL packs — ✚ adds a pack to the user's collection,
+// − removes it; added packs are sortable (drag or ↑/↓). Saved per-user.
+function openStickerOrderEditor() {
+  let overlay = document.getElementById('sticker-order-modal');
+  if (overlay) { overlay.remove(); return; }
+  overlay = document.createElement('div');
+  overlay.id = 'sticker-order-modal';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(4,5,8,.72);display:flex;align-items:center;justify-content:center;padding:20px;';
+  const modal = document.createElement('div');
+  modal.style.cssText = 'width:300px;max-height:70vh;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 16px 40px rgba(0,0,0,.45);';
+  const head = document.createElement('div');
+  head.style.cssText = 'padding:14px 16px 8px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center;';
+  head.innerHTML = '<span>Quản lý kho sticker</span><button type="button" style="border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;">✕</button>';
+  head.querySelector('button').onclick = () => overlay.remove();
+  const list = document.createElement('div');
+  list.style.cssText = 'flex:1;min-height:0;overflow-y:auto;padding:4px 10px 10px;display:flex;flex-direction:column;gap:6px;';
+  // search box to filter packs by name
+  const search = document.createElement('input');
+  search.type = 'text';
+  search.placeholder = 'Tìm bộ sticker...';
+  search.style.cssText = 'margin:2px 2px 8px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);padding:0 10px;font-size:12px;outline:none;flex:none;';
+  search.addEventListener('input',() => draw());
+  search.addEventListener('keydown',event => { if (event.key === 'Escape') { search.value = ''; draw(); } });
+  const commit = () => { draw(); saveStickerGroupOrder(); };
+  const togglePack = id => {
+    if (stickerGroupOrder.includes(id)) stickerGroupOrder = stickerGroupOrder.filter(item => item !== id);
+    else stickerGroupOrder = [...stickerGroupOrder,id];
+    commit();
+  };
+  const moveRow = (fromIndex,toIndex) => {
+    const order = [...stickerGroupOrder];
+    const [moved] = order.splice(fromIndex,1);
+    order.splice(toIndex,0,moved);
+    stickerGroupOrder = order;
+    commit();
+  };
+  const btnStyle = 'width:28px;height:28px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);cursor:pointer;font-size:14px;';
+  const draw = () => {
+    const query = search.value.trim().toLowerCase();
+    const added = applyStickerGroupOrder().filter(group => !query || group.label.toLowerCase().includes(query));
+    list.replaceChildren();
+    list.appendChild(search);
+    // all packs, in the user's chosen order first, then the not-added ones
+    const rest = chatStickerGroups.filter(group => !stickerGroupOrder.includes(group.id) && (!query || group.label.toLowerCase().includes(query)));
+    if (!added.length && !rest.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'color:var(--muted);font-size:12px;text-align:center;padding:12px 0;';
+      empty.textContent = 'Không có bộ sticker nào khớp.';
+      list.appendChild(empty);
+      return;
+    }
+    [...added,...rest].forEach(group => {
+      const isAdded = stickerGroupOrder.includes(group.id);
+      const addedIndex = stickerGroupOrder.indexOf(group.id);
+      const row = document.createElement('div');
+      row.draggable = isAdded;
+      row.style.cssText = `display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#20232e;${isAdded ? 'cursor:grab;' : 'opacity:.55;'}`;
+      if (isAdded) {
+        row.ondragstart = event => {
+          event.dataTransfer.setData('text/plain',String(addedIndex));
+          event.dataTransfer.effectAllowed = 'move';
+          row.style.opacity = '.45';
+        };
+        row.ondragend = () => { row.style.opacity = ''; };
+        row.ondragover = event => {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = 'move';
+          row.style.outline = '2px solid var(--accent)';
+        };
+        row.ondragleave = () => { row.style.outline = ''; };
+        row.ondrop = event => {
+          event.preventDefault();
+          row.style.outline = '';
+          const fromIndex = Number(event.dataTransfer.getData('text/plain'));
+          if (Number.isInteger(fromIndex) && fromIndex !== addedIndex) moveRow(fromIndex,addedIndex);
+        };
+      }
+      const preview = makeStickerImage(group.stickers[0], 'chat-sticker-item-img', false);
+      preview.style.setProperty('width','26px');
+      preview.style.setProperty('height','26px');
+      preview.style.setProperty('flex','none');
+      const label = document.createElement('span');
+      label.style.cssText = 'flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+      label.textContent = group.label;
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.textContent = isAdded ? '−' : '+';
+      toggle.style.cssText = btnStyle + (isAdded ? 'background:var(--accent);border-color:var(--accent);color:#fff;' : 'background:var(--green);border-color:var(--green);color:#08281e;');
+      toggle.onclick = () => togglePack(group.id);
+      row.append(preview,label,toggle);
+      if (isAdded) {
+        const up = document.createElement('button');
+        up.type = 'button'; up.textContent = '↑';
+        up.style.cssText = btnStyle;
+        up.disabled = addedIndex === 0;
+        up.onclick = () => moveRow(addedIndex,addedIndex - 1);
+        const down = document.createElement('button');
+        down.type = 'button'; down.textContent = '↓';
+        down.style.cssText = btnStyle;
+        down.disabled = addedIndex === stickerGroupOrder.length - 1;
+        down.onclick = () => moveRow(addedIndex,addedIndex + 1);
+        row.append(up,down);
+      }
+      list.appendChild(row);
+    });
+  };
+  draw();
+  modal.append(head,list);
+  overlay.appendChild(modal);
+  overlay.addEventListener('click',event => { if (event.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+function saveStickerGroupOrder() {
+  if (!currentUser) return;
+  set(ref(database,`users/${currentUser.uid}/settings/stickerGroupOrder`),stickerGroupOrder).catch(error => console.error(error));
+  renderAllStickers();
+  rebuildStickerGroupTabs();
+}
+function rebuildStickerGroupTabs() {
+  // rebuild pack tab strip to match the new order
+  chatStickerGroupTabs.replaceChildren();
+  applyStickerGroupOrder().forEach((group,index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `chat-sticker-group-tab${index === activeStickerGroupIndex ? ' active' : ''}`;
+    button.title = group.label;
+    button.appendChild(makeStickerImage(group.stickers[0], 'chat-sticker-item-img'));
+    button.onclick = () => {
+      chatStickerGroupTabs.querySelectorAll('.chat-sticker-group-tab').forEach(tab => tab.classList.toggle('active',tab === button));
+      scrollToStickerGroup(index); // jump within the long all-packs list
+    };
+    chatStickerGroupTabs.appendChild(button);
+  });
+  const editTab = document.createElement('button');
+  editTab.type = 'button';
+  editTab.className = 'chat-sticker-group-tab chat-sticker-edit-tab';
+  editTab.title = 'Quản lý kho sticker';
+  editTab.textContent = '✏️';
+  editTab.onclick = () => openStickerOrderEditor();
+  chatStickerGroupTabs.appendChild(editTab);
+}
+// Sticker & GIF tabs are VIP-only — non-VIP sees them locked with a VIP badge
+function applyVipPickerTabs() {
+  const isVip = !!currentProfile?.vip;
+  chatEmojiPicker.querySelectorAll('.chat-picker-tab-vip').forEach(tab => {
+    tab.classList.toggle('locked',!isVip);
+    tab.title = isVip ? '' : 'Chỉ thành viên VIP';
+  });
+}
+applyVipPickerTabs();
 chatEmojiPicker.querySelectorAll('[data-picker-tab]').forEach(tab => {
   tab.onclick = () => {
+    if (tab.classList.contains('locked')) { toast('Sticker và GIF chỉ dành cho thành viên VIP ⭐'); return; }
     const mode = tab.dataset.pickerTab;
     const sticker = mode === 'sticker';
     const gif = mode === 'gif';
@@ -3390,7 +3965,8 @@ chatEmojiPicker.querySelectorAll('[data-picker-tab]').forEach(tab => {
     chatStickerGroupTabs.hidden = !sticker;
     chatEmojiGroupNavigation.hidden = sticker || gif;
     chatStickerGroupNavigation.hidden = !sticker;
-    chatPickerFooter.textContent = sticker ? 'Qoobee Agapi' : gif ? 'GIF' : document.querySelector('.chat-emoji-group-tab.active')?.title || 'Cảm xúc';
+    if (sticker) { chatStickerSearch.value = ''; renderAllStickers(); }
+    chatPickerFooter.textContent = sticker ? 'Recent' : gif ? 'GIF' : document.querySelector('.chat-emoji-group-tab.active')?.title || 'Cảm xúc';
     if (gif) loadGiphyTrending();
   };
 });
@@ -3662,6 +4238,7 @@ function renderFullscreenMiniChatMessages() {
 function bindFullscreenMiniChatMessage(message) {
   const likeButton = message.querySelector('.message-like-button');
   const setPickerOpen = isOpen => {
+    if (!likeButton) return;
     if (isOpen) {
       fullscreenMiniChatMessages.querySelectorAll('.message.reaction-picker-open').forEach(openMessage => {
         openMessage.classList.remove('reaction-picker-open');
@@ -3671,17 +4248,17 @@ function bindFullscreenMiniChatMessage(message) {
     message.classList.toggle('reaction-picker-open',isOpen);
     likeButton.setAttribute('aria-expanded',String(isOpen));
   };
-  likeButton.onclick = event => {
+  likeButton && (likeButton.onclick = event => {
     event.stopPropagation();
     setPickerOpen(!message.classList.contains('reaction-picker-open'));
-  };
+  });
   message.querySelectorAll('.message-reaction').forEach(button => {
     button.onclick = () => {
       reactToMessage(button.dataset.message,button.dataset.emoji);
       setPickerOpen(false);
     };
   });
-  message.querySelector('.message-reply-button').onclick = event => {
+  message.querySelector('.message-reply-button')?.addEventListener('click',event => {
     event.stopPropagation();
     setPickerOpen(false);
     setReplyDraft({
@@ -3691,7 +4268,7 @@ function bindFullscreenMiniChatMessage(message) {
       uid:message.dataset.senderUid
     },false);
     fullscreenMiniChatInput.focus();
-  };
+  });
 }
 
 function restoreFullscreenMiniChatSize() {
