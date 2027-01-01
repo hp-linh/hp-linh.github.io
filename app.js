@@ -740,6 +740,7 @@ let playlistFailedItemKeys = new Set();
 let playlistShuffle = false;
 let historyItems = [];
 let roomMemberNames = {};
+let roomSeenState = {}; // uid -> { name, at } — last message timestamp each member has seen
 let replyDraft = null;
 let knownMessageIds = new Set();
 let messagesInitialized = false;
@@ -2114,6 +2115,11 @@ function enterRoom(code) {
   const membersRef = ref(database, `rooms/${code}/members`);
   const reactionsRef = ref(database, `rooms/${code}/reactions`);
   const typingRef = ref(database, `rooms/${code}/typing`);
+  const seenRef = ref(database, `rooms/${code}/seen`);
+  roomListeners.push(onValue(seenRef,snapshot => {
+    roomSeenState = snapshot.val() || {};
+    updateSeenIndicators();
+  },() => {}));
   let playlistListenerPath = '';
   let playlistUnsubscribe = null;
 
@@ -2175,7 +2181,7 @@ function enterRoom(code) {
     snapshot.forEach(child => {
       if (!isInitial && !knownReactionIds.has(child.key)) {
         const reaction = child.val();
-        if (reaction.uid !== currentUser.uid) showReaction(reaction.reaction);
+        if (reaction.uid !== currentUser.uid) showReaction(reaction.reaction,reaction.name);
       }
       knownReactionIds.add(child.key);
     });
@@ -2872,8 +2878,10 @@ function cleanupRoom() {
   if (currentRoomCode && currentUser) {
     remove(ref(database, `rooms/${currentRoomCode}/members/${currentUser.uid}`));
     remove(ref(database, `rooms/${currentRoomCode}/typing/${currentUser.uid}`));
+    remove(ref(database, `rooms/${currentRoomCode}/seen/${currentUser.uid}`));
   }
   voiceLeave();
+  roomSeenState = {};
   typingSnapshot = null;
   clearTimeout(typingExpiryTimer);
   renderTypingIndicators();
@@ -3306,6 +3314,48 @@ function renderMessages(snapshot) {
   chatDateScrollSuppressedUntil = performance.now() + 120;
   box.scrollTop = box.scrollHeight;
   renderFullscreenMiniChatMessages();
+  markRoomSeen(orderedMessages);
+  updateSeenIndicators();
+}
+
+// record the newest message timestamp we have rendered as "seen" (per member);
+// others use these stamps to show ✓✓ seen markers under our messages
+let roomSeenWriteTimer = null;
+function markRoomSeen(orderedMessages) {
+  if (!currentRoomCode || !currentUser) return;
+  let newest = 0;
+  for (const entry of orderedMessages) {
+    if (entry.message?.uid === currentUser.uid) continue;
+    const ts = getMessageTimestamp(entry.message,entry.id);
+    if (ts > newest) newest = ts;
+  }
+  if (!newest) return;
+  const current = roomSeenState[currentUser.uid];
+  if (current && Number(current.at) >= newest) return;
+  clearTimeout(roomSeenWriteTimer);
+  roomSeenWriteTimer = setTimeout(() => {
+    set(ref(database,`rooms/${currentRoomCode}/seen/${currentUser.uid}`),{ name:currentProfile.displayName,at:newest }).catch(() => {});
+  },400);
+}
+
+// toggle ✓✓ "Đã xem" under own messages that every other online member has seen
+function updateSeenIndicators() {
+  const others = Object.entries(roomSeenState).filter(([uidKey]) => uidKey !== currentUser.uid);
+  if (!others.length) {
+    document.querySelectorAll('.message-seen-indicator').forEach(el => { el.hidden = true; });
+    return;
+  }
+  const minAt = Math.min(...others.map(([,value]) => Number(value?.at) || 0));
+  if (!minAt) {
+    document.querySelectorAll('.message-seen-indicator').forEach(el => { el.hidden = true; });
+    return;
+  }
+  const viewerNames = [...new Set(others.map(([,value]) => value?.name).filter(Boolean))];
+  document.querySelectorAll('.message-seen-indicator').forEach(el => {
+    const ts = Number(el.dataset.timestamp) || 0;
+    el.hidden = !(ts && ts <= minAt);
+    if (!el.hidden) el.textContent = `✓✓ Đã xem${viewerNames.length ? ` · ${viewerNames.join(', ')}` : ''}`;
+  });
 }
 
 // keyed diff: reuse existing rows in place, move when order changes, drop stale
@@ -3518,12 +3568,8 @@ function buildChatRow(messageId,message,grouped,showTime,sig) {
   row.dataset.senderName = name || 'Người xem';
   row.dataset.senderText = text || '';
   row.dataset.senderUid = uid || '';
+  row.dataset.senderSticker = stickerId || '';
   row.dataset.sig = sig;
-  row.className = 'message';
-  row.dataset.messageId = messageId;
-  row.dataset.senderName = name || 'Người xem';
-  row.dataset.senderText = text || '';
-  row.dataset.senderUid = uid || '';
   if (grouped) {
     row.classList.add('grouped-message');
     if (showTime) row.classList.add('grouped-message-with-time');
@@ -3554,11 +3600,16 @@ function buildChatRow(messageId,message,grouped,showTime,sig) {
     (replyTo.uid && uid && replyTo.uid === uid) ||
     (!replyTo.uid && replyTo.name === name)
   );
+  const replyToSticker = replyTo ? resolveStickerId(replyTo.sticker) : null;
   const quote = replyTo
-    ? `<div class="message-quote">${quoteAuthorIsSame ? '' : `<span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span>`}<div>${escapeHtml(convertChatEmoticons(replyTo.text || ''))}</div></div>`
+    ? `<div class="message-quote">${quoteAuthorIsSame ? '' : `<span class="message-quote-name">${escapeHtml(replyTo.name || 'Người xem')}</span>`}<div>${replyToSticker ? `<img class="message-quote-sticker" src="${escapeHtml(replyToSticker.src)}" alt="Sticker">` : escapeHtml(convertChatEmoticons(replyTo.text || ''))}</div></div>`
     : '';
   const timeMarkup = showTime ? `<span class="message-time">${escapeHtml(formatChatTime(time))}</span>` : '';
-  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div class="message-content"><div class="message-reaction-picker">${pickerButtons}</div><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}</div>${quote}<div class="message-content-row"><div class="message-text${sticker?' has-sticker':''}">${contentText}</div>${sticker?'':`<div class="message-actions"><button class="message-action-button message-like-button" type="button" aria-label="Chọn cảm xúc" aria-expanded="false">👍</button><button class="message-action-button message-reply-button" type="button" title="Trả lời tin nhắn" aria-label="Trả lời tin nhắn">❞</button></div>`}</div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
+  const messageTs = getMessageTimestamp(message,messageId);
+  const seenIndicator = uid && uid === currentUser.uid
+    ? `<div class="message-seen-indicator" data-timestamp="${messageTs}" hidden></div>`
+    : '';
+  row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div class="message-content"><div class="message-reaction-picker">${pickerButtons}</div><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}</div>${quote}<div class="message-content-row"><div class="message-text${sticker?' has-sticker':''}">${contentText}</div><div class="message-actions">${sticker?'':`<button class="message-action-button message-like-button" type="button" aria-label="Chọn cảm xúc" aria-expanded="false">👍</button>`}<button class="message-action-button message-reply-button" type="button" title="Trả lời tin nhắn" aria-label="Trả lời tin nhắn">❞</button></div></div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div>${seenIndicator}</div>`;
   renderReactionStrip(row,reactions);
   const likeButton = row.querySelector('.message-like-button');
   let pickerCloseTimer = null;
@@ -3610,7 +3661,7 @@ function buildChatRow(messageId,message,grouped,showTime,sig) {
   row.querySelector('.message-reply-button')?.addEventListener('click',event => {
     event.stopPropagation();
     setPickerOpen(false);
-    setReplyDraft({ messageId,name,text,uid });
+    setReplyDraft({ messageId,name,text,uid,sticker:stickerId });
   });
   if (sticker) row.querySelector('.chat-sticker-message')?.addEventListener('click',event => {
     event.stopPropagation(); // keep the outside-click handler from closing the picker
@@ -3727,10 +3778,11 @@ function setReplyDraft(message,focusInput = true) {
     });
   }
   if (message) {
+    const replySticker = resolveStickerId(message.sticker);
     document.getElementById('reply-preview-name').textContent = message.name || 'Người xem';
-    document.getElementById('reply-preview-text').textContent = convertChatEmoticons(message.text || '');
+    document.getElementById('reply-preview-text').textContent = replySticker ? '(Sticker)' : convertChatEmoticons(message.text || '');
     document.getElementById('fullscreen-mini-chat-reply-name').textContent = `${translatePhrase('Trả lời')} ${message.name || 'Người xem'}`;
-    document.getElementById('fullscreen-mini-chat-reply-text').textContent = convertChatEmoticons(message.text || '');
+    document.getElementById('fullscreen-mini-chat-reply-text').textContent = replySticker ? '(Sticker)' : convertChatEmoticons(message.text || '');
     if (focusInput) document.getElementById('chat-input').focus();
   }
 }
@@ -3938,6 +3990,19 @@ function updateStickerSuggestions() {
   }));
   chatStickerSuggest.hidden = false;
 }
+// hover a suggested sticker → big preview above the bar
+chatStickerSuggest.addEventListener('mouseover',event => {
+  const cell = event.target.closest('.chat-sticker');
+  if (!cell) return;
+  const index = [...chatStickerSuggest.children].indexOf(cell);
+  const sticker = stickerSuggestItems[index];
+  if (sticker) showStickerPreview(sticker,cell);
+});
+chatStickerSuggest.addEventListener('mouseout',event => {
+  if (event.target.closest('.chat-sticker')) hideStickerPreview();
+});
+chatStickerSuggest.addEventListener('mouseleave',hideStickerPreview);
+chatStickerSuggest.addEventListener('scroll',hideStickerPreview,true);
 function hideStickerSuggestions() {
   stickerSuggestDismissed = true;
   chatStickerSuggest.hidden = true;
@@ -4661,13 +4726,138 @@ reactionPickerButton.onclick = () => {
 document.addEventListener('click',event => {
   if (!event.target.closest('.reaction-bar')) reactionPicker.hidden = true;
 });
+// emoji / sticker tabs inside the reaction picker
+const reactionStickerGrid = document.getElementById('reaction-sticker-grid');
+const reactionPickerFooter = document.getElementById('reaction-picker-footer');
+const reactionPackTabs = document.getElementById('reaction-pack-tabs');
+const reactionPackPrev = document.getElementById('reaction-pack-prev');
+const reactionPackNext = document.getElementById('reaction-pack-next');
+let reactionPreviewBound = false;
+let reactionPackTabBound = false;
+// footer pack strip: one icon per added pack (like the chat picker footer)
+function rebuildReactionPackTabs() {
+  const groups = applyStickerGroupOrder();
+  reactionPackTabs.replaceChildren();
+  groups.forEach((group,index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'reaction-pack-tab';
+    button.title = group.label;
+    button.appendChild(makeStickerImage(group.stickers[0],'reaction-sticker-img',false));
+    button.onclick = () => {
+      reactionPackTabs.querySelectorAll('.reaction-pack-tab').forEach(tab => tab.classList.toggle('active',tab === button));
+      const title = reactionStickerGrid.querySelectorAll('.reaction-sticker-pack-title')[index];
+      if (title) reactionStickerGrid.scrollTo({ top:title.offsetTop - reactionStickerGrid.offsetTop - 4 });
+    };
+    reactionPackTabs.appendChild(button);
+  });
+}
+function updateReactionPackTabs(activeIndex) {
+  reactionPackTabs.querySelectorAll('.reaction-pack-tab').forEach((tab,i) => {
+    tab.classList.toggle('active',i === activeIndex);
+    if (i === activeIndex) tab.scrollIntoView({ behavior:'smooth',block:'nearest',inline:'center' });
+  });
+  reactionPackPrev.disabled = activeIndex <= 0;
+  reactionPackNext.disabled = activeIndex < 0 || activeIndex >= applyStickerGroupOrder().length - 1;
+}
+reactionPackPrev.onclick = () => {
+  const active = [...reactionPackTabs.children].findIndex(tab => tab.classList.contains('active'));
+  const target = Math.max(0,(active < 0 ? 0 : active - 1));
+  reactionPackTabs.children[target]?.click();
+};
+reactionPackNext.onclick = () => {
+  const active = [...reactionPackTabs.children].findIndex(tab => tab.classList.contains('active'));
+  const target = Math.min(reactionPackTabs.children.length - 1,active + 1);
+  reactionPackTabs.children[target]?.click();
+};
+if (!reactionPackTabBound) {
+  reactionPackTabBound = true;
+  reactionStickerGrid.addEventListener('scroll',() => {
+    const gridTop = reactionStickerGrid.getBoundingClientRect().top;
+    const titles = [...reactionStickerGrid.querySelectorAll('.reaction-sticker-pack-title')];
+    let active = -1;
+    titles.forEach((title,index) => {
+      if (title.getBoundingClientRect().top <= gridTop + 20) active = index;
+    });
+    updateReactionPackTabs(active);
+  },{ passive:true });
+}
+// same pack list/order as the chat picker (user's added packs), grouped by
+// pack with titles — minus the Recent section. Rebuilt on each open so it
+// stays in sync with the ✏️ pack manager.
+function renderReactionStickerTab() {
+  reactionStickerGrid.replaceChildren();
+  const groups = applyStickerGroupOrder();
+  if (!groups.length) {
+    const empty = document.createElement('div');
+    empty.className = 'reaction-sticker-empty';
+    empty.textContent = 'Thêm bộ sticker bằng ✏️ trong tab Sticker của chat';
+    reactionStickerGrid.appendChild(empty);
+    rebuildReactionPackTabs();
+    updateReactionPackTabs(-1);
+    return;
+  }
+  groups.forEach(group => {
+    const title = document.createElement('div');
+    title.className = 'reaction-sticker-pack-title';
+    title.textContent = group.label;
+    reactionStickerGrid.appendChild(title);
+    group.stickers.forEach(sticker => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'reaction-sticker-item';
+      button.title = sticker.label;
+      button.dataset.stickerId = sticker.id;
+      button.appendChild(makeStickerImage(sticker,'reaction-sticker-img',false));
+      button.onclick = () => {
+        reactionPicker.hidden = true;
+        showReaction(sticker.id,currentProfile.displayName);
+            if (currentRoomCode) set(push(ref(database,`rooms/${currentRoomCode}/reactions`)),{ reaction:sticker.id,uid:currentUser.uid,name:currentProfile.displayName,createdAt:serverTimestamp() });
+      };
+      reactionStickerGrid.appendChild(button);
+    });
+  });
+  rebuildReactionPackTabs();
+  updateReactionPackTabs(0);
+  reactionStickerGrid.scrollTop = 0;
+}
+if (!reactionPreviewBound) {
+  reactionPreviewBound = true;
+  // hover preview like the chat sticker picker
+  reactionStickerGrid.addEventListener('mouseover',event => {
+    const hovered = event.target.closest('.reaction-sticker-item');
+    if (!hovered) return;
+    const found = resolveStickerId(hovered.dataset.stickerId);
+    if (found) showStickerPreview(found,hovered);
+  });
+  reactionStickerGrid.addEventListener('mouseout',event => {
+    if (event.target.closest('.reaction-sticker-item')) hideStickerPreview();
+  });
+  reactionStickerGrid.addEventListener('mouseleave',hideStickerPreview);
+  reactionStickerGrid.addEventListener('scroll',hideStickerPreview,true);
+}
+// wheel over the pack strip scrolls it horizontally
+reactionPackTabs.addEventListener('wheel',event => {
+  if (!event.deltaY) return;
+  event.preventDefault();
+  reactionPackTabs.scrollLeft += event.deltaY;
+},{ passive:false });
+reactionPicker.querySelectorAll('.reaction-picker-tab').forEach(tab => {
+  tab.onclick = () => {
+    reactionPicker.querySelectorAll('.reaction-picker-tab').forEach(item => item.classList.toggle('active',item === tab));
+    const page = tab.dataset.reactionTab;
+    reactionPicker.querySelectorAll('.reaction-picker-page').forEach(item => { item.hidden = item.dataset.reactionPage !== page; });
+    reactionPickerFooter.hidden = page !== 'sticker';
+    if (page === 'sticker') renderReactionStickerTab();
+  };
+});
 document.querySelectorAll('.reaction').forEach(button => {
   button.onclick = () => {
     if (button.dataset.vipOnly && !currentProfile?.vip) return;
     const reaction = button.dataset.reaction;
-    showReaction(reaction);
+    showReaction(reaction,currentProfile.displayName);
     reactionPicker.hidden = true;
-    if (currentRoomCode) set(push(ref(database, `rooms/${currentRoomCode}/reactions`)), { reaction,uid:currentUser.uid,createdAt:serverTimestamp() });
+    if (currentRoomCode) set(push(ref(database, `rooms/${currentRoomCode}/reactions`)), { reaction,uid:currentUser.uid,name:currentProfile.displayName,createdAt:serverTimestamp() });
   };
 });
 
@@ -4678,12 +4868,35 @@ function syncReactionPermissions() {
   reactionPicker.hidden = true;
 }
 
-function showReaction(reaction) {
-  // burst of several icons per click, drifting toward screen centre
+function showReaction(reaction,reactorName = '') {
+  // sticker reactions: one big sticker popping in the centre of the player;
+  // emoji reactions: a burst of icons drifting toward screen centre
+  const sticker = resolveStickerId(reaction);
+  if (sticker) {
+    showStickerReaction(sticker,reactorName);
+    return;
+  }
   const count = 6 + Math.floor(Math.random() * 3); // 6-8 icons
   for (let i = 0;i < count;i++) spawnReactionIcon(reaction,i);
 }
 
+function showStickerReaction(sticker,reactorName = '') {
+  const wrap = document.getElementById('video-wrap');
+  if (!wrap) return;
+  const element = document.createElement('div');
+  element.className = 'sticker-reaction-center';
+  element.appendChild(makeStickerImage(sticker,'reaction-fly-img',false));
+  if (reactorName) {
+    const label = document.createElement('div');
+    label.className = 'sticker-reaction-name';
+    label.textContent = reactorName;
+    element.appendChild(label);
+  }
+  wrap.appendChild(element);
+  setTimeout(() => element.remove(),2200);
+}
+
+// emoji burst: several icons starting at the picker, spread across the player
 function spawnReactionIcon(reaction,index) {
   const delay = index * 90 + Math.random() * 60;
   if (isVideoFullscreen()) {
@@ -4699,7 +4912,6 @@ function spawnReactionIcon(reaction,index) {
     return;
   }
   setTimeout(() => {
-    // start at the reaction picker button, spread out across the player centre
     const anchor = document.getElementById('reaction-picker-button')?.getBoundingClientRect();
     const player = document.getElementById('video-wrap')?.getBoundingClientRect();
     const element = document.createElement('div');
@@ -4853,7 +5065,8 @@ function bindFullscreenMiniChatMessage(message) {
       messageId:message.dataset.messageId,
       name:message.dataset.senderName,
       text:message.dataset.senderText,
-      uid:message.dataset.senderUid
+      uid:message.dataset.senderUid,
+      sticker:message.dataset.senderSticker || ''
     },false);
     fullscreenMiniChatInput.focus();
   });

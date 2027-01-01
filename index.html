@@ -175,10 +175,38 @@
     .voice-chip.speaking .voice-dot { animation:voicepulse 1s ease infinite; }
     @keyframes voicepulse { 0%,100% { box-shadow:0 0 0 0 rgba(76,175,130,.5); } 50% { box-shadow:0 0 0 4px rgba(76,175,130,0); } }
     .reaction-picker-button { width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--panel2); color:white; font-size:20px; }
-    .reaction-picker { position:absolute; z-index:20; right:0; bottom:46px; width:184px; display:grid; grid-template-columns:repeat(4,38px); gap:6px; padding:10px; border:1px solid var(--line); border-radius:12px; background:#171922; box-shadow:0 16px 40px rgba(0,0,0,.45); }
+    .reaction-picker { position:absolute; z-index:20; right:0; bottom:46px; width:234px; height:320px; display:flex; flex-direction:column; padding:8px; border:1px solid var(--line); border-radius:12px; background:#171922; box-shadow:0 16px 40px rgba(0,0,0,.45); overflow:hidden; }
+    .reaction-picker::-webkit-scrollbar { width:6px; height:6px; }
+    .reaction-picker::-webkit-scrollbar-track { background:transparent; }
+    .reaction-picker::-webkit-scrollbar-thumb { border-radius:999px; background:rgba(170,174,191,.45); }
+    .reaction-picker::-webkit-scrollbar-button:single-button { display:none; }
     .reaction-picker[hidden] { display:none; }
+    .reaction-picker-tabs { flex:none; display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:8px; padding:3px; border-radius:9px; background:#0d0f15; }
+    .reaction-picker-footer { flex:none; display:flex; align-items:center; gap:4px; margin-top:6px; padding-top:5px; border-top:1px solid var(--line); }
+    .reaction-pack-tabs { flex:1; min-width:0; display:flex; align-items:center; gap:5px; overflow-x:auto; scrollbar-width:none; }
+    .reaction-pack-tab { width:30px; height:30px; flex:none; border:1px solid transparent; border-radius:8px; background:#20232e; padding:2px; display:grid; place-items:center; }
+    .reaction-pack-tab img,.reaction-pack-tab span.sticker-sprite { width:24px !important; height:24px !important; --fs:24px !important; display:block; object-fit:contain; }
+    .reaction-pack-tab.active { border-color:var(--accent); background:rgba(255,77,103,.12); }
+    .reaction-picker-tab { height:28px; border:0; border-radius:7px; background:transparent; color:var(--muted); font-size:15px; cursor:pointer; }
+    .reaction-picker-tab.active { background:#252833; color:white; }
+    .reaction-picker-page { display:grid; grid-template-columns:repeat(5,38px); gap:6px; justify-content:center; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(170,174,191,.45) transparent; }
+    .reaction-picker-page[hidden] { display:none !important; }
+    .reaction-picker-page[data-reaction-page="sticker"] { display:flex; flex-direction:column; }
+    .reaction-picker-page[data-reaction-page="sticker"] .reaction-sticker-grid { flex:1; min-height:0; max-height:none; }
     .reaction { width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--panel2); font-size:18px; transition:.15s ease; }
     .reaction:hover { transform:translateY(-3px) scale(1.05); background:#252833; }
+    .reaction-sticker-grid { display:grid; grid-template-columns:repeat(4,46px); gap:6px; max-height:224px; overflow-y:auto; overflow-x:hidden; padding:2px 6px 2px 2px; justify-content:center; scrollbar-width:thin; scrollbar-color:rgba(170,174,191,.45) transparent; }
+    .reaction-sticker-grid::-webkit-scrollbar { width:6px; height:6px; }
+    .reaction-sticker-grid::-webkit-scrollbar-track { background:transparent; }
+    .reaction-sticker-grid::-webkit-scrollbar-thumb { border-radius:999px; background:rgba(170,174,191,.45); }
+    .reaction-sticker-grid::-webkit-scrollbar-thumb:hover { background:rgba(205,208,220,.65); }
+    .reaction-sticker-grid::-webkit-scrollbar-button:single-button { display:none; }
+    .reaction-sticker-item { width:46px; height:46px; display:grid; place-items:center; border:0; border-radius:10px; background:transparent; padding:2px; cursor:pointer; overflow:hidden; }
+    .reaction-sticker-item:hover { background:#252833; }
+    .reaction-sticker-item img.reaction-sticker-img { width:40px; height:40px; object-fit:contain; }
+    span.reaction-sticker-img.sticker-sprite { width:40px; height:40px; --fs:40px; }
+    .reaction-sticker-pack-title { grid-column:1/-1; margin:6px 0 0; color:var(--muted); font-size:10px; font-weight:700; }
+    .reaction-sticker-empty { color:var(--muted); font-size:11px; padding:10px 4px; text-align:center; }
     .sidebar { position:relative; z-index:2; min-height:0; overflow:hidden; border-left:1px solid var(--line); display:flex; flex-direction:column; background:rgba(17,19,27,.82); backdrop-filter:blur(18px); }
     .sidebar.lights-focus { position:relative; z-index:41; }
     .room-head { height:68px; padding:0 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
@@ -207,6 +235,9 @@
     .own-message .message-head { flex-direction:row-reverse; gap:8px; width:100%; }
     .own-message .message-text { max-width:100%; align-self:flex-end; padding:7px 10px; border-radius:12px 4px 12px 12px; background:var(--surface); }
     .own-message .message-reactions { justify-content:flex-end; }
+    .message-seen-indicator { margin-top:2px; color:#777a87; font-size:10px; text-align:right; }
+    .own-message .message-seen-indicator { align-self:flex-end; }
+    .message-seen-indicator[hidden] { display:none; }
     .message:not(.own-message) .message-text { max-width:100%; padding:7px 10px; border-radius:4px 12px 12px 12px; background:var(--surface); }
     /* sticker messages: no bubble background on either side */
     .message-text:has(> .chat-sticker-message) { background:transparent; padding:0; border-radius:0; box-shadow:none; }
@@ -232,6 +263,7 @@
     .message.grouped-message .message-text { margin-top:0; }
     .message-quote { max-width:100%; margin-top:4px; padding:5px 8px; border-left:2px solid var(--accent); border-radius:4px; background:var(--panel2); color:var(--muted); font-size:11px; line-height:1.35; overflow:hidden; }
     .message-quote-name { color:var(--text); font-weight:700; }
+    .message-quote-sticker { width:56px; height:56px; display:block; object-fit:contain; }
     .own-message .message-quote { border-left:0; border-right:2px solid var(--accent); text-align:right; }
     .message-reactions { display:flex; flex-wrap:nowrap; gap:5px; margin-top:0; max-height:0; opacity:0; overflow:hidden; transition:opacity .18s ease; }
     .message-reactions.has-visible-reaction { margin-top:6px; max-height:58px; opacity:1; }
@@ -275,7 +307,12 @@
     .chat-typing-indicator[hidden] { display:none; }
     .chat-input-wrap { height:44px; display:flex; align-items:center; gap:8px; border:1px solid var(--line); background:#171922; border-radius:11px; padding:0 5px 0 12px; }
     /* sticker suggestion bar above the chat toolbar */
-    #chat-sticker-suggest { display:flex; align-items:center; gap:4px; padding:6px 8px; border:1px solid var(--line); border-radius:11px 11px 0 0; border-bottom:0; background:var(--panel2); overflow-x:auto; scrollbar-width:thin; }
+    #chat-sticker-suggest { display:flex; align-items:center; gap:4px; padding:6px 8px; border:1px solid var(--line); border-radius:11px 11px 0 0; border-bottom:0; background:var(--panel2); overflow-x:auto; scrollbar-width:thin; scrollbar-color:rgba(170,174,191,.45) transparent; }
+    #chat-sticker-suggest::-webkit-scrollbar { height:6px; }
+    #chat-sticker-suggest::-webkit-scrollbar-track { background:transparent; }
+    #chat-sticker-suggest::-webkit-scrollbar-thumb { border-radius:999px; background:rgba(170,174,191,.45); }
+    #chat-sticker-suggest::-webkit-scrollbar-thumb:hover { background:rgba(205,208,220,.65); }
+    #chat-sticker-suggest::-webkit-scrollbar-button:single-button { display:none; }
     #chat-sticker-suggest .chat-sticker { flex:none; width:44px; height:44px; overflow:hidden; }
     #chat-sticker-suggest .chat-sticker img, #chat-sticker-suggest .chat-sticker span.sticker-sprite { width:40px; height:40px; --fs:40px; }
     #chat-sticker-suggest .chat-sticker:hover { background:rgba(255,77,103,.15); transform:scale(1.1); }
@@ -430,6 +467,11 @@
     .toast { position:fixed; z-index:100; left:50%; bottom:22px; transform:translate(-50%,20px); opacity:0; pointer-events:none; border:1px solid var(--line); border-radius:9px; background:#232630; padding:10px 14px; font-size:13px; box-shadow:0 12px 40px rgba(0,0,0,.35); transition:.22s ease; }
     .toast.show { opacity:1; transform:translate(-50%,0); }
     .floating-reaction { position:fixed; z-index:40; bottom:85px; right:auto; font-size:48px; pointer-events:none; filter:drop-shadow(0 4px 10px rgba(0,0,0,.45)); animation:floatUp 2.3s ease-out forwards; }
+    /* single big sticker reaction popping in the player centre */
+    .sticker-reaction-center { position:absolute; z-index:14; left:50%; top:44%; transform:translate(-50%,-50%) scale(.5); opacity:0; pointer-events:none; filter:drop-shadow(0 6px 18px rgba(0,0,0,.55)); animation:stickerCenterPop 2.2s ease-out forwards; }
+    @keyframes stickerCenterPop { 0% { opacity:0; transform:translate(-50%,-50%) scale(.4); } 12% { opacity:.45; transform:translate(-50%,-50%) scale(1.08); } 22% { transform:translate(-50%,-50%) scale(1); } 80% { opacity:.45; } 100% { opacity:0; transform:translate(-50%,-56%) scale(1.05); } }
+    .sticker-reaction-center img.reaction-fly-img,.sticker-reaction-center span.reaction-fly-img.sticker-sprite { width:160px; height:160px; --fs:160px; display:block; }
+    .sticker-reaction-name { margin-top:4px; text-align:center; font-size:14px; font-weight:700; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.8); }
     @keyframes floatUp { 0% { opacity:0; transform:translateY(20px) scale(.5) rotate(-8deg); } 10% { opacity:.4; transform:translateY(6px) scale(1.15) rotate(0deg); } 22% { transform:translate(calc(var(--drift) * .25),-10vh) scale(1) rotate(4deg); } 60% { opacity:.4; } 100% { opacity:0; transform:translate(var(--drift),-38vh) scale(1.2) rotate(12deg); } }
     [hidden] { display:none !important; }
     .gate { position:relative; z-index:2; min-height:100dvh; display:grid; place-items:center; padding:24px; background:radial-gradient(circle at 20% 20%,rgba(255,77,103,.14),transparent 26rem),radial-gradient(circle at 80% 80%,rgba(85,214,160,.08),transparent 24rem),#090a10; }
@@ -757,8 +799,22 @@
             <button class="voice-toggle" id="voice-toggle" title="Voice call" hidden>🎙</button>
             <button class="reaction-picker-button" id="reaction-picker-button" title="Chọn reaction">☺</button>
             <div class="reaction-picker" id="reaction-picker" hidden>
-              <button class="reaction" data-reaction="❤️" title="Tim">❤️</button><button class="reaction" data-reaction="😂" title="Cười">😂</button><button class="reaction" data-reaction="😮" title="Ngạc nhiên">😮</button><button class="reaction" data-reaction="👏" title="Vỗ tay">👏</button>
-              <button class="reaction" data-reaction="🔥" data-vip-only title="Lửa" hidden>🔥</button><button class="reaction" data-reaction="🎉" data-vip-only title="Tiệc" hidden>🎉</button><button class="reaction" data-reaction="👍" data-vip-only title="Thích" hidden>👍</button><button class="reaction" data-reaction="👎" data-vip-only title="Không thích" hidden>👎</button><button class="reaction" data-reaction="😍" data-vip-only title="Yêu thích" hidden>😍</button><button class="reaction" data-reaction="🤔" data-vip-only title="Suy nghĩ" hidden>🤔</button><button class="reaction" data-reaction="😢" data-vip-only title="Buồn" hidden>😢</button><button class="reaction" data-reaction="😡" data-vip-only title="Tức giận" hidden>😡</button>
+              <div class="reaction-picker-tabs">
+                <button type="button" class="reaction-picker-tab active" data-reaction-tab="emoji">😀</button>
+                <button type="button" class="reaction-picker-tab" data-reaction-tab="sticker">🧩</button>
+              </div>
+              <div class="reaction-picker-page" data-reaction-page="emoji">
+                <button class="reaction" data-reaction="❤️" title="Tim">❤️</button><button class="reaction" data-reaction="😂" title="Cười">😂</button><button class="reaction" data-reaction="😮" title="Ngạc nhiên">😮</button><button class="reaction" data-reaction="👏" title="Vỗ tay">👏</button>
+                <button class="reaction" data-reaction="🔥" data-vip-only title="Lửa" hidden>🔥</button><button class="reaction" data-reaction="🎉" data-vip-only title="Tiệc" hidden>🎉</button><button class="reaction" data-reaction="👍" data-vip-only title="Thích" hidden>👍</button><button class="reaction" data-reaction="👎" data-vip-only title="Không thích" hidden>👎</button><button class="reaction" data-reaction="😍" data-vip-only title="Yêu thích" hidden>😍</button><button class="reaction" data-reaction="🤔" data-vip-only title="Suy nghĩ" hidden>🤔</button><button class="reaction" data-reaction="😢" data-vip-only title="Buồn" hidden>😢</button><button class="reaction" data-reaction="😡" data-vip-only title="Tức giận" hidden>😡</button>
+              </div>
+              <div class="reaction-picker-page" data-reaction-page="sticker" hidden>
+                <div class="reaction-sticker-grid" id="reaction-sticker-grid"></div>
+              </div>
+              <div class="reaction-picker-footer" id="reaction-picker-footer" hidden>
+                <button type="button" class="chat-group-nav-button" id="reaction-pack-prev" title="Bộ trước" aria-label="Bộ sticker trước">‹</button>
+                <div class="reaction-pack-tabs" id="reaction-pack-tabs"></div>
+                <button type="button" class="chat-group-nav-button" id="reaction-pack-next" title="Bộ sau" aria-label="Bộ sticker sau">›</button>
+              </div>
             </div>
           </div>
         </div>
@@ -847,7 +903,7 @@
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <div id="sticker-preview"></div>
-  <script type="module" src="./app.js?v=sticker77"></script>
+  <script type="module" src="./app.js?v=sticker101"></script>
   <!--
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
