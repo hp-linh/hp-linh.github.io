@@ -52,252 +52,621 @@ const chatEmojis = [
   '🌍','🌎','🌏','🌕','🌖','🌗','🌘','🌑','🌒','🌓','🌔','🌚','🌝','🌞','🪐','💫','⭐','🌟','✨','⚡','☄️','💥','🔥','🌪️','🌈','☀️','🌤️','⛅','🌥️','☁️','🌦️','🌧️','⛈️','🌩️','🌨️','❄️','☃️','⛄','🌬️','💨','💧','💦','☔','☂️','🌊','🌫️'
 ];
 const chatStickerGroups = [
-  { id:'ami',label:'Ami',stickers:[
-    { id:'ami-01',label:'ami_43516',src:'./assets/stickers/ami/ami_43516.png',frames:20 },
-    { id:'ami-02',label:'ami_43517',src:'./assets/stickers/ami/ami_43517.png',frames:25 },
-    { id:'ami-03',label:'ami_43520',src:'./assets/stickers/ami/ami_43520.png',frames:19 },
-    { id:'ami-04',label:'ami_43521',src:'./assets/stickers/ami/ami_43521.png',frames:19 },
-    { id:'ami-05',label:'ami_43522',src:'./assets/stickers/ami/ami_43522.png',frames:14 },
-    { id:'ami-06',label:'ami_43523',src:'./assets/stickers/ami/ami_43523.png',frames:14 },
-    { id:'ami-07',label:'ami_43525',src:'./assets/stickers/ami/ami_43525.png',frames:24 },
-    { id:'ami-08',label:'ami_43526',src:'./assets/stickers/ami/ami_43526.png',frames:19 },
-    { id:'ami-09',label:'ami_43527',src:'./assets/stickers/ami/ami_43527.png',frames:20 },
-    { id:'ami-10',label:'ami_43528',src:'./assets/stickers/ami/ami_43528.png',frames:16 },
-    { id:'ami-11',label:'ami_43548',src:'./assets/stickers/ami/ami_43548.png',frames:16 },
-    { id:'ami-12',label:'ami_43550',src:'./assets/stickers/ami/ami_43550.png',frames:14 },
-    { id:'ami-13',label:'ami_43551',src:'./assets/stickers/ami/ami_43551.png',frames:11 },
-    { id:'ami-14',label:'ami_43554',src:'./assets/stickers/ami/ami_43554.png',frames:6 },
-    { id:'ami-15',label:'ami_43557',src:'./assets/stickers/ami/ami_43557.png',frames:23 },
-    { id:'ami-16',label:'ami_43558',src:'./assets/stickers/ami/ami_43558.png',frames:16 },
-    { id:'ami-17',label:'ami_45351',src:'./assets/stickers/ami/ami_45351.png',frames:22 },
-    { id:'ami-18',label:'ami_45384',src:'./assets/stickers/ami/ami_45384.png',frames:10 },
-    { id:'ami-19',label:'ami_45417',src:'./assets/stickers/ami/ami_45417.png',frames:18 },
-    { id:'ami-20',label:'ami_45418',src:'./assets/stickers/ami/ami_45418.png',frames:15 },
-  ]},
-  { id:'bu-mat-ngao',label:'Bư Mặt Ngáo',stickers:[
-    { id:'bu-mat-ngao-01',label:'bu_mat_ngao_13b4569b6ade8380dacf',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_13b4569b6ade8380dacf.png',frames:1 },
-    { id:'bu-mat-ngao-02',label:'bu_mat_ngao_193f57106b55820bdb44',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_193f57106b55820bdb44.png',frames:1 },
-    { id:'bu-mat-ngao-03',label:'bu_mat_ngao_1965524a6e0f8751de1e',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_1965524a6e0f8751de1e.png',frames:1 },
-    { id:'bu-mat-ngao-04',label:'bu_mat_ngao_1a8828a714e2fdbca4f3',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_1a8828a714e2fdbca4f3.png',frames:1 },
-    { id:'bu-mat-ngao-05',label:'bu_mat_ngao_23516f7e533bba65e32a',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_23516f7e533bba65e32a.png',frames:1 },
-    { id:'bu-mat-ngao-06',label:'bu_mat_ngao_4d0e05213964d03a8975',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_4d0e05213964d03a8975.png',frames:1 },
-    { id:'bu-mat-ngao-07',label:'bu_mat_ngao_4f517c7e403ba965f02a',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_4f517c7e403ba965f02a.png',frames:1 },
-    { id:'bu-mat-ngao-08',label:'bu_mat_ngao_57f962d65e93b7cdee82',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_57f962d65e93b7cdee82.png',frames:1 },
-    { id:'bu-mat-ngao-09',label:'bu_mat_ngao_5cb6159929dcc08299cd',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_5cb6159929dcc08299cd.png',frames:1 },
-    { id:'bu-mat-ngao-10',label:'bu_mat_ngao_8658b2778e32676c3e23',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_8658b2778e32676c3e23.png',frames:1 },
-    { id:'bu-mat-ngao-11',label:'bu_mat_ngao_9d03ac2c906979372078',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_9d03ac2c906979372078.png',frames:1 },
-    { id:'bu-mat-ngao-12',label:'bu_mat_ngao_9eb3a59c99d9708729c8',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_9eb3a59c99d9708729c8.png',frames:1 },
-    { id:'bu-mat-ngao-13',label:'bu_mat_ngao_b155fc7ac03f2961702e',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_b155fc7ac03f2961702e.png',frames:1 },
-    { id:'bu-mat-ngao-14',label:'bu_mat_ngao_b214fd3bc17e2820716f',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_b214fd3bc17e2820716f.png',frames:1 },
-    { id:'bu-mat-ngao-15',label:'bu_mat_ngao_b3ed84c2b88751d90896',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_b3ed84c2b88751d90896.png',frames:1 },
-    { id:'bu-mat-ngao-16',label:'bu_mat_ngao_b54ff160cd25247b7d34',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_b54ff160cd25247b7d34.png',frames:1 },
-    { id:'bu-mat-ngao-17',label:'bu_mat_ngao_b5d785f8b9bd50e309ac',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_b5d785f8b9bd50e309ac.png',frames:1 },
-    { id:'bu-mat-ngao-18',label:'bu_mat_ngao_ba328c1db05859060049',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_ba328c1db05859060049.png',frames:1 },
-    { id:'bu-mat-ngao-19',label:'bu_mat_ngao_cfea85c5b98050de0991',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_cfea85c5b98050de0991.png',frames:1 },
-    { id:'bu-mat-ngao-20',label:'bu_mat_ngao_e485deaae2ef0bb152fe',src:'./assets/stickers/bu-mat-ngao/bu_mat_ngao_e485deaae2ef0bb152fe.png',frames:1 },
-  ]},
-  { id:'bu-don-tet',label:'Bư Đón Tết',stickers:[
-    { id:'bu-don-tet-01',label:'bu_don_tet1884c5eaf8af11f148be',src:'./assets/stickers/bu-don-tet/bu_don_tet1884c5eaf8af11f148be.png',frames:1 },
-    { id:'bu-don-tet-02',label:'bu_don_tet31f9e997d4d23d8c64c3',src:'./assets/stickers/bu-don-tet/bu_don_tet31f9e997d4d23d8c64c3.png',frames:1 },
-    { id:'bu-don-tet-03',label:'bu_don_tet6650b23e8f7b66253f6a',src:'./assets/stickers/bu-don-tet/bu_don_tet6650b23e8f7b66253f6a.png',frames:1 },
-    { id:'bu-don-tet-04',label:'bu_don_tet7212a87c95397c672528',src:'./assets/stickers/bu-don-tet/bu_don_tet7212a87c95397c672528.png',frames:1 },
-    { id:'bu-don-tet-05',label:'bu_don_tet7794b5fa88bf61e138ae',src:'./assets/stickers/bu-don-tet/bu_don_tet7794b5fa88bf61e138ae.png',frames:1 },
-    { id:'bu-don-tet-06',label:'bu_don_tet8f10507e6d3b8465dd2a',src:'./assets/stickers/bu-don-tet/bu_don_tet8f10507e6d3b8465dd2a.png',frames:1 },
-    { id:'bu-don-tet-07',label:'bu_don_tet98275e49630c8a52d31d',src:'./assets/stickers/bu-don-tet/bu_don_tet98275e49630c8a52d31d.png',frames:1 },
-    { id:'bu-don-tet-08',label:'bu_don_teta643782d4568ac36f579',src:'./assets/stickers/bu-don-tet/bu_don_teta643782d4568ac36f579.png',frames:1 },
-    { id:'bu-don-tet-09',label:'bu_don_tetb79570fb4dbea4e0fdaf',src:'./assets/stickers/bu-don-tet/bu_don_tetb79570fb4dbea4e0fdaf.png',frames:1 },
-    { id:'bu-don-tet-10',label:'bu_don_tetbd0c64625927b079e936',src:'./assets/stickers/bu-don-tet/bu_don_tetbd0c64625927b079e936.png',frames:1 },
-    { id:'bu-don-tet-11',label:'bu_don_tetc845132b2e6ec7309e7f',src:'./assets/stickers/bu-don-tet/bu_don_tetc845132b2e6ec7309e7f.png',frames:1 },
-    { id:'bu-don-tet-12',label:'bu_don_tetcbd01ebe23fbcaa593ea',src:'./assets/stickers/bu-don-tet/bu_don_tetcbd01ebe23fbcaa593ea.png',frames:1 },
-    { id:'bu-don-tet-13',label:'bu_don_tetceec12822fc7c6999fd6',src:'./assets/stickers/bu-don-tet/bu_don_tetceec12822fc7c6999fd6.png',frames:1 },
-    { id:'bu-don-tet-14',label:'bu_don_teteb9b28f515b0fceea5a1',src:'./assets/stickers/bu-don-tet/bu_don_teteb9b28f515b0fceea5a1.png',frames:1 },
-    { id:'bu-don-tet-15',label:'bu_don_tetf38733e90eace7f2bebd',src:'./assets/stickers/bu-don-tet/bu_don_tetf38733e90eace7f2bebd.png',frames:1 },
-    { id:'bu-don-tet-16',label:'bu_don_tetf5f7349909dce082b9cd',src:'./assets/stickers/bu-don-tet/bu_don_tetf5f7349909dce082b9cd.png',frames:1 },
-  ]},
-  { id:'crazy-frog',label:'Crazy Frog',stickers:[
-    { id:'crazy-frog-01',label:'crazy_frog_33781',src:'./assets/stickers/crazy-frog/crazy_frog_33781.png',frames:5 },
-    { id:'crazy-frog-02',label:'crazy_frog_33782',src:'./assets/stickers/crazy-frog/crazy_frog_33782.png',frames:6 },
-    { id:'crazy-frog-03',label:'crazy_frog_33783',src:'./assets/stickers/crazy-frog/crazy_frog_33783.png',frames:4 },
-    { id:'crazy-frog-04',label:'crazy_frog_33784',src:'./assets/stickers/crazy-frog/crazy_frog_33784.png',frames:7 },
-    { id:'crazy-frog-05',label:'crazy_frog_33785',src:'./assets/stickers/crazy-frog/crazy_frog_33785.png',frames:4 },
-    { id:'crazy-frog-06',label:'crazy_frog_33786',src:'./assets/stickers/crazy-frog/crazy_frog_33786.png',frames:6 },
-    { id:'crazy-frog-07',label:'crazy_frog_33787',src:'./assets/stickers/crazy-frog/crazy_frog_33787.png',frames:9 },
-    { id:'crazy-frog-08',label:'crazy_frog_33788',src:'./assets/stickers/crazy-frog/crazy_frog_33788.png',frames:5 },
-    { id:'crazy-frog-09',label:'crazy_frog_33789',src:'./assets/stickers/crazy-frog/crazy_frog_33789.png',frames:6 },
-    { id:'crazy-frog-10',label:'crazy_frog_33790',src:'./assets/stickers/crazy-frog/crazy_frog_33790.png',frames:6 },
-    { id:'crazy-frog-11',label:'crazy_frog_33791',src:'./assets/stickers/crazy-frog/crazy_frog_33791.png',frames:8 },
-  ]},
-  { id:'hoang-thuong-meo',label:'Hoàng Thượng Mèo',stickers:[
-    { id:'hoang-thuong-meo-01',label:'hoang_thuong_meo_31795',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31795.png',frames:14 },
-    { id:'hoang-thuong-meo-02',label:'hoang_thuong_meo_31796',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31796.png',frames:16 },
-    { id:'hoang-thuong-meo-03',label:'hoang_thuong_meo_31797',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31797.png',frames:16 },
-    { id:'hoang-thuong-meo-04',label:'hoang_thuong_meo_31798',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31798.png',frames:17 },
-    { id:'hoang-thuong-meo-05',label:'hoang_thuong_meo_31799',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31799.png',frames:12 },
-    { id:'hoang-thuong-meo-06',label:'hoang_thuong_meo_31800',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31800.png',frames:12 },
-    { id:'hoang-thuong-meo-07',label:'hoang_thuong_meo_31801',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31801.png',frames:18 },
-    { id:'hoang-thuong-meo-08',label:'hoang_thuong_meo_31802',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31802.png',frames:18 },
-    { id:'hoang-thuong-meo-09',label:'hoang_thuong_meo_31803',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31803.png',frames:16 },
-    { id:'hoang-thuong-meo-10',label:'hoang_thuong_meo_31804',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31804.png',frames:12 },
-    { id:'hoang-thuong-meo-11',label:'hoang_thuong_meo_31805',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31805.png',frames:24 },
-    { id:'hoang-thuong-meo-12',label:'hoang_thuong_meo_31806',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31806.png',frames:11 },
-    { id:'hoang-thuong-meo-13',label:'hoang_thuong_meo_31807',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31807.png',frames:14 },
-    { id:'hoang-thuong-meo-14',label:'hoang_thuong_meo_31808',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31808.png',frames:16 },
-    { id:'hoang-thuong-meo-15',label:'hoang_thuong_meo_31809',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31809.png',frames:17 },
-    { id:'hoang-thuong-meo-16',label:'hoang_thuong_meo_31810',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31810.png',frames:8 },
-    { id:'hoang-thuong-meo-17',label:'hoang_thuong_meo_31811',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31811.png',frames:20 },
-    { id:'hoang-thuong-meo-18',label:'hoang_thuong_meo_31812',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31812.png',frames:6 },
-    { id:'hoang-thuong-meo-19',label:'hoang_thuong_meo_31813',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31813.png',frames:12 },
-    { id:'hoang-thuong-meo-20',label:'hoang_thuong_meo_31814',src:'./assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31814.png',frames:12 },
-  ]},
-  { id:'mimi-neko',label:'Mimi Neko',stickers:[
-    { id:'mimi-neko-01',label:'mimi_neko_32047',src:'./assets/stickers/mimi-neko/mimi_neko_32047.png',frames:24 },
-    { id:'mimi-neko-02',label:'mimi_neko_32048',src:'./assets/stickers/mimi-neko/mimi_neko_32048.png',frames:20 },
-    { id:'mimi-neko-03',label:'mimi_neko_32049',src:'./assets/stickers/mimi-neko/mimi_neko_32049.png',frames:24 },
-    { id:'mimi-neko-04',label:'mimi_neko_32050',src:'./assets/stickers/mimi-neko/mimi_neko_32050.png',frames:24 },
-    { id:'mimi-neko-05',label:'mimi_neko_32051',src:'./assets/stickers/mimi-neko/mimi_neko_32051.png',frames:12 },
-    { id:'mimi-neko-06',label:'mimi_neko_32052',src:'./assets/stickers/mimi-neko/mimi_neko_32052.png',frames:23 },
-    { id:'mimi-neko-07',label:'mimi_neko_32053',src:'./assets/stickers/mimi-neko/mimi_neko_32053.png',frames:24 },
-    { id:'mimi-neko-08',label:'mimi_neko_32054',src:'./assets/stickers/mimi-neko/mimi_neko_32054.png',frames:23 },
-    { id:'mimi-neko-09',label:'mimi_neko_32055',src:'./assets/stickers/mimi-neko/mimi_neko_32055.png',frames:24 },
-    { id:'mimi-neko-10',label:'mimi_neko_32056',src:'./assets/stickers/mimi-neko/mimi_neko_32056.png',frames:23 },
-    { id:'mimi-neko-11',label:'mimi_neko_32057',src:'./assets/stickers/mimi-neko/mimi_neko_32057.png',frames:24 },
-    { id:'mimi-neko-12',label:'mimi_neko_32058',src:'./assets/stickers/mimi-neko/mimi_neko_32058.png',frames:24 },
-    { id:'mimi-neko-13',label:'mimi_neko_32059',src:'./assets/stickers/mimi-neko/mimi_neko_32059.png',frames:8 },
-    { id:'mimi-neko-14',label:'mimi_neko_32060',src:'./assets/stickers/mimi-neko/mimi_neko_32060.png',frames:23 },
-    { id:'mimi-neko-15',label:'mimi_neko_32061',src:'./assets/stickers/mimi-neko/mimi_neko_32061.png',frames:24 },
-    { id:'mimi-neko-16',label:'mimi_neko_32062',src:'./assets/stickers/mimi-neko/mimi_neko_32062.png',frames:24 },
-    { id:'mimi-neko-17',label:'mimi_neko_32063',src:'./assets/stickers/mimi-neko/mimi_neko_32063.png',frames:24 },
-    { id:'mimi-neko-18',label:'mimi_neko_32064',src:'./assets/stickers/mimi-neko/mimi_neko_32064.png',frames:24 },
-    { id:'mimi-neko-19',label:'mimi_neko_32065',src:'./assets/stickers/mimi-neko/mimi_neko_32065.png',frames:24 },
-    { id:'mimi-neko-20',label:'mimi_neko_32066',src:'./assets/stickers/mimi-neko/mimi_neko_32066.png',frames:9 },
-    { id:'mimi-neko-21',label:'mimi_neko_32067',src:'./assets/stickers/mimi-neko/mimi_neko_32067.png',frames:20 },
-    { id:'mimi-neko-22',label:'mimi_neko_32068',src:'./assets/stickers/mimi-neko/mimi_neko_32068.png',frames:12 },
-    { id:'mimi-neko-23',label:'mimi_neko_32069',src:'./assets/stickers/mimi-neko/mimi_neko_32069.png',frames:24 },
-    { id:'mimi-neko-24',label:'mimi_neko_32070',src:'./assets/stickers/mimi-neko/mimi_neko_32070.png',frames:18 },
-  ]},
-  { id:'mimi-neko-5',label:'Mimi Neko 5',stickers:[
-    { id:'mimi-neko-5-01',label:'mimi_neko_5_47740',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47740.png',frames:24 },
-    { id:'mimi-neko-5-02',label:'mimi_neko_5_47741',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47741.png',frames:24 },
-    { id:'mimi-neko-5-03',label:'mimi_neko_5_47742',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47742.png',frames:24 },
-    { id:'mimi-neko-5-04',label:'mimi_neko_5_47743',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47743.png',frames:24 },
-    { id:'mimi-neko-5-05',label:'mimi_neko_5_47744',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47744.png',frames:18 },
-    { id:'mimi-neko-5-06',label:'mimi_neko_5_47745',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47745.png',frames:24 },
-    { id:'mimi-neko-5-07',label:'mimi_neko_5_47746',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47746.png',frames:24 },
-    { id:'mimi-neko-5-08',label:'mimi_neko_5_47747',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47747.png',frames:18 },
-    { id:'mimi-neko-5-09',label:'mimi_neko_5_47748',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47748.png',frames:24 },
-    { id:'mimi-neko-5-10',label:'mimi_neko_5_47749',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47749.png',frames:24 },
-    { id:'mimi-neko-5-11',label:'mimi_neko_5_47750',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47750.png',frames:18 },
-    { id:'mimi-neko-5-12',label:'mimi_neko_5_47751',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47751.png',frames:24 },
-    { id:'mimi-neko-5-13',label:'mimi_neko_5_47752',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47752.png',frames:24 },
-    { id:'mimi-neko-5-14',label:'mimi_neko_5_47753',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47753.png',frames:18 },
-    { id:'mimi-neko-5-15',label:'mimi_neko_5_47754',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47754.png',frames:24 },
-    { id:'mimi-neko-5-16',label:'mimi_neko_5_47755',src:'./assets/stickers/mimi-neko-5/mimi_neko_5_47755.png',frames:24 },
-  ]},
-  { id:'mimi-neko-6',label:'Mimi Neko 6',stickers:[
-    { id:'mimi-neko-6-01',label:'mimi_neko_6_49496',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49496.png',frames:25 },
-    { id:'mimi-neko-6-02',label:'mimi_neko_6_49497',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49497.png',frames:24 },
-    { id:'mimi-neko-6-03',label:'mimi_neko_6_49498',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49498.png',frames:24 },
-    { id:'mimi-neko-6-04',label:'mimi_neko_6_49499',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49499.png',frames:20 },
-    { id:'mimi-neko-6-05',label:'mimi_neko_6_49500',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49500.png',frames:24 },
-    { id:'mimi-neko-6-06',label:'mimi_neko_6_49501',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49501.png',frames:16 },
-    { id:'mimi-neko-6-07',label:'mimi_neko_6_49502',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49502.png',frames:24 },
-    { id:'mimi-neko-6-08',label:'mimi_neko_6_49503',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49503.png',frames:25 },
-    { id:'mimi-neko-6-09',label:'mimi_neko_6_49504',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49504.png',frames:21 },
-    { id:'mimi-neko-6-10',label:'mimi_neko_6_49505',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49505.png',frames:24 },
-    { id:'mimi-neko-6-11',label:'mimi_neko_6_49506',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49506.png',frames:24 },
-    { id:'mimi-neko-6-12',label:'mimi_neko_6_49507',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49507.png',frames:33 },
-    { id:'mimi-neko-6-13',label:'mimi_neko_6_49508',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49508.png',frames:25 },
-    { id:'mimi-neko-6-14',label:'mimi_neko_6_49509',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49509.png',frames:24 },
-    { id:'mimi-neko-6-15',label:'mimi_neko_6_49510',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49510.png',frames:25 },
-    { id:'mimi-neko-6-16',label:'mimi_neko_6_49511',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49511.png',frames:22 },
-    { id:'mimi-neko-6-17',label:'mimi_neko_6_49512',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49512.png',frames:24 },
-    { id:'mimi-neko-6-18',label:'mimi_neko_6_49513',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49513.png',frames:16 },
-    { id:'mimi-neko-6-19',label:'mimi_neko_6_49514',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49514.png',frames:24 },
-    { id:'mimi-neko-6-20',label:'mimi_neko_6_49515',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49515.png',frames:20 },
-    { id:'mimi-neko-6-21',label:'mimi_neko_6_49516',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49516.png',frames:24 },
-    { id:'mimi-neko-6-22',label:'mimi_neko_6_49517',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49517.png',frames:20 },
-    { id:'mimi-neko-6-23',label:'mimi_neko_6_49518',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49518.png',frames:24 },
-    { id:'mimi-neko-6-24',label:'mimi_neko_6_49519',src:'./assets/stickers/mimi-neko-6/mimi_neko_6_49519.png',frames:25 },
-  ]},
-  { id:'meo-meo-meo',label:'Mèo Méo Meo',stickers:[
-    { id:'meo-meo-meo-01',label:'meo_meo_meo_02a304fe38bbd1e588aa',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_02a304fe38bbd1e588aa.png',frames:1 },
-    { id:'meo-meo-meo-02',label:'meo_meo_meo_0412f74fcb0a22547b1b',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_0412f74fcb0a22547b1b.png',frames:1 },
-    { id:'meo-meo-meo-03',label:'meo_meo_meo_0ba202ff3ebad7e48eab',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_0ba202ff3ebad7e48eab.png',frames:1 },
-    { id:'meo-meo-meo-04',label:'meo_meo_meo_1',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_1.png',frames:1 },
-    { id:'meo-meo-meo-05',label:'meo_meo_meo_10f31cae20ebc9b590fa',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_10f31cae20ebc9b590fa.png',frames:1 },
-    { id:'meo-meo-meo-06',label:'meo_meo_meo_2a80dedde2980bc65289',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_2a80dedde2980bc65289.png',frames:1 },
-    { id:'meo-meo-meo-07',label:'meo_meo_meo_3ae639bb05feeca0b5ef',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_3ae639bb05feeca0b5ef.png',frames:1 },
-    { id:'meo-meo-meo-08',label:'meo_meo_meo_3e57c80af44f1d11445e',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_3e57c80af44f1d11445e.png',frames:1 },
-    { id:'meo-meo-meo-09',label:'meo_meo_meo_3f3a31670d22e47cbd33',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_3f3a31670d22e47cbd33.png',frames:1 },
-    { id:'meo-meo-meo-10',label:'meo_meo_meo_4d16bd4b810e6850311f',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_4d16bd4b810e6850311f.png',frames:1 },
-    { id:'meo-meo-meo-11',label:'meo_meo_meo_5046aa1b965e7f00264f',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_5046aa1b965e7f00264f.png',frames:1 },
-    { id:'meo-meo-meo-12',label:'meo_meo_meo_51045c59601c8942d00d',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_51045c59601c8942d00d.png',frames:1 },
-    { id:'meo-meo-meo-13',label:'meo_meo_meo_533c586164248d7ad435',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_533c586164248d7ad435.png',frames:1 },
-    { id:'meo-meo-meo-14',label:'meo_meo_meo_5a3f5b6267278e79d736',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_5a3f5b6267278e79d736.png',frames:1 },
-    { id:'meo-meo-meo-15',label:'meo_meo_meo_66ca9d97a1d2488c11c3',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_66ca9d97a1d2488c11c3.png',frames:1 },
-    { id:'meo-meo-meo-16',label:'meo_meo_meo_8a1a73474f02a65cff13',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_8a1a73474f02a65cff13.png',frames:1 },
-    { id:'meo-meo-meo-17',label:'meo_meo_meo_9270952da96840361979',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_9270952da96840361979.png',frames:1 },
-    { id:'meo-meo-meo-18',label:'meo_meo_meo_9703975eab1b42451b0a',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_9703975eab1b42451b0a.png',frames:1 },
-    { id:'meo-meo-meo-19',label:'meo_meo_meo_9f8c6dd15194b8cae185',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_9f8c6dd15194b8cae185.png',frames:1 },
-    { id:'meo-meo-meo-20',label:'meo_meo_meo_b2e34abe76fb9fa5c6ea',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_b2e34abe76fb9fa5c6ea.png',frames:1 },
-    { id:'meo-meo-meo-21',label:'meo_meo_meo_b37546287a6d9333ca7c',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_b37546287a6d9333ca7c.png',frames:1 },
-    { id:'meo-meo-meo-22',label:'meo_meo_meo_bce9b9b485f16caf35e0',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_bce9b9b485f16caf35e0.png',frames:1 },
-    { id:'meo-meo-meo-23',label:'meo_meo_meo_c3f934a408e1e1bfb8f0',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_c3f934a408e1e1bfb8f0.png',frames:1 },
-    { id:'meo-meo-meo-24',label:'meo_meo_meo_cfd53e8802cdeb93b2dc',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_cfd53e8802cdeb93b2dc.png',frames:1 },
-    { id:'meo-meo-meo-25',label:'meo_meo_meo_d977dd2ae16f0831517e',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_d977dd2ae16f0831517e.png',frames:1 },
-    { id:'meo-meo-meo-26',label:'meo_meo_meo_dcf5d3a8efed06b35ffc',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_dcf5d3a8efed06b35ffc.png',frames:1 },
-    { id:'meo-meo-meo-27',label:'meo_meo_meo_dfd6d78bebce02905bdf',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_dfd6d78bebce02905bdf.png',frames:1 },
-    { id:'meo-meo-meo-28',label:'meo_meo_meo_eb49e914d5513c0f6540',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_eb49e914d5513c0f6540.png',frames:1 },
-    { id:'meo-meo-meo-29',label:'meo_meo_meo_fccff692cad723897ac6',src:'./assets/stickers/meo-meo-meo/meo_meo_meo_fccff692cad723897ac6.png',frames:1 },
-  ]},
-  { id:'quynh-aka-2',label:'Quỳnh Aka 2',stickers:[
-    { id:'quynh-aka-2-01',label:'quynh_aka_2_21271',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21271.png',frames:1 },
-    { id:'quynh-aka-2-02',label:'quynh_aka_2_21272',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21272.png',frames:1 },
-    { id:'quynh-aka-2-03',label:'quynh_aka_2_21273',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21273.png',frames:1 },
-    { id:'quynh-aka-2-04',label:'quynh_aka_2_21274',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21274.png',frames:1 },
-    { id:'quynh-aka-2-05',label:'quynh_aka_2_21275',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21275.png',frames:1 },
-    { id:'quynh-aka-2-06',label:'quynh_aka_2_21276',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21276.png',frames:1 },
-    { id:'quynh-aka-2-07',label:'quynh_aka_2_21277',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21277.png',frames:1 },
-    { id:'quynh-aka-2-08',label:'quynh_aka_2_21278',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21278.png',frames:1 },
-    { id:'quynh-aka-2-09',label:'quynh_aka_2_21279',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21279.png',frames:1 },
-    { id:'quynh-aka-2-10',label:'quynh_aka_2_21280',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21280.png',frames:1 },
-    { id:'quynh-aka-2-11',label:'quynh_aka_2_21281',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21281.png',frames:1 },
-    { id:'quynh-aka-2-12',label:'quynh_aka_2_21282',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21282.png',frames:1 },
-    { id:'quynh-aka-2-13',label:'quynh_aka_2_21283',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21283.png',frames:1 },
-    { id:'quynh-aka-2-14',label:'quynh_aka_2_21284',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21284.png',frames:1 },
-    { id:'quynh-aka-2-15',label:'quynh_aka_2_21285',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21285.png',frames:1 },
-    { id:'quynh-aka-2-16',label:'quynh_aka_2_21286',src:'./assets/stickers/quynh-aka-2/quynh_aka_2_21286.png',frames:1 },
-  ]},
-  { id:'troc-trang',label:'Trọc Trắng',stickers:[
-    { id:'troc-trang-01',label:'troc_trang_46952',src:'./assets/stickers/troc-trang/troc_trang_46952.png',frames:1 },
-    { id:'troc-trang-02',label:'troc_trang_46953',src:'./assets/stickers/troc-trang/troc_trang_46953.png',frames:1 },
-    { id:'troc-trang-03',label:'troc_trang_46954',src:'./assets/stickers/troc-trang/troc_trang_46954.png',frames:1 },
-    { id:'troc-trang-04',label:'troc_trang_46955',src:'./assets/stickers/troc-trang/troc_trang_46955.png',frames:1 },
-    { id:'troc-trang-05',label:'troc_trang_46956',src:'./assets/stickers/troc-trang/troc_trang_46956.png',frames:1 },
-    { id:'troc-trang-06',label:'troc_trang_46957',src:'./assets/stickers/troc-trang/troc_trang_46957.png',frames:1 },
-    { id:'troc-trang-07',label:'troc_trang_46958',src:'./assets/stickers/troc-trang/troc_trang_46958.png',frames:1 },
-    { id:'troc-trang-08',label:'troc_trang_46959',src:'./assets/stickers/troc-trang/troc_trang_46959.png',frames:1 },
-    { id:'troc-trang-09',label:'troc_trang_46960',src:'./assets/stickers/troc-trang/troc_trang_46960.png',frames:1 },
-    { id:'troc-trang-10',label:'troc_trang_46961',src:'./assets/stickers/troc-trang/troc_trang_46961.png',frames:1 },
-    { id:'troc-trang-11',label:'troc_trang_46962',src:'./assets/stickers/troc-trang/troc_trang_46962.png',frames:1 },
-    { id:'troc-trang-12',label:'troc_trang_46963',src:'./assets/stickers/troc-trang/troc_trang_46963.png',frames:1 },
-  ]},
-  { id:'zapy-do-tri',label:'Zapy Dô Tri',stickers:[
-    { id:'zapy-do-tri-01',label:'zapy_do_tri_1342e32ade6f37316e7e',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_1342e32ade6f37316e7e.png',frames:1 },
-    { id:'zapy-do-tri-02',label:'zapy_do_tri_1391edf9d0bc39e260ad',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_1391edf9d0bc39e260ad.png',frames:1 },
-    { id:'zapy-do-tri-03',label:'zapy_do_tri_1c66e50ed84b3115685a',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_1c66e50ed84b3115685a.png',frames:1 },
-    { id:'zapy-do-tri-04',label:'zapy_do_tri_2cdad7b2eaf703a95ae6',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_2cdad7b2eaf703a95ae6.png',frames:1 },
-    { id:'zapy-do-tri-05',label:'zapy_do_tri_2ddcdab4e7f10eaf57e0',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_2ddcdab4e7f10eaf57e0.png',frames:1 },
-    { id:'zapy-do-tri-06',label:'zapy_do_tri_5bccaaa497e17ebf27f0',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_5bccaaa497e17ebf27f0.png',frames:1 },
-    { id:'zapy-do-tri-07',label:'zapy_do_tri_76be83d6be9357cd0e82',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_76be83d6be9357cd0e82.png',frames:1 },
-    { id:'zapy-do-tri-08',label:'zapy_do_tri_a155593d64788d26d469',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_a155593d64788d26d469.png',frames:1 },
-    { id:'zapy-do-tri-09',label:'zapy_do_tri_a2fd549569d0808ed9c1',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_a2fd549569d0808ed9c1.png',frames:1 },
-    { id:'zapy-do-tri-10',label:'zapy_do_tri_b0804fe872ad9bf3c2bc',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_b0804fe872ad9bf3c2bc.png',frames:1 },
-    { id:'zapy-do-tri-11',label:'zapy_do_tri_e5eb11832cc6c5989cd7',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_e5eb11832cc6c5989cd7.png',frames:1 },
-    { id:'zapy-do-tri-12',label:'zapy_do_tri_f5eb0f8332c6db9882d7',src:'./assets/stickers/zapy-do-tri/zapy_do_tri_f5eb0f8332c6db9882d7.png',frames:1 },
-  ]}
+  { id: "ami", label: "Ami", stickers: [
+    { id: "ami_43516", label: "ami_43516", src: "assets/stickers/ami/ami_43516.png", frames: 20 },
+    { id: "ami_43517", label: "ami_43517", src: "assets/stickers/ami/ami_43517.png", frames: 25 },
+    { id: "ami_43520", label: "ami_43520", src: "assets/stickers/ami/ami_43520.png", frames: 19 },
+    { id: "ami_43521", label: "ami_43521", src: "assets/stickers/ami/ami_43521.png", frames: 19 },
+    { id: "ami_43522", label: "ami_43522", src: "assets/stickers/ami/ami_43522.png", frames: 14 },
+    { id: "ami_43523", label: "ami_43523", src: "assets/stickers/ami/ami_43523.png", frames: 14 },
+    { id: "ami_43525", label: "ami_43525", src: "assets/stickers/ami/ami_43525.png", frames: 24 },
+    { id: "ami_43526", label: "ami_43526", src: "assets/stickers/ami/ami_43526.png", frames: 19 },
+    { id: "ami_43527", label: "ami_43527", src: "assets/stickers/ami/ami_43527.png", frames: 20 },
+    { id: "ami_43528", label: "ami_43528", src: "assets/stickers/ami/ami_43528.png", frames: 16 },
+    { id: "ami_43548", label: "ami_43548", src: "assets/stickers/ami/ami_43548.png", frames: 16 },
+    { id: "ami_43550", label: "ami_43550", src: "assets/stickers/ami/ami_43550.png", frames: 14 },
+    { id: "ami_43551", label: "ami_43551", src: "assets/stickers/ami/ami_43551.png", frames: 11 },
+    { id: "ami_43554", label: "ami_43554", src: "assets/stickers/ami/ami_43554.png", frames: 6 },
+    { id: "ami_43557", label: "ami_43557", src: "assets/stickers/ami/ami_43557.png", frames: 23 },
+    { id: "ami_43558", label: "ami_43558", src: "assets/stickers/ami/ami_43558.png", frames: 16 },
+    { id: "ami_45351", label: "ami_45351", src: "assets/stickers/ami/ami_45351.png", frames: 22 },
+    { id: "ami_45384", label: "ami_45384", src: "assets/stickers/ami/ami_45384.png", frames: 10 },
+    { id: "ami_45417", label: "ami_45417", src: "assets/stickers/ami/ami_45417.png", frames: 18 },
+    { id: "ami_45418", label: "ami_45418", src: "assets/stickers/ami/ami_45418.png", frames: 15 },
+  ] },
+  { id: "bu-mat-ngao", label: "Bu M\u1eb7t Ng\u00e1o", stickers: [
+    { id: "bu_mat_ngao_13b4569b6ade8380dacf", label: "bu_mat_ngao_13b4569b6ade8380dacf", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_13b4569b6ade8380dacf.png", frames: 1 },
+    { id: "bu_mat_ngao_193f57106b55820bdb44", label: "bu_mat_ngao_193f57106b55820bdb44", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_193f57106b55820bdb44.png", frames: 1 },
+    { id: "bu_mat_ngao_1965524a6e0f8751de1e", label: "bu_mat_ngao_1965524a6e0f8751de1e", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_1965524a6e0f8751de1e.png", frames: 1 },
+    { id: "bu_mat_ngao_1a8828a714e2fdbca4f3", label: "bu_mat_ngao_1a8828a714e2fdbca4f3", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_1a8828a714e2fdbca4f3.png", frames: 1 },
+    { id: "bu_mat_ngao_23516f7e533bba65e32a", label: "bu_mat_ngao_23516f7e533bba65e32a", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_23516f7e533bba65e32a.png", frames: 1 },
+    { id: "bu_mat_ngao_4d0e05213964d03a8975", label: "bu_mat_ngao_4d0e05213964d03a8975", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_4d0e05213964d03a8975.png", frames: 1 },
+    { id: "bu_mat_ngao_4f517c7e403ba965f02a", label: "bu_mat_ngao_4f517c7e403ba965f02a", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_4f517c7e403ba965f02a.png", frames: 1 },
+    { id: "bu_mat_ngao_57f962d65e93b7cdee82", label: "bu_mat_ngao_57f962d65e93b7cdee82", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_57f962d65e93b7cdee82.png", frames: 1 },
+    { id: "bu_mat_ngao_5cb6159929dcc08299cd", label: "bu_mat_ngao_5cb6159929dcc08299cd", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_5cb6159929dcc08299cd.png", frames: 1 },
+    { id: "bu_mat_ngao_8658b2778e32676c3e23", label: "bu_mat_ngao_8658b2778e32676c3e23", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_8658b2778e32676c3e23.png", frames: 1 },
+    { id: "bu_mat_ngao_9d03ac2c906979372078", label: "bu_mat_ngao_9d03ac2c906979372078", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_9d03ac2c906979372078.png", frames: 1 },
+    { id: "bu_mat_ngao_9eb3a59c99d9708729c8", label: "bu_mat_ngao_9eb3a59c99d9708729c8", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_9eb3a59c99d9708729c8.png", frames: 1 },
+    { id: "bu_mat_ngao_b155fc7ac03f2961702e", label: "bu_mat_ngao_b155fc7ac03f2961702e", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_b155fc7ac03f2961702e.png", frames: 1 },
+    { id: "bu_mat_ngao_b214fd3bc17e2820716f", label: "bu_mat_ngao_b214fd3bc17e2820716f", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_b214fd3bc17e2820716f.png", frames: 1 },
+    { id: "bu_mat_ngao_b3ed84c2b88751d90896", label: "bu_mat_ngao_b3ed84c2b88751d90896", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_b3ed84c2b88751d90896.png", frames: 1 },
+    { id: "bu_mat_ngao_b54ff160cd25247b7d34", label: "bu_mat_ngao_b54ff160cd25247b7d34", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_b54ff160cd25247b7d34.png", frames: 1 },
+    { id: "bu_mat_ngao_b5d785f8b9bd50e309ac", label: "bu_mat_ngao_b5d785f8b9bd50e309ac", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_b5d785f8b9bd50e309ac.png", frames: 1 },
+    { id: "bu_mat_ngao_ba328c1db05859060049", label: "bu_mat_ngao_ba328c1db05859060049", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_ba328c1db05859060049.png", frames: 1 },
+    { id: "bu_mat_ngao_cfea85c5b98050de0991", label: "bu_mat_ngao_cfea85c5b98050de0991", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_cfea85c5b98050de0991.png", frames: 1 },
+    { id: "bu_mat_ngao_e485deaae2ef0bb152fe", label: "bu_mat_ngao_e485deaae2ef0bb152fe", src: "assets/stickers/bu-mat-ngao/bu_mat_ngao_e485deaae2ef0bb152fe.png", frames: 1 },
+  ] },
+  { id: "bu-don-tet", label: "Bu \u0110\u1ed3n T\u1ebft", stickers: [
+    { id: "bu_don_tet1884c5eaf8af11f148be", label: "bu_don_tet1884c5eaf8af11f148be", src: "assets/stickers/bu-don-tet/bu_don_tet1884c5eaf8af11f148be.png", frames: 1 },
+    { id: "bu_don_tet31f9e997d4d23d8c64c3", label: "bu_don_tet31f9e997d4d23d8c64c3", src: "assets/stickers/bu-don-tet/bu_don_tet31f9e997d4d23d8c64c3.png", frames: 1 },
+    { id: "bu_don_tet6650b23e8f7b66253f6a", label: "bu_don_tet6650b23e8f7b66253f6a", src: "assets/stickers/bu-don-tet/bu_don_tet6650b23e8f7b66253f6a.png", frames: 1 },
+    { id: "bu_don_tet7212a87c95397c672528", label: "bu_don_tet7212a87c95397c672528", src: "assets/stickers/bu-don-tet/bu_don_tet7212a87c95397c672528.png", frames: 1 },
+    { id: "bu_don_tet7794b5fa88bf61e138ae", label: "bu_don_tet7794b5fa88bf61e138ae", src: "assets/stickers/bu-don-tet/bu_don_tet7794b5fa88bf61e138ae.png", frames: 1 },
+    { id: "bu_don_tet8f10507e6d3b8465dd2a", label: "bu_don_tet8f10507e6d3b8465dd2a", src: "assets/stickers/bu-don-tet/bu_don_tet8f10507e6d3b8465dd2a.png", frames: 1 },
+    { id: "bu_don_tet98275e49630c8a52d31d", label: "bu_don_tet98275e49630c8a52d31d", src: "assets/stickers/bu-don-tet/bu_don_tet98275e49630c8a52d31d.png", frames: 1 },
+    { id: "bu_don_teta643782d4568ac36f579", label: "bu_don_teta643782d4568ac36f579", src: "assets/stickers/bu-don-tet/bu_don_teta643782d4568ac36f579.png", frames: 1 },
+    { id: "bu_don_tetb79570fb4dbea4e0fdaf", label: "bu_don_tetb79570fb4dbea4e0fdaf", src: "assets/stickers/bu-don-tet/bu_don_tetb79570fb4dbea4e0fdaf.png", frames: 1 },
+    { id: "bu_don_tetbd0c64625927b079e936", label: "bu_don_tetbd0c64625927b079e936", src: "assets/stickers/bu-don-tet/bu_don_tetbd0c64625927b079e936.png", frames: 1 },
+    { id: "bu_don_tetc845132b2e6ec7309e7f", label: "bu_don_tetc845132b2e6ec7309e7f", src: "assets/stickers/bu-don-tet/bu_don_tetc845132b2e6ec7309e7f.png", frames: 1 },
+    { id: "bu_don_tetcbd01ebe23fbcaa593ea", label: "bu_don_tetcbd01ebe23fbcaa593ea", src: "assets/stickers/bu-don-tet/bu_don_tetcbd01ebe23fbcaa593ea.png", frames: 1 },
+    { id: "bu_don_tetceec12822fc7c6999fd6", label: "bu_don_tetceec12822fc7c6999fd6", src: "assets/stickers/bu-don-tet/bu_don_tetceec12822fc7c6999fd6.png", frames: 1 },
+    { id: "bu_don_teteb9b28f515b0fceea5a1", label: "bu_don_teteb9b28f515b0fceea5a1", src: "assets/stickers/bu-don-tet/bu_don_teteb9b28f515b0fceea5a1.png", frames: 1 },
+    { id: "bu_don_tetf38733e90eace7f2bebd", label: "bu_don_tetf38733e90eace7f2bebd", src: "assets/stickers/bu-don-tet/bu_don_tetf38733e90eace7f2bebd.png", frames: 1 },
+    { id: "bu_don_tetf5f7349909dce082b9cd", label: "bu_don_tetf5f7349909dce082b9cd", src: "assets/stickers/bu-don-tet/bu_don_tetf5f7349909dce082b9cd.png", frames: 1 },
+  ] },
+  { id: "cocomong", label: "Cocomong", stickers: [
+    { id: "cocomong_27179", label: "cocomong_27179", src: "assets/stickers/cocomong/cocomong_27179.png", frames: 11 },
+    { id: "cocomong_27180", label: "cocomong_27180", src: "assets/stickers/cocomong/cocomong_27180.png", frames: 7 },
+    { id: "cocomong_27181", label: "cocomong_27181", src: "assets/stickers/cocomong/cocomong_27181.png", frames: 7 },
+    { id: "cocomong_27182", label: "cocomong_27182", src: "assets/stickers/cocomong/cocomong_27182.png", frames: 15 },
+    { id: "cocomong_27183", label: "cocomong_27183", src: "assets/stickers/cocomong/cocomong_27183.png", frames: 12 },
+    { id: "cocomong_27184", label: "cocomong_27184", src: "assets/stickers/cocomong/cocomong_27184.png", frames: 12 },
+    { id: "cocomong_27185", label: "cocomong_27185", src: "assets/stickers/cocomong/cocomong_27185.png", frames: 7 },
+    { id: "cocomong_27186", label: "cocomong_27186", src: "assets/stickers/cocomong/cocomong_27186.png", frames: 8 },
+    { id: "cocomong_27187", label: "cocomong_27187", src: "assets/stickers/cocomong/cocomong_27187.png", frames: 3 },
+    { id: "cocomong_27188", label: "cocomong_27188", src: "assets/stickers/cocomong/cocomong_27188.png", frames: 14 },
+    { id: "cocomong_27189", label: "cocomong_27189", src: "assets/stickers/cocomong/cocomong_27189.png", frames: 9 },
+    { id: "cocomong_27190", label: "cocomong_27190", src: "assets/stickers/cocomong/cocomong_27190.png", frames: 4 },
+    { id: "cocomong_27191", label: "cocomong_27191", src: "assets/stickers/cocomong/cocomong_27191.png", frames: 13 },
+    { id: "cocomong_27192", label: "cocomong_27192", src: "assets/stickers/cocomong/cocomong_27192.png", frames: 4 },
+    { id: "cocomong_27193", label: "cocomong_27193", src: "assets/stickers/cocomong/cocomong_27193.png", frames: 9 },
+    { id: "cocomong_27194", label: "cocomong_27194", src: "assets/stickers/cocomong/cocomong_27194.png", frames: 14 },
+  ] },
+  { id: "cot-song-zookiz", label: "C\u1ed9t S\u1ed1ng ZOOKiZ", stickers: [
+    { id: "cot_song_zookiz_48095", label: "cot_song_zookiz_48095", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48095.png", frames: 26 },
+    { id: "cot_song_zookiz_48096", label: "cot_song_zookiz_48096", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48096.png", frames: 21 },
+    { id: "cot_song_zookiz_48097", label: "cot_song_zookiz_48097", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48097.png", frames: 6 },
+    { id: "cot_song_zookiz_48098", label: "cot_song_zookiz_48098", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48098.png", frames: 29 },
+    { id: "cot_song_zookiz_48099", label: "cot_song_zookiz_48099", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48099.png", frames: 29 },
+    { id: "cot_song_zookiz_48100", label: "cot_song_zookiz_48100", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48100.png", frames: 29 },
+    { id: "cot_song_zookiz_48101", label: "cot_song_zookiz_48101", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48101.png", frames: 20 },
+    { id: "cot_song_zookiz_48102", label: "cot_song_zookiz_48102", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48102.png", frames: 4 },
+    { id: "cot_song_zookiz_48103", label: "cot_song_zookiz_48103", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48103.png", frames: 8 },
+    { id: "cot_song_zookiz_48104", label: "cot_song_zookiz_48104", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48104.png", frames: 24 },
+    { id: "cot_song_zookiz_48105", label: "cot_song_zookiz_48105", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48105.png", frames: 35 },
+    { id: "cot_song_zookiz_48106", label: "cot_song_zookiz_48106", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48106.png", frames: 24 },
+    { id: "cot_song_zookiz_48107", label: "cot_song_zookiz_48107", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48107.png", frames: 20 },
+    { id: "cot_song_zookiz_48108", label: "cot_song_zookiz_48108", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48108.png", frames: 25 },
+    { id: "cot_song_zookiz_48109", label: "cot_song_zookiz_48109", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48109.png", frames: 39 },
+    { id: "cot_song_zookiz_48110", label: "cot_song_zookiz_48110", src: "assets/stickers/cot-song-zookiz/cot_song_zookiz_48110.png", frames: 29 },
+  ] },
+  { id: "crazy-frog", label: "Crazy Frog", stickers: [
+    { id: "crazy_frog_33781", label: "crazy_frog_33781", src: "assets/stickers/crazy-frog/crazy_frog_33781.png", frames: 5 },
+    { id: "crazy_frog_33782", label: "crazy_frog_33782", src: "assets/stickers/crazy-frog/crazy_frog_33782.png", frames: 6 },
+    { id: "crazy_frog_33783", label: "crazy_frog_33783", src: "assets/stickers/crazy-frog/crazy_frog_33783.png", frames: 4 },
+    { id: "crazy_frog_33784", label: "crazy_frog_33784", src: "assets/stickers/crazy-frog/crazy_frog_33784.png", frames: 7 },
+    { id: "crazy_frog_33785", label: "crazy_frog_33785", src: "assets/stickers/crazy-frog/crazy_frog_33785.png", frames: 4 },
+    { id: "crazy_frog_33786", label: "crazy_frog_33786", src: "assets/stickers/crazy-frog/crazy_frog_33786.png", frames: 6 },
+    { id: "crazy_frog_33787", label: "crazy_frog_33787", src: "assets/stickers/crazy-frog/crazy_frog_33787.png", frames: 9 },
+    { id: "crazy_frog_33788", label: "crazy_frog_33788", src: "assets/stickers/crazy-frog/crazy_frog_33788.png", frames: 5 },
+    { id: "crazy_frog_33789", label: "crazy_frog_33789", src: "assets/stickers/crazy-frog/crazy_frog_33789.png", frames: 6 },
+    { id: "crazy_frog_33790", label: "crazy_frog_33790", src: "assets/stickers/crazy-frog/crazy_frog_33790.png", frames: 6 },
+    { id: "crazy_frog_33791", label: "crazy_frog_33791", src: "assets/stickers/crazy-frog/crazy_frog_33791.png", frames: 8 },
+  ] },
+  { id: "gau-dut-canh-cut", label: "G\u1ea5u \u0110\u1ee5t & C\u00e1nh C\u1ee5t", stickers: [
+    { id: "gau_dut_canh_cut04d4838dbfc856960fd9", label: "gau_dut_canh_cut04d4838dbfc856960fd9", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cut04d4838dbfc856960fd9.png", frames: 1 },
+    { id: "gau_dut_canh_cut055c8805b4405d1e0451", label: "gau_dut_canh_cut055c8805b4405d1e0451", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cut055c8805b4405d1e0451.png", frames: 1 },
+    { id: "gau_dut_canh_cut12319168ad2d44731d3c", label: "gau_dut_canh_cut12319168ad2d44731d3c", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cut12319168ad2d44731d3c.png", frames: 1 },
+    { id: "gau_dut_canh_cut307ab2238e6667383e77", label: "gau_dut_canh_cut307ab2238e6667383e77", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cut307ab2238e6667383e77.png", frames: 1 },
+    { id: "gau_dut_canh_cut3394bacd86886fd63699", label: "gau_dut_canh_cut3394bacd86886fd63699", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cut3394bacd86886fd63699.png", frames: 1 },
+    { id: "gau_dut_canh_cut5103df5ae31f0a41530e", label: "gau_dut_canh_cut5103df5ae31f0a41530e", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cut5103df5ae31f0a41530e.png", frames: 1 },
+    { id: "gau_dut_canh_cut57bfd8e6e4a30dfd54b2", label: "gau_dut_canh_cut57bfd8e6e4a30dfd54b2", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cut57bfd8e6e4a30dfd54b2.png", frames: 1 },
+    { id: "gau_dut_canh_cut60e3e5bad9ff30a169ee", label: "gau_dut_canh_cut60e3e5bad9ff30a169ee", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cut60e3e5bad9ff30a169ee.png", frames: 1 },
+    { id: "gau_dut_canh_cut74ebffb2c3f72aa973e6", label: "gau_dut_canh_cut74ebffb2c3f72aa973e6", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cut74ebffb2c3f72aa973e6.png", frames: 1 },
+    { id: "gau_dut_canh_cut88fc02a53ee0d7be8ef1", label: "gau_dut_canh_cut88fc02a53ee0d7be8ef1", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cut88fc02a53ee0d7be8ef1.png", frames: 1 },
+    { id: "gau_dut_canh_cutb9c53f9c03d9ea87b3c8", label: "gau_dut_canh_cutb9c53f9c03d9ea87b3c8", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cutb9c53f9c03d9ea87b3c8.png", frames: 1 },
+    { id: "gau_dut_canh_cutbfbb23e21fa7f6f9afb6", label: "gau_dut_canh_cutbfbb23e21fa7f6f9afb6", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cutbfbb23e21fa7f6f9afb6.png", frames: 1 },
+    { id: "gau_dut_canh_cutc1f340aa7cef95b1ccfe", label: "gau_dut_canh_cutc1f340aa7cef95b1ccfe", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cutc1f340aa7cef95b1ccfe.png", frames: 1 },
+    { id: "gau_dut_canh_cutcdf04da971ec98b2c1fd", label: "gau_dut_canh_cutcdf04da971ec98b2c1fd", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cutcdf04da971ec98b2c1fd.png", frames: 1 },
+    { id: "gau_dut_canh_cutf042781b445ead00f44f", label: "gau_dut_canh_cutf042781b445ead00f44f", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cutf042781b445ead00f44f.png", frames: 1 },
+    { id: "gau_dut_canh_cutf6f272ab4eeea7b0feff", label: "gau_dut_canh_cutf6f272ab4eeea7b0feff", src: "assets/stickers/gau-dut-canh-cut/gau_dut_canh_cutf6f272ab4eeea7b0feff.png", frames: 1 },
+  ] },
+  { id: "ho-beo-hang-ngay", label: "H\u1ed5 B\u00e9o H\u1eb1ng Ng\u00e0y", stickers: [
+    { id: "ho_beo_hang_ngay_01_49774", label: "ho_beo_hang_ngay_01_49774", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49774.png", frames: 49 },
+    { id: "ho_beo_hang_ngay_01_49775", label: "ho_beo_hang_ngay_01_49775", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49775.png", frames: 24 },
+    { id: "ho_beo_hang_ngay_01_49776", label: "ho_beo_hang_ngay_01_49776", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49776.png", frames: 24 },
+    { id: "ho_beo_hang_ngay_01_49777", label: "ho_beo_hang_ngay_01_49777", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49777.png", frames: 12 },
+    { id: "ho_beo_hang_ngay_01_49778", label: "ho_beo_hang_ngay_01_49778", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49778.png", frames: 48 },
+    { id: "ho_beo_hang_ngay_01_49779", label: "ho_beo_hang_ngay_01_49779", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49779.png", frames: 48 },
+    { id: "ho_beo_hang_ngay_01_49780", label: "ho_beo_hang_ngay_01_49780", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49780.png", frames: 48 },
+    { id: "ho_beo_hang_ngay_01_49781", label: "ho_beo_hang_ngay_01_49781", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49781.png", frames: 48 },
+    { id: "ho_beo_hang_ngay_01_49782", label: "ho_beo_hang_ngay_01_49782", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49782.png", frames: 48 },
+    { id: "ho_beo_hang_ngay_01_49783", label: "ho_beo_hang_ngay_01_49783", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49783.png", frames: 24 },
+    { id: "ho_beo_hang_ngay_01_49784", label: "ho_beo_hang_ngay_01_49784", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49784.png", frames: 24 },
+    { id: "ho_beo_hang_ngay_01_49785", label: "ho_beo_hang_ngay_01_49785", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49785.png", frames: 48 },
+    { id: "ho_beo_hang_ngay_01_49786", label: "ho_beo_hang_ngay_01_49786", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49786.png", frames: 43 },
+    { id: "ho_beo_hang_ngay_01_49787", label: "ho_beo_hang_ngay_01_49787", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49787.png", frames: 26 },
+    { id: "ho_beo_hang_ngay_01_49788", label: "ho_beo_hang_ngay_01_49788", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49788.png", frames: 25 },
+    { id: "ho_beo_hang_ngay_01_49789", label: "ho_beo_hang_ngay_01_49789", src: "assets/stickers/ho-beo-hang-ngay/ho_beo_hang_ngay_01_49789.png", frames: 49 },
+  ] },
+  { id: "hoang-thuong-meo", label: "Ho\u00e0ng Th\u01b0\u1ee3ng M\u00e8o", stickers: [
+    { id: "hoang_thuong_meo_31795", label: "hoang_thuong_meo_31795", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31795.png", frames: 14 },
+    { id: "hoang_thuong_meo_31796", label: "hoang_thuong_meo_31796", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31796.png", frames: 16 },
+    { id: "hoang_thuong_meo_31797", label: "hoang_thuong_meo_31797", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31797.png", frames: 16 },
+    { id: "hoang_thuong_meo_31798", label: "hoang_thuong_meo_31798", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31798.png", frames: 17 },
+    { id: "hoang_thuong_meo_31799", label: "hoang_thuong_meo_31799", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31799.png", frames: 12 },
+    { id: "hoang_thuong_meo_31800", label: "hoang_thuong_meo_31800", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31800.png", frames: 12 },
+    { id: "hoang_thuong_meo_31801", label: "hoang_thuong_meo_31801", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31801.png", frames: 18 },
+    { id: "hoang_thuong_meo_31802", label: "hoang_thuong_meo_31802", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31802.png", frames: 18 },
+    { id: "hoang_thuong_meo_31803", label: "hoang_thuong_meo_31803", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31803.png", frames: 16 },
+    { id: "hoang_thuong_meo_31804", label: "hoang_thuong_meo_31804", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31804.png", frames: 12 },
+    { id: "hoang_thuong_meo_31805", label: "hoang_thuong_meo_31805", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31805.png", frames: 24 },
+    { id: "hoang_thuong_meo_31806", label: "hoang_thuong_meo_31806", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31806.png", frames: 11 },
+    { id: "hoang_thuong_meo_31807", label: "hoang_thuong_meo_31807", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31807.png", frames: 14 },
+    { id: "hoang_thuong_meo_31808", label: "hoang_thuong_meo_31808", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31808.png", frames: 16 },
+    { id: "hoang_thuong_meo_31809", label: "hoang_thuong_meo_31809", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31809.png", frames: 17 },
+    { id: "hoang_thuong_meo_31810", label: "hoang_thuong_meo_31810", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31810.png", frames: 8 },
+    { id: "hoang_thuong_meo_31811", label: "hoang_thuong_meo_31811", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31811.png", frames: 20 },
+    { id: "hoang_thuong_meo_31812", label: "hoang_thuong_meo_31812", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31812.png", frames: 6 },
+    { id: "hoang_thuong_meo_31813", label: "hoang_thuong_meo_31813", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31813.png", frames: 12 },
+    { id: "hoang_thuong_meo_31814", label: "hoang_thuong_meo_31814", src: "assets/stickers/hoang-thuong-meo/hoang_thuong_meo_31814.png", frames: 12 },
+  ] },
+  { id: "kim-yim-nong-nay", label: "Kim & Yim N\u00f3ng N\u1ea3y", stickers: [
+    { id: "kim_yim_nong_nay_46668", label: "kim_yim_nong_nay_46668", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46668.png", frames: 8 },
+    { id: "kim_yim_nong_nay_46669", label: "kim_yim_nong_nay_46669", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46669.png", frames: 12 },
+    { id: "kim_yim_nong_nay_46671", label: "kim_yim_nong_nay_46671", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46671.png", frames: 9 },
+    { id: "kim_yim_nong_nay_46672", label: "kim_yim_nong_nay_46672", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46672.png", frames: 10 },
+    { id: "kim_yim_nong_nay_46673", label: "kim_yim_nong_nay_46673", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46673.png", frames: 13 },
+    { id: "kim_yim_nong_nay_46674", label: "kim_yim_nong_nay_46674", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46674.png", frames: 5 },
+    { id: "kim_yim_nong_nay_46675", label: "kim_yim_nong_nay_46675", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46675.png", frames: 13 },
+    { id: "kim_yim_nong_nay_46676", label: "kim_yim_nong_nay_46676", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46676.png", frames: 12 },
+    { id: "kim_yim_nong_nay_46677", label: "kim_yim_nong_nay_46677", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46677.png", frames: 15 },
+    { id: "kim_yim_nong_nay_46678", label: "kim_yim_nong_nay_46678", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46678.png", frames: 15 },
+    { id: "kim_yim_nong_nay_46679", label: "kim_yim_nong_nay_46679", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46679.png", frames: 15 },
+    { id: "kim_yim_nong_nay_46680", label: "kim_yim_nong_nay_46680", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46680.png", frames: 8 },
+    { id: "kim_yim_nong_nay_46681", label: "kim_yim_nong_nay_46681", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46681.png", frames: 8 },
+    { id: "kim_yim_nong_nay_46682", label: "kim_yim_nong_nay_46682", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46682.png", frames: 10 },
+    { id: "kim_yim_nong_nay_46683", label: "kim_yim_nong_nay_46683", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46683.png", frames: 6 },
+    { id: "kim_yim_nong_nay_46684", label: "kim_yim_nong_nay_46684", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46684.png", frames: 10 },
+    { id: "kim_yim_nong_nay_46685", label: "kim_yim_nong_nay_46685", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46685.png", frames: 14 },
+    { id: "kim_yim_nong_nay_46686", label: "kim_yim_nong_nay_46686", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46686.png", frames: 8 },
+    { id: "kim_yim_nong_nay_46687", label: "kim_yim_nong_nay_46687", src: "assets/stickers/kim-yim-nong-nay/kim_yim_nong_nay_46687.png", frames: 15 },
+  ] },
+  { id: "khu-vuon-tren-may", label: "Khu V\u01b0\u1eddn Tr\u00ean M\u00e2y", stickers: [
+    { id: "khu_vuon_tren_may_1_1087", label: "khu_vuon_tren_may_1_1087", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1087.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1088", label: "khu_vuon_tren_may_1_1088", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1088.png", frames: 3 },
+    { id: "khu_vuon_tren_may_1_1089", label: "khu_vuon_tren_may_1_1089", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1089.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1090", label: "khu_vuon_tren_may_1_1090", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1090.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1091", label: "khu_vuon_tren_may_1_1091", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1091.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1092", label: "khu_vuon_tren_may_1_1092", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1092.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1093", label: "khu_vuon_tren_may_1_1093", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1093.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1094", label: "khu_vuon_tren_may_1_1094", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1094.png", frames: 3 },
+    { id: "khu_vuon_tren_may_1_1095", label: "khu_vuon_tren_may_1_1095", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1095.png", frames: 3 },
+    { id: "khu_vuon_tren_may_1_1096", label: "khu_vuon_tren_may_1_1096", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1096.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1097", label: "khu_vuon_tren_may_1_1097", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1097.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1098", label: "khu_vuon_tren_may_1_1098", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1098.png", frames: 3 },
+    { id: "khu_vuon_tren_may_1_1099", label: "khu_vuon_tren_may_1_1099", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1099.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1100", label: "khu_vuon_tren_may_1_1100", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1100.png", frames: 3 },
+    { id: "khu_vuon_tren_may_1_1101", label: "khu_vuon_tren_may_1_1101", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1101.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1102", label: "khu_vuon_tren_may_1_1102", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1102.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1103", label: "khu_vuon_tren_may_1_1103", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1103.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1104", label: "khu_vuon_tren_may_1_1104", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1104.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1105", label: "khu_vuon_tren_may_1_1105", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1105.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1106", label: "khu_vuon_tren_may_1_1106", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1106.png", frames: 4 },
+    { id: "khu_vuon_tren_may_1_1107", label: "khu_vuon_tren_may_1_1107", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1107.png", frames: 5 },
+    { id: "khu_vuon_tren_may_1_1108", label: "khu_vuon_tren_may_1_1108", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1108.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1109", label: "khu_vuon_tren_may_1_1109", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1109.png", frames: 4 },
+    { id: "khu_vuon_tren_may_1_1110", label: "khu_vuon_tren_may_1_1110", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1110.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1111", label: "khu_vuon_tren_may_1_1111", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1111.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1112", label: "khu_vuon_tren_may_1_1112", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1112.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1113", label: "khu_vuon_tren_may_1_1113", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1113.png", frames: 3 },
+    { id: "khu_vuon_tren_may_1_1114", label: "khu_vuon_tren_may_1_1114", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1114.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1115", label: "khu_vuon_tren_may_1_1115", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1115.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1116", label: "khu_vuon_tren_may_1_1116", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1116.png", frames: 4 },
+    { id: "khu_vuon_tren_may_1_1117", label: "khu_vuon_tren_may_1_1117", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1117.png", frames: 3 },
+    { id: "khu_vuon_tren_may_1_1118", label: "khu_vuon_tren_may_1_1118", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1118.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1175", label: "khu_vuon_tren_may_1_1175", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1175.png", frames: 2 },
+    { id: "khu_vuon_tren_may_1_1176", label: "khu_vuon_tren_may_1_1176", src: "assets/stickers/khu-vuon-tren-may/khu_vuon_tren_may_1_1176.png", frames: 2 },
+  ] },
+  { id: "luci-daisy", label: "Luci & Daisy", stickers: [
+    { id: "luci_daisy_1", label: "luci_daisy_1", src: "assets/stickers/luci-daisy/luci_daisy_1.png", frames: 1 },
+    { id: "luci_daisy_155aeafad6bf3fe166ae", label: "luci_daisy_155aeafad6bf3fe166ae", src: "assets/stickers/luci-daisy/luci_daisy_155aeafad6bf3fe166ae.png", frames: 1 },
+    { id: "luci_daisy_4045afe593a07afe23b1", label: "luci_daisy_4045afe593a07afe23b1", src: "assets/stickers/luci-daisy/luci_daisy_4045afe593a07afe23b1.png", frames: 1 },
+    { id: "luci_daisy_4b8dac2d906879362079", label: "luci_daisy_4b8dac2d906879362079", src: "assets/stickers/luci-daisy/luci_daisy_4b8dac2d906879362079.png", frames: 1 },
+    { id: "luci_daisy_5957b5f789b260ec39a3", label: "luci_daisy_5957b5f789b260ec39a3", src: "assets/stickers/luci-daisy/luci_daisy_5957b5f789b260ec39a3.png", frames: 1 },
+    { id: "luci_daisy_5fbfa11f9d5a74042d4b", label: "luci_daisy_5fbfa11f9d5a74042d4b", src: "assets/stickers/luci-daisy/luci_daisy_5fbfa11f9d5a74042d4b.png", frames: 1 },
+    { id: "luci_daisy_707b88dbb49e5dc0048f", label: "luci_daisy_707b88dbb49e5dc0048f", src: "assets/stickers/luci-daisy/luci_daisy_707b88dbb49e5dc0048f.png", frames: 1 },
+    { id: "luci_daisy_71819421a864413a1875", label: "luci_daisy_71819421a864413a1875", src: "assets/stickers/luci-daisy/luci_daisy_71819421a864413a1875.png", frames: 1 },
+    { id: "luci_daisy_8c1870b84cfda5a3fcec", label: "luci_daisy_8c1870b84cfda5a3fcec", src: "assets/stickers/luci-daisy/luci_daisy_8c1870b84cfda5a3fcec.png", frames: 1 },
+    { id: "luci_daisy_954971e94daca4f2fdbd", label: "luci_daisy_954971e94daca4f2fdbd", src: "assets/stickers/luci-daisy/luci_daisy_954971e94daca4f2fdbd.png", frames: 1 },
+    { id: "luci_daisy_970845a879ed90b3c9fc", label: "luci_daisy_970845a879ed90b3c9fc", src: "assets/stickers/luci-daisy/luci_daisy_970845a879ed90b3c9fc.png", frames: 1 },
+    { id: "luci_daisy_9bb876184a5da303fa4c", label: "luci_daisy_9bb876184a5da303fa4c", src: "assets/stickers/luci-daisy/luci_daisy_9bb876184a5da303fa4c.png", frames: 1 },
+    { id: "luci_daisy_a2d672764e33a76dfe22", label: "luci_daisy_a2d672764e33a76dfe22", src: "assets/stickers/luci-daisy/luci_daisy_a2d672764e33a76dfe22.png", frames: 1 },
+    { id: "luci_daisy_b3c7586764228d7cd433", label: "luci_daisy_b3c7586764228d7cd433", src: "assets/stickers/luci-daisy/luci_daisy_b3c7586764228d7cd433.png", frames: 1 },
+    { id: "luci_daisy_bff36c535016b948e007", label: "luci_daisy_bff36c535016b948e007", src: "assets/stickers/luci-daisy/luci_daisy_bff36c535016b948e007.png", frames: 1 },
+    { id: "luci_daisy_c42327831bc6f298abd7", label: "luci_daisy_c42327831bc6f298abd7", src: "assets/stickers/luci-daisy/luci_daisy_c42327831bc6f298abd7.png", frames: 1 },
+    { id: "luci_daisy_d38832280e6de733be7c", label: "luci_daisy_d38832280e6de733be7c", src: "assets/stickers/luci-daisy/luci_daisy_d38832280e6de733be7c.png", frames: 1 },
+    { id: "luci_daisy_d43032900ed5e78bbec4", label: "luci_daisy_d43032900ed5e78bbec4", src: "assets/stickers/luci-daisy/luci_daisy_d43032900ed5e78bbec4.png", frames: 1 },
+    { id: "luci_daisy_dada337a0f3fe661bf2e", label: "luci_daisy_dada337a0f3fe661bf2e", src: "assets/stickers/luci-daisy/luci_daisy_dada337a0f3fe661bf2e.png", frames: 1 },
+    { id: "luci_daisy_dbc53b650720ee7eb731", label: "luci_daisy_dbc53b650720ee7eb731", src: "assets/stickers/luci-daisy/luci_daisy_dbc53b650720ee7eb731.png", frames: 1 },
+    { id: "luci_daisy_ddae370e0b4be215bb5a", label: "luci_daisy_ddae370e0b4be215bb5a", src: "assets/stickers/luci-daisy/luci_daisy_ddae370e0b4be215bb5a.png", frames: 1 },
+    { id: "luci_daisy_e3af0b0f374ade14875b", label: "luci_daisy_e3af0b0f374ade14875b", src: "assets/stickers/luci-daisy/luci_daisy_e3af0b0f374ade14875b.png", frames: 1 },
+    { id: "luci_daisy_e54734e708a2e1fcb8b3", label: "luci_daisy_e54734e708a2e1fcb8b3", src: "assets/stickers/luci-daisy/luci_daisy_e54734e708a2e1fcb8b3.png", frames: 1 },
+    { id: "luci_daisy_e90d14ad28e8c1b698f9", label: "luci_daisy_e90d14ad28e8c1b698f9", src: "assets/stickers/luci-daisy/luci_daisy_e90d14ad28e8c1b698f9.png", frames: 1 },
+    { id: "luci_daisy_ea5c04fc38b9d1e788a8", label: "luci_daisy_ea5c04fc38b9d1e788a8", src: "assets/stickers/luci-daisy/luci_daisy_ea5c04fc38b9d1e788a8.png", frames: 1 },
+    { id: "luci_daisy_f9221b8227c7ce9997d6", label: "luci_daisy_f9221b8227c7ce9997d6", src: "assets/stickers/luci-daisy/luci_daisy_f9221b8227c7ce9997d6.png", frames: 1 },
+  ] },
+  { id: "meo-meo-meo", label: "M\u00e8o M\u00e8o M\u00e8o", stickers: [
+    { id: "meo_meo_meo_02a304fe38bbd1e588aa", label: "meo_meo_meo_02a304fe38bbd1e588aa", src: "assets/stickers/meo-meo-meo/meo_meo_meo_02a304fe38bbd1e588aa.png", frames: 1 },
+    { id: "meo_meo_meo_0412f74fcb0a22547b1b", label: "meo_meo_meo_0412f74fcb0a22547b1b", src: "assets/stickers/meo-meo-meo/meo_meo_meo_0412f74fcb0a22547b1b.png", frames: 1 },
+    { id: "meo_meo_meo_0ba202ff3ebad7e48eab", label: "meo_meo_meo_0ba202ff3ebad7e48eab", src: "assets/stickers/meo-meo-meo/meo_meo_meo_0ba202ff3ebad7e48eab.png", frames: 1 },
+    { id: "meo_meo_meo_1", label: "meo_meo_meo_1", src: "assets/stickers/meo-meo-meo/meo_meo_meo_1.png", frames: 1 },
+    { id: "meo_meo_meo_10f31cae20ebc9b590fa", label: "meo_meo_meo_10f31cae20ebc9b590fa", src: "assets/stickers/meo-meo-meo/meo_meo_meo_10f31cae20ebc9b590fa.png", frames: 1 },
+    { id: "meo_meo_meo_2a80dedde2980bc65289", label: "meo_meo_meo_2a80dedde2980bc65289", src: "assets/stickers/meo-meo-meo/meo_meo_meo_2a80dedde2980bc65289.png", frames: 1 },
+    { id: "meo_meo_meo_3ae639bb05feeca0b5ef", label: "meo_meo_meo_3ae639bb05feeca0b5ef", src: "assets/stickers/meo-meo-meo/meo_meo_meo_3ae639bb05feeca0b5ef.png", frames: 1 },
+    { id: "meo_meo_meo_3e57c80af44f1d11445e", label: "meo_meo_meo_3e57c80af44f1d11445e", src: "assets/stickers/meo-meo-meo/meo_meo_meo_3e57c80af44f1d11445e.png", frames: 1 },
+    { id: "meo_meo_meo_3f3a31670d22e47cbd33", label: "meo_meo_meo_3f3a31670d22e47cbd33", src: "assets/stickers/meo-meo-meo/meo_meo_meo_3f3a31670d22e47cbd33.png", frames: 1 },
+    { id: "meo_meo_meo_4d16bd4b810e6850311f", label: "meo_meo_meo_4d16bd4b810e6850311f", src: "assets/stickers/meo-meo-meo/meo_meo_meo_4d16bd4b810e6850311f.png", frames: 1 },
+    { id: "meo_meo_meo_5046aa1b965e7f00264f", label: "meo_meo_meo_5046aa1b965e7f00264f", src: "assets/stickers/meo-meo-meo/meo_meo_meo_5046aa1b965e7f00264f.png", frames: 1 },
+    { id: "meo_meo_meo_51045c59601c8942d00d", label: "meo_meo_meo_51045c59601c8942d00d", src: "assets/stickers/meo-meo-meo/meo_meo_meo_51045c59601c8942d00d.png", frames: 1 },
+    { id: "meo_meo_meo_533c586164248d7ad435", label: "meo_meo_meo_533c586164248d7ad435", src: "assets/stickers/meo-meo-meo/meo_meo_meo_533c586164248d7ad435.png", frames: 1 },
+    { id: "meo_meo_meo_5a3f5b6267278e79d736", label: "meo_meo_meo_5a3f5b6267278e79d736", src: "assets/stickers/meo-meo-meo/meo_meo_meo_5a3f5b6267278e79d736.png", frames: 1 },
+    { id: "meo_meo_meo_66ca9d97a1d2488c11c3", label: "meo_meo_meo_66ca9d97a1d2488c11c3", src: "assets/stickers/meo-meo-meo/meo_meo_meo_66ca9d97a1d2488c11c3.png", frames: 1 },
+    { id: "meo_meo_meo_8a1a73474f02a65cff13", label: "meo_meo_meo_8a1a73474f02a65cff13", src: "assets/stickers/meo-meo-meo/meo_meo_meo_8a1a73474f02a65cff13.png", frames: 1 },
+    { id: "meo_meo_meo_9270952da96840361979", label: "meo_meo_meo_9270952da96840361979", src: "assets/stickers/meo-meo-meo/meo_meo_meo_9270952da96840361979.png", frames: 1 },
+    { id: "meo_meo_meo_9703975eab1b42451b0a", label: "meo_meo_meo_9703975eab1b42451b0a", src: "assets/stickers/meo-meo-meo/meo_meo_meo_9703975eab1b42451b0a.png", frames: 1 },
+    { id: "meo_meo_meo_9f8c6dd15194b8cae185", label: "meo_meo_meo_9f8c6dd15194b8cae185", src: "assets/stickers/meo-meo-meo/meo_meo_meo_9f8c6dd15194b8cae185.png", frames: 1 },
+    { id: "meo_meo_meo_b2e34abe76fb9fa5c6ea", label: "meo_meo_meo_b2e34abe76fb9fa5c6ea", src: "assets/stickers/meo-meo-meo/meo_meo_meo_b2e34abe76fb9fa5c6ea.png", frames: 1 },
+    { id: "meo_meo_meo_b37546287a6d9333ca7c", label: "meo_meo_meo_b37546287a6d9333ca7c", src: "assets/stickers/meo-meo-meo/meo_meo_meo_b37546287a6d9333ca7c.png", frames: 1 },
+    { id: "meo_meo_meo_bce9b9b485f16caf35e0", label: "meo_meo_meo_bce9b9b485f16caf35e0", src: "assets/stickers/meo-meo-meo/meo_meo_meo_bce9b9b485f16caf35e0.png", frames: 1 },
+    { id: "meo_meo_meo_c3f934a408e1e1bfb8f0", label: "meo_meo_meo_c3f934a408e1e1bfb8f0", src: "assets/stickers/meo-meo-meo/meo_meo_meo_c3f934a408e1e1bfb8f0.png", frames: 1 },
+    { id: "meo_meo_meo_cfd53e8802cdeb93b2dc", label: "meo_meo_meo_cfd53e8802cdeb93b2dc", src: "assets/stickers/meo-meo-meo/meo_meo_meo_cfd53e8802cdeb93b2dc.png", frames: 1 },
+    { id: "meo_meo_meo_d977dd2ae16f0831517e", label: "meo_meo_meo_d977dd2ae16f0831517e", src: "assets/stickers/meo-meo-meo/meo_meo_meo_d977dd2ae16f0831517e.png", frames: 1 },
+    { id: "meo_meo_meo_dcf5d3a8efed06b35ffc", label: "meo_meo_meo_dcf5d3a8efed06b35ffc", src: "assets/stickers/meo-meo-meo/meo_meo_meo_dcf5d3a8efed06b35ffc.png", frames: 1 },
+    { id: "meo_meo_meo_dfd6d78bebce02905bdf", label: "meo_meo_meo_dfd6d78bebce02905bdf", src: "assets/stickers/meo-meo-meo/meo_meo_meo_dfd6d78bebce02905bdf.png", frames: 1 },
+    { id: "meo_meo_meo_eb49e914d5513c0f6540", label: "meo_meo_meo_eb49e914d5513c0f6540", src: "assets/stickers/meo-meo-meo/meo_meo_meo_eb49e914d5513c0f6540.png", frames: 1 },
+    { id: "meo_meo_meo_fccff692cad723897ac6", label: "meo_meo_meo_fccff692cad723897ac6", src: "assets/stickers/meo-meo-meo/meo_meo_meo_fccff692cad723897ac6.png", frames: 1 },
+  ] },
+  { id: "mimi-neko", label: "Mimi Neko", stickers: [
+    { id: "mimi_neko_32047", label: "mimi_neko_32047", src: "assets/stickers/mimi-neko/mimi_neko_32047.png", frames: 24 },
+    { id: "mimi_neko_32048", label: "mimi_neko_32048", src: "assets/stickers/mimi-neko/mimi_neko_32048.png", frames: 20 },
+    { id: "mimi_neko_32049", label: "mimi_neko_32049", src: "assets/stickers/mimi-neko/mimi_neko_32049.png", frames: 24 },
+    { id: "mimi_neko_32050", label: "mimi_neko_32050", src: "assets/stickers/mimi-neko/mimi_neko_32050.png", frames: 24 },
+    { id: "mimi_neko_32051", label: "mimi_neko_32051", src: "assets/stickers/mimi-neko/mimi_neko_32051.png", frames: 12 },
+    { id: "mimi_neko_32052", label: "mimi_neko_32052", src: "assets/stickers/mimi-neko/mimi_neko_32052.png", frames: 23 },
+    { id: "mimi_neko_32053", label: "mimi_neko_32053", src: "assets/stickers/mimi-neko/mimi_neko_32053.png", frames: 24 },
+    { id: "mimi_neko_32054", label: "mimi_neko_32054", src: "assets/stickers/mimi-neko/mimi_neko_32054.png", frames: 23 },
+    { id: "mimi_neko_32055", label: "mimi_neko_32055", src: "assets/stickers/mimi-neko/mimi_neko_32055.png", frames: 24 },
+    { id: "mimi_neko_32056", label: "mimi_neko_32056", src: "assets/stickers/mimi-neko/mimi_neko_32056.png", frames: 23 },
+    { id: "mimi_neko_32057", label: "mimi_neko_32057", src: "assets/stickers/mimi-neko/mimi_neko_32057.png", frames: 24 },
+    { id: "mimi_neko_32058", label: "mimi_neko_32058", src: "assets/stickers/mimi-neko/mimi_neko_32058.png", frames: 24 },
+    { id: "mimi_neko_32059", label: "mimi_neko_32059", src: "assets/stickers/mimi-neko/mimi_neko_32059.png", frames: 8 },
+    { id: "mimi_neko_32060", label: "mimi_neko_32060", src: "assets/stickers/mimi-neko/mimi_neko_32060.png", frames: 23 },
+    { id: "mimi_neko_32061", label: "mimi_neko_32061", src: "assets/stickers/mimi-neko/mimi_neko_32061.png", frames: 24 },
+    { id: "mimi_neko_32062", label: "mimi_neko_32062", src: "assets/stickers/mimi-neko/mimi_neko_32062.png", frames: 24 },
+    { id: "mimi_neko_32063", label: "mimi_neko_32063", src: "assets/stickers/mimi-neko/mimi_neko_32063.png", frames: 24 },
+    { id: "mimi_neko_32064", label: "mimi_neko_32064", src: "assets/stickers/mimi-neko/mimi_neko_32064.png", frames: 24 },
+    { id: "mimi_neko_32065", label: "mimi_neko_32065", src: "assets/stickers/mimi-neko/mimi_neko_32065.png", frames: 24 },
+    { id: "mimi_neko_32066", label: "mimi_neko_32066", src: "assets/stickers/mimi-neko/mimi_neko_32066.png", frames: 9 },
+    { id: "mimi_neko_32067", label: "mimi_neko_32067", src: "assets/stickers/mimi-neko/mimi_neko_32067.png", frames: 20 },
+    { id: "mimi_neko_32068", label: "mimi_neko_32068", src: "assets/stickers/mimi-neko/mimi_neko_32068.png", frames: 12 },
+    { id: "mimi_neko_32069", label: "mimi_neko_32069", src: "assets/stickers/mimi-neko/mimi_neko_32069.png", frames: 24 },
+    { id: "mimi_neko_32070", label: "mimi_neko_32070", src: "assets/stickers/mimi-neko/mimi_neko_32070.png", frames: 18 },
+  ] },
+  { id: "mimi-neko-5", label: "Mimi Neko 5", stickers: [
+    { id: "mimi_neko_5_47740", label: "mimi_neko_5_47740", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47740.png", frames: 24 },
+    { id: "mimi_neko_5_47741", label: "mimi_neko_5_47741", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47741.png", frames: 24 },
+    { id: "mimi_neko_5_47742", label: "mimi_neko_5_47742", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47742.png", frames: 24 },
+    { id: "mimi_neko_5_47743", label: "mimi_neko_5_47743", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47743.png", frames: 24 },
+    { id: "mimi_neko_5_47744", label: "mimi_neko_5_47744", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47744.png", frames: 18 },
+    { id: "mimi_neko_5_47745", label: "mimi_neko_5_47745", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47745.png", frames: 24 },
+    { id: "mimi_neko_5_47746", label: "mimi_neko_5_47746", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47746.png", frames: 24 },
+    { id: "mimi_neko_5_47747", label: "mimi_neko_5_47747", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47747.png", frames: 18 },
+    { id: "mimi_neko_5_47748", label: "mimi_neko_5_47748", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47748.png", frames: 24 },
+    { id: "mimi_neko_5_47749", label: "mimi_neko_5_47749", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47749.png", frames: 24 },
+    { id: "mimi_neko_5_47750", label: "mimi_neko_5_47750", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47750.png", frames: 18 },
+    { id: "mimi_neko_5_47751", label: "mimi_neko_5_47751", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47751.png", frames: 24 },
+    { id: "mimi_neko_5_47752", label: "mimi_neko_5_47752", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47752.png", frames: 24 },
+    { id: "mimi_neko_5_47753", label: "mimi_neko_5_47753", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47753.png", frames: 18 },
+    { id: "mimi_neko_5_47754", label: "mimi_neko_5_47754", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47754.png", frames: 24 },
+    { id: "mimi_neko_5_47755", label: "mimi_neko_5_47755", src: "assets/stickers/mimi-neko-5/mimi_neko_5_47755.png", frames: 24 },
+  ] },
+  { id: "mimi-neko-6", label: "Mimi Neko 6", stickers: [
+    { id: "mimi_neko_6_49496", label: "mimi_neko_6_49496", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49496.png", frames: 25 },
+    { id: "mimi_neko_6_49497", label: "mimi_neko_6_49497", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49497.png", frames: 24 },
+    { id: "mimi_neko_6_49498", label: "mimi_neko_6_49498", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49498.png", frames: 24 },
+    { id: "mimi_neko_6_49499", label: "mimi_neko_6_49499", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49499.png", frames: 20 },
+    { id: "mimi_neko_6_49500", label: "mimi_neko_6_49500", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49500.png", frames: 24 },
+    { id: "mimi_neko_6_49501", label: "mimi_neko_6_49501", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49501.png", frames: 16 },
+    { id: "mimi_neko_6_49502", label: "mimi_neko_6_49502", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49502.png", frames: 24 },
+    { id: "mimi_neko_6_49503", label: "mimi_neko_6_49503", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49503.png", frames: 25 },
+    { id: "mimi_neko_6_49504", label: "mimi_neko_6_49504", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49504.png", frames: 21 },
+    { id: "mimi_neko_6_49505", label: "mimi_neko_6_49505", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49505.png", frames: 24 },
+    { id: "mimi_neko_6_49506", label: "mimi_neko_6_49506", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49506.png", frames: 24 },
+    { id: "mimi_neko_6_49507", label: "mimi_neko_6_49507", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49507.png", frames: 33 },
+    { id: "mimi_neko_6_49508", label: "mimi_neko_6_49508", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49508.png", frames: 25 },
+    { id: "mimi_neko_6_49509", label: "mimi_neko_6_49509", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49509.png", frames: 24 },
+    { id: "mimi_neko_6_49510", label: "mimi_neko_6_49510", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49510.png", frames: 25 },
+    { id: "mimi_neko_6_49511", label: "mimi_neko_6_49511", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49511.png", frames: 22 },
+    { id: "mimi_neko_6_49512", label: "mimi_neko_6_49512", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49512.png", frames: 24 },
+    { id: "mimi_neko_6_49513", label: "mimi_neko_6_49513", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49513.png", frames: 16 },
+    { id: "mimi_neko_6_49514", label: "mimi_neko_6_49514", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49514.png", frames: 24 },
+    { id: "mimi_neko_6_49515", label: "mimi_neko_6_49515", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49515.png", frames: 20 },
+    { id: "mimi_neko_6_49516", label: "mimi_neko_6_49516", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49516.png", frames: 24 },
+    { id: "mimi_neko_6_49517", label: "mimi_neko_6_49517", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49517.png", frames: 20 },
+    { id: "mimi_neko_6_49518", label: "mimi_neko_6_49518", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49518.png", frames: 24 },
+    { id: "mimi_neko_6_49519", label: "mimi_neko_6_49519", src: "assets/stickers/mimi-neko-6/mimi_neko_6_49519.png", frames: 25 },
+  ] },
+  { id: "mimi-neko-couple", label: "Mimi & Neko Couple", stickers: [
+    { id: "mimi_neko_couple_46320", label: "mimi_neko_couple_46320", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46320.png", frames: 15 },
+    { id: "mimi_neko_couple_46321", label: "mimi_neko_couple_46321", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46321.png", frames: 11 },
+    { id: "mimi_neko_couple_46322", label: "mimi_neko_couple_46322", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46322.png", frames: 4 },
+    { id: "mimi_neko_couple_46323", label: "mimi_neko_couple_46323", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46323.png", frames: 24 },
+    { id: "mimi_neko_couple_46324", label: "mimi_neko_couple_46324", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46324.png", frames: 15 },
+    { id: "mimi_neko_couple_46325", label: "mimi_neko_couple_46325", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46325.png", frames: 18 },
+    { id: "mimi_neko_couple_46326", label: "mimi_neko_couple_46326", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46326.png", frames: 4 },
+    { id: "mimi_neko_couple_46327", label: "mimi_neko_couple_46327", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46327.png", frames: 6 },
+    { id: "mimi_neko_couple_46328", label: "mimi_neko_couple_46328", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46328.png", frames: 20 },
+    { id: "mimi_neko_couple_46329", label: "mimi_neko_couple_46329", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46329.png", frames: 17 },
+    { id: "mimi_neko_couple_46330", label: "mimi_neko_couple_46330", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46330.png", frames: 19 },
+    { id: "mimi_neko_couple_46331", label: "mimi_neko_couple_46331", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46331.png", frames: 20 },
+    { id: "mimi_neko_couple_46332", label: "mimi_neko_couple_46332", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46332.png", frames: 20 },
+    { id: "mimi_neko_couple_46333", label: "mimi_neko_couple_46333", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46333.png", frames: 24 },
+    { id: "mimi_neko_couple_46334", label: "mimi_neko_couple_46334", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46334.png", frames: 15 },
+    { id: "mimi_neko_couple_46335", label: "mimi_neko_couple_46335", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46335.png", frames: 24 },
+    { id: "mimi_neko_couple_46336", label: "mimi_neko_couple_46336", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46336.png", frames: 12 },
+    { id: "mimi_neko_couple_46337", label: "mimi_neko_couple_46337", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46337.png", frames: 22 },
+    { id: "mimi_neko_couple_46338", label: "mimi_neko_couple_46338", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46338.png", frames: 15 },
+    { id: "mimi_neko_couple_46339", label: "mimi_neko_couple_46339", src: "assets/stickers/mimi-neko-couple/mimi_neko_couple_46339.png", frames: 10 },
+  ] },
+  { id: "pikalong", label: "Pikalong", stickers: [
+    { id: "pikalong_27446", label: "pikalong_27446", src: "assets/stickers/pikalong/pikalong_27446.png", frames: 14 },
+    { id: "pikalong_27447", label: "pikalong_27447", src: "assets/stickers/pikalong/pikalong_27447.png", frames: 4 },
+    { id: "pikalong_27448", label: "pikalong_27448", src: "assets/stickers/pikalong/pikalong_27448.png", frames: 6 },
+    { id: "pikalong_27449", label: "pikalong_27449", src: "assets/stickers/pikalong/pikalong_27449.png", frames: 4 },
+    { id: "pikalong_27450", label: "pikalong_27450", src: "assets/stickers/pikalong/pikalong_27450.png", frames: 9 },
+    { id: "pikalong_27451", label: "pikalong_27451", src: "assets/stickers/pikalong/pikalong_27451.png", frames: 4 },
+    { id: "pikalong_27452", label: "pikalong_27452", src: "assets/stickers/pikalong/pikalong_27452.png", frames: 4 },
+    { id: "pikalong_27453", label: "pikalong_27453", src: "assets/stickers/pikalong/pikalong_27453.png", frames: 6 },
+    { id: "pikalong_27454", label: "pikalong_27454", src: "assets/stickers/pikalong/pikalong_27454.png", frames: 5 },
+    { id: "pikalong_27455", label: "pikalong_27455", src: "assets/stickers/pikalong/pikalong_27455.png", frames: 9 },
+    { id: "pikalong_27456", label: "pikalong_27456", src: "assets/stickers/pikalong/pikalong_27456.png", frames: 15 },
+    { id: "pikalong_27457", label: "pikalong_27457", src: "assets/stickers/pikalong/pikalong_27457.png", frames: 8 },
+    { id: "pikalong_27458", label: "pikalong_27458", src: "assets/stickers/pikalong/pikalong_27458.png", frames: 11 },
+    { id: "pikalong_27459", label: "pikalong_27459", src: "assets/stickers/pikalong/pikalong_27459.png", frames: 12 },
+    { id: "pikalong_27460", label: "pikalong_27460", src: "assets/stickers/pikalong/pikalong_27460.png", frames: 8 },
+  ] },
+  { id: "piyomaru", label: "Piyomaru", stickers: [
+    { id: "piyomaru_0f26c98df5c81c9645d9", label: "piyomaru_0f26c98df5c81c9645d9", src: "assets/stickers/piyomaru/piyomaru_0f26c98df5c81c9645d9.png", frames: 1 },
+    { id: "piyomaru_2d6ce2c7de8237dc6e93", label: "piyomaru_2d6ce2c7de8237dc6e93", src: "assets/stickers/piyomaru/piyomaru_2d6ce2c7de8237dc6e93.png", frames: 1 },
+    { id: "piyomaru_2e06f7adcbe822b67bf9", label: "piyomaru_2e06f7adcbe822b67bf9", src: "assets/stickers/piyomaru/piyomaru_2e06f7adcbe822b67bf9.png", frames: 1 },
+    { id: "piyomaru_2fa6ed0dd14838166159", label: "piyomaru_2fa6ed0dd14838166159", src: "assets/stickers/piyomaru/piyomaru_2fa6ed0dd14838166159.png", frames: 1 },
+    { id: "piyomaru_4894863fba7a53240a6b", label: "piyomaru_4894863fba7a53240a6b", src: "assets/stickers/piyomaru/piyomaru_4894863fba7a53240a6b.png", frames: 1 },
+    { id: "piyomaru_4b128cb9b0fc59a200ed", label: "piyomaru_4b128cb9b0fc59a200ed", src: "assets/stickers/piyomaru/piyomaru_4b128cb9b0fc59a200ed.png", frames: 1 },
+    { id: "piyomaru_5f609acba68e4fd0169f", label: "piyomaru_5f609acba68e4fd0169f", src: "assets/stickers/piyomaru/piyomaru_5f609acba68e4fd0169f.png", frames: 1 },
+    { id: "piyomaru_6fffa4549811714f2800", label: "piyomaru_6fffa4549811714f2800", src: "assets/stickers/piyomaru/piyomaru_6fffa4549811714f2800.png", frames: 1 },
+    { id: "piyomaru_7feab7418b04625a3b15", label: "piyomaru_7feab7418b04625a3b15", src: "assets/stickers/piyomaru/piyomaru_7feab7418b04625a3b15.png", frames: 1 },
+    { id: "piyomaru_87204d8b71ce9890c1df", label: "piyomaru_87204d8b71ce9890c1df", src: "assets/stickers/piyomaru/piyomaru_87204d8b71ce9890c1df.png", frames: 1 },
+    { id: "piyomaru_9c4855e369a680f8d9b7", label: "piyomaru_9c4855e369a680f8d9b7", src: "assets/stickers/piyomaru/piyomaru_9c4855e369a680f8d9b7.png", frames: 1 },
+    { id: "piyomaru_a0b7611c5d59b407ed48", label: "piyomaru_a0b7611c5d59b407ed48", src: "assets/stickers/piyomaru/piyomaru_a0b7611c5d59b407ed48.png", frames: 1 },
+    { id: "piyomaru_a62c62875ec2b79ceed3", label: "piyomaru_a62c62875ec2b79ceed3", src: "assets/stickers/piyomaru/piyomaru_a62c62875ec2b79ceed3.png", frames: 1 },
+    { id: "piyomaru_b5b66a1d5658bf06e649", label: "piyomaru_b5b66a1d5658bf06e649", src: "assets/stickers/piyomaru/piyomaru_b5b66a1d5658bf06e649.png", frames: 1 },
+    { id: "piyomaru_b90667ad5be8b2b6ebf9", label: "piyomaru_b90667ad5be8b2b6ebf9", src: "assets/stickers/piyomaru/piyomaru_b90667ad5be8b2b6ebf9.png", frames: 1 },
+    { id: "piyomaru_c0af03043f41d61f8f50", label: "piyomaru_c0af03043f41d61f8f50", src: "assets/stickers/piyomaru/piyomaru_c0af03043f41d61f8f50.png", frames: 1 },
+    { id: "piyomaru_cb0217a92becc2b29bfd", label: "piyomaru_cb0217a92becc2b29bfd", src: "assets/stickers/piyomaru/piyomaru_cb0217a92becc2b29bfd.png", frames: 1 },
+    { id: "piyomaru_cc3a149128d4c18a98c5", label: "piyomaru_cc3a149128d4c18a98c5", src: "assets/stickers/piyomaru/piyomaru_cc3a149128d4c18a98c5.png", frames: 1 },
+    { id: "piyomaru_d25712fc2eb9c7e79ea8", label: "piyomaru_d25712fc2eb9c7e79ea8", src: "assets/stickers/piyomaru/piyomaru_d25712fc2eb9c7e79ea8.png", frames: 1 },
+    { id: "piyomaru_e428398305c6ec98b5d7", label: "piyomaru_e428398305c6ec98b5d7", src: "assets/stickers/piyomaru/piyomaru_e428398305c6ec98b5d7.png", frames: 1 },
+  ] },
+  { id: "piyomaru-2", label: "Piyomaru 2", stickers: [
+    { id: "piyomaru_2_21231", label: "piyomaru_2_21231", src: "assets/stickers/piyomaru-2/piyomaru_2_21231.png", frames: 4 },
+    { id: "piyomaru_2_21232", label: "piyomaru_2_21232", src: "assets/stickers/piyomaru-2/piyomaru_2_21232.png", frames: 4 },
+    { id: "piyomaru_2_21233", label: "piyomaru_2_21233", src: "assets/stickers/piyomaru-2/piyomaru_2_21233.png", frames: 4 },
+    { id: "piyomaru_2_21234", label: "piyomaru_2_21234", src: "assets/stickers/piyomaru-2/piyomaru_2_21234.png", frames: 4 },
+    { id: "piyomaru_2_21235", label: "piyomaru_2_21235", src: "assets/stickers/piyomaru-2/piyomaru_2_21235.png", frames: 4 },
+    { id: "piyomaru_2_21236", label: "piyomaru_2_21236", src: "assets/stickers/piyomaru-2/piyomaru_2_21236.png", frames: 4 },
+    { id: "piyomaru_2_21237", label: "piyomaru_2_21237", src: "assets/stickers/piyomaru-2/piyomaru_2_21237.png", frames: 4 },
+    { id: "piyomaru_2_21238", label: "piyomaru_2_21238", src: "assets/stickers/piyomaru-2/piyomaru_2_21238.png", frames: 4 },
+    { id: "piyomaru_2_21239", label: "piyomaru_2_21239", src: "assets/stickers/piyomaru-2/piyomaru_2_21239.png", frames: 4 },
+    { id: "piyomaru_2_21240", label: "piyomaru_2_21240", src: "assets/stickers/piyomaru-2/piyomaru_2_21240.png", frames: 4 },
+    { id: "piyomaru_2_21241", label: "piyomaru_2_21241", src: "assets/stickers/piyomaru-2/piyomaru_2_21241.png", frames: 4 },
+    { id: "piyomaru_2_21242", label: "piyomaru_2_21242", src: "assets/stickers/piyomaru-2/piyomaru_2_21242.png", frames: 4 },
+    { id: "piyomaru_2_21243", label: "piyomaru_2_21243", src: "assets/stickers/piyomaru-2/piyomaru_2_21243.png", frames: 4 },
+    { id: "piyomaru_2_21244", label: "piyomaru_2_21244", src: "assets/stickers/piyomaru-2/piyomaru_2_21244.png", frames: 4 },
+    { id: "piyomaru_2_21245", label: "piyomaru_2_21245", src: "assets/stickers/piyomaru-2/piyomaru_2_21245.png", frames: 4 },
+    { id: "piyomaru_2_21246", label: "piyomaru_2_21246", src: "assets/stickers/piyomaru-2/piyomaru_2_21246.png", frames: 4 },
+    { id: "piyomaru_2_21247", label: "piyomaru_2_21247", src: "assets/stickers/piyomaru-2/piyomaru_2_21247.png", frames: 4 },
+    { id: "piyomaru_2_21248", label: "piyomaru_2_21248", src: "assets/stickers/piyomaru-2/piyomaru_2_21248.png", frames: 4 },
+    { id: "piyomaru_2_21249", label: "piyomaru_2_21249", src: "assets/stickers/piyomaru-2/piyomaru_2_21249.png", frames: 4 },
+    { id: "piyomaru_2_21250", label: "piyomaru_2_21250", src: "assets/stickers/piyomaru-2/piyomaru_2_21250.png", frames: 4 },
+    { id: "piyomaru_2_21251", label: "piyomaru_2_21251", src: "assets/stickers/piyomaru-2/piyomaru_2_21251.png", frames: 4 },
+    { id: "piyomaru_2_21252", label: "piyomaru_2_21252", src: "assets/stickers/piyomaru-2/piyomaru_2_21252.png", frames: 4 },
+    { id: "piyomaru_2_21253", label: "piyomaru_2_21253", src: "assets/stickers/piyomaru-2/piyomaru_2_21253.png", frames: 4 },
+    { id: "piyomaru_2_21254", label: "piyomaru_2_21254", src: "assets/stickers/piyomaru-2/piyomaru_2_21254.png", frames: 4 },
+  ] },
+  { id: "quynh-aka-2", label: "Qu\u1ef3nh Aka 2", stickers: [
+    { id: "quynh_aka_2_21271", label: "quynh_aka_2_21271", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21271.png", frames: 1 },
+    { id: "quynh_aka_2_21272", label: "quynh_aka_2_21272", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21272.png", frames: 1 },
+    { id: "quynh_aka_2_21273", label: "quynh_aka_2_21273", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21273.png", frames: 1 },
+    { id: "quynh_aka_2_21274", label: "quynh_aka_2_21274", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21274.png", frames: 1 },
+    { id: "quynh_aka_2_21275", label: "quynh_aka_2_21275", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21275.png", frames: 1 },
+    { id: "quynh_aka_2_21276", label: "quynh_aka_2_21276", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21276.png", frames: 1 },
+    { id: "quynh_aka_2_21277", label: "quynh_aka_2_21277", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21277.png", frames: 1 },
+    { id: "quynh_aka_2_21278", label: "quynh_aka_2_21278", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21278.png", frames: 1 },
+    { id: "quynh_aka_2_21279", label: "quynh_aka_2_21279", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21279.png", frames: 1 },
+    { id: "quynh_aka_2_21280", label: "quynh_aka_2_21280", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21280.png", frames: 1 },
+    { id: "quynh_aka_2_21281", label: "quynh_aka_2_21281", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21281.png", frames: 1 },
+    { id: "quynh_aka_2_21282", label: "quynh_aka_2_21282", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21282.png", frames: 1 },
+    { id: "quynh_aka_2_21283", label: "quynh_aka_2_21283", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21283.png", frames: 1 },
+    { id: "quynh_aka_2_21284", label: "quynh_aka_2_21284", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21284.png", frames: 1 },
+    { id: "quynh_aka_2_21285", label: "quynh_aka_2_21285", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21285.png", frames: 1 },
+    { id: "quynh_aka_2_21286", label: "quynh_aka_2_21286", src: "assets/stickers/quynh-aka-2/quynh_aka_2_21286.png", frames: 1 },
+  ] },
+  { id: "tieu-yeu-nam", label: "Ti\u1ec3u Y\u00eau Nam", stickers: [
+    { id: "tieu_yeu_nam_472", label: "tieu_yeu_nam_472", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_472.png", frames: 3 },
+    { id: "tieu_yeu_nam_473", label: "tieu_yeu_nam_473", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_473.png", frames: 4 },
+    { id: "tieu_yeu_nam_474", label: "tieu_yeu_nam_474", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_474.png", frames: 4 },
+    { id: "tieu_yeu_nam_475", label: "tieu_yeu_nam_475", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_475.png", frames: 4 },
+    { id: "tieu_yeu_nam_476", label: "tieu_yeu_nam_476", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_476.png", frames: 2 },
+    { id: "tieu_yeu_nam_478", label: "tieu_yeu_nam_478", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_478.png", frames: 4 },
+    { id: "tieu_yeu_nam_479", label: "tieu_yeu_nam_479", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_479.png", frames: 4 },
+    { id: "tieu_yeu_nam_480", label: "tieu_yeu_nam_480", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_480.png", frames: 3 },
+    { id: "tieu_yeu_nam_481", label: "tieu_yeu_nam_481", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_481.png", frames: 2 },
+    { id: "tieu_yeu_nam_482", label: "tieu_yeu_nam_482", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_482.png", frames: 2 },
+    { id: "tieu_yeu_nam_483", label: "tieu_yeu_nam_483", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_483.png", frames: 2 },
+    { id: "tieu_yeu_nam_485", label: "tieu_yeu_nam_485", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_485.png", frames: 4 },
+    { id: "tieu_yeu_nam_486", label: "tieu_yeu_nam_486", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_486.png", frames: 2 },
+    { id: "tieu_yeu_nam_487", label: "tieu_yeu_nam_487", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_487.png", frames: 4 },
+    { id: "tieu_yeu_nam_488", label: "tieu_yeu_nam_488", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_488.png", frames: 4 },
+    { id: "tieu_yeu_nam_489", label: "tieu_yeu_nam_489", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_489.png", frames: 3 },
+    { id: "tieu_yeu_nam_490", label: "tieu_yeu_nam_490", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_490.png", frames: 4 },
+    { id: "tieu_yeu_nam_491", label: "tieu_yeu_nam_491", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_491.png", frames: 4 },
+    { id: "tieu_yeu_nam_492", label: "tieu_yeu_nam_492", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_492.png", frames: 2 },
+    { id: "tieu_yeu_nam_493", label: "tieu_yeu_nam_493", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_493.png", frames: 4 },
+    { id: "tieu_yeu_nam_494", label: "tieu_yeu_nam_494", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_494.png", frames: 4 },
+    { id: "tieu_yeu_nam_495", label: "tieu_yeu_nam_495", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_495.png", frames: 3 },
+    { id: "tieu_yeu_nam_496", label: "tieu_yeu_nam_496", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_496.png", frames: 3 },
+    { id: "tieu_yeu_nam_497", label: "tieu_yeu_nam_497", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_497.png", frames: 4 },
+    { id: "tieu_yeu_nam_498", label: "tieu_yeu_nam_498", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_498.png", frames: 4 },
+    { id: "tieu_yeu_nam_499", label: "tieu_yeu_nam_499", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_499.png", frames: 2 },
+    { id: "tieu_yeu_nam_500", label: "tieu_yeu_nam_500", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_500.png", frames: 4 },
+    { id: "tieu_yeu_nam_501", label: "tieu_yeu_nam_501", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_501.png", frames: 2 },
+    { id: "tieu_yeu_nam_502", label: "tieu_yeu_nam_502", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_502.png", frames: 5 },
+    { id: "tieu_yeu_nam_503", label: "tieu_yeu_nam_503", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_503.png", frames: 4 },
+    { id: "tieu_yeu_nam_504", label: "tieu_yeu_nam_504", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_504.png", frames: 4 },
+    { id: "tieu_yeu_nam_525", label: "tieu_yeu_nam_525", src: "assets/stickers/tieu-yeu-nam/tieu_yeu_nam_525.png", frames: 2 },
+  ] },
+  { id: "tieu-yeu-nu", label: "Ti\u1ec3u Y\u00eau N\u1eef", stickers: [
+    { id: "tieu_yeu_nu_505", label: "tieu_yeu_nu_505", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_505.png", frames: 3 },
+    { id: "tieu_yeu_nu_506", label: "tieu_yeu_nu_506", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_506.png", frames: 4 },
+    { id: "tieu_yeu_nu_507", label: "tieu_yeu_nu_507", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_507.png", frames: 3 },
+    { id: "tieu_yeu_nu_508", label: "tieu_yeu_nu_508", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_508.png", frames: 4 },
+    { id: "tieu_yeu_nu_509", label: "tieu_yeu_nu_509", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_509.png", frames: 3 },
+    { id: "tieu_yeu_nu_511", label: "tieu_yeu_nu_511", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_511.png", frames: 2 },
+    { id: "tieu_yeu_nu_512", label: "tieu_yeu_nu_512", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_512.png", frames: 2 },
+    { id: "tieu_yeu_nu_513", label: "tieu_yeu_nu_513", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_513.png", frames: 3 },
+    { id: "tieu_yeu_nu_514", label: "tieu_yeu_nu_514", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_514.png", frames: 4 },
+    { id: "tieu_yeu_nu_515", label: "tieu_yeu_nu_515", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_515.png", frames: 4 },
+    { id: "tieu_yeu_nu_516", label: "tieu_yeu_nu_516", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_516.png", frames: 3 },
+    { id: "tieu_yeu_nu_517", label: "tieu_yeu_nu_517", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_517.png", frames: 4 },
+    { id: "tieu_yeu_nu_518", label: "tieu_yeu_nu_518", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_518.png", frames: 4 },
+    { id: "tieu_yeu_nu_519", label: "tieu_yeu_nu_519", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_519.png", frames: 3 },
+    { id: "tieu_yeu_nu_520", label: "tieu_yeu_nu_520", src: "assets/stickers/tieu-yeu-nu/tieu_yeu_nu_520.png", frames: 4 },
+  ] },
+  { id: "tonton-friends", label: "Tonton Friends", stickers: [
+    { id: "tonton_friends04f78a47b6025f5c0613", label: "tonton_friends04f78a47b6025f5c0613", src: "assets/stickers/tonton-friends/tonton_friends04f78a47b6025f5c0613.png", frames: 1 },
+    { id: "tonton_friends0ad98969b52c5c72053d", label: "tonton_friends0ad98969b52c5c72053d", src: "assets/stickers/tonton-friends/tonton_friends0ad98969b52c5c72053d.png", frames: 1 },
+    { id: "tonton_friends1", label: "tonton_friends1", src: "assets/stickers/tonton-friends/tonton_friends1.png", frames: 1 },
+    { id: "tonton_friends11c59b75a7304e6e1721", label: "tonton_friends11c59b75a7304e6e1721", src: "assets/stickers/tonton-friends/tonton_friends11c59b75a7304e6e1721.png", frames: 1 },
+    { id: "tonton_friends2479a8c9948c7dd2249d", label: "tonton_friends2479a8c9948c7dd2249d", src: "assets/stickers/tonton-friends/tonton_friends2479a8c9948c7dd2249d.png", frames: 1 },
+    { id: "tonton_friends30e1bf5183146a4a3305", label: "tonton_friends30e1bf5183146a4a3305", src: "assets/stickers/tonton-friends/tonton_friends30e1bf5183146a4a3305.png", frames: 1 },
+    { id: "tonton_friends3707bcb780f269ac30e3", label: "tonton_friends3707bcb780f269ac30e3", src: "assets/stickers/tonton-friends/tonton_friends3707bcb780f269ac30e3.png", frames: 1 },
+    { id: "tonton_friends39a94a1a765f9f01c64e", label: "tonton_friends39a94a1a765f9f01c64e", src: "assets/stickers/tonton-friends/tonton_friends39a94a1a765f9f01c64e.png", frames: 1 },
+    { id: "tonton_friends456c37df0b9ae2c4bb8b", label: "tonton_friends456c37df0b9ae2c4bb8b", src: "assets/stickers/tonton-friends/tonton_friends456c37df0b9ae2c4bb8b.png", frames: 1 },
+    { id: "tonton_friends567fd7cfeb8a02d45b9b", label: "tonton_friends567fd7cfeb8a02d45b9b", src: "assets/stickers/tonton-friends/tonton_friends567fd7cfeb8a02d45b9b.png", frames: 1 },
+    { id: "tonton_friends5f8bd23bee7e07205e6f", label: "tonton_friends5f8bd23bee7e07205e6f", src: "assets/stickers/tonton-friends/tonton_friends5f8bd23bee7e07205e6f.png", frames: 1 },
+    { id: "tonton_friends7b0ffcbfc0fa29a470eb", label: "tonton_friends7b0ffcbfc0fa29a470eb", src: "assets/stickers/tonton-friends/tonton_friends7b0ffcbfc0fa29a470eb.png", frames: 1 },
+    { id: "tonton_friends85ab071b3b5ed2008b4f", label: "tonton_friends85ab071b3b5ed2008b4f", src: "assets/stickers/tonton-friends/tonton_friends85ab071b3b5ed2008b4f.png", frames: 1 },
+    { id: "tonton_friends8b580be837addef387bc", label: "tonton_friends8b580be837addef387bc", src: "assets/stickers/tonton-friends/tonton_friends8b580be837addef387bc.png", frames: 1 },
+    { id: "tonton_friendsa9682dd8119df8c3a18c", label: "tonton_friendsa9682dd8119df8c3a18c", src: "assets/stickers/tonton-friends/tonton_friendsa9682dd8119df8c3a18c.png", frames: 1 },
+    { id: "tonton_friendsb04f2cff10baf9e4a0ab", label: "tonton_friendsb04f2cff10baf9e4a0ab", src: "assets/stickers/tonton-friends/tonton_friendsb04f2cff10baf9e4a0ab.png", frames: 1 },
+    { id: "tonton_friendscc93452379669038c977", label: "tonton_friendscc93452379669038c977", src: "assets/stickers/tonton-friends/tonton_friendscc93452379669038c977.png", frames: 1 },
+    { id: "tonton_friendscf994a29766c9f32c67d", label: "tonton_friendscf994a29766c9f32c67d", src: "assets/stickers/tonton-friends/tonton_friendscf994a29766c9f32c67d.png", frames: 1 },
+    { id: "tonton_friendsdcf35a4366068f58d617", label: "tonton_friendsdcf35a4366068f58d617", src: "assets/stickers/tonton-friends/tonton_friendsdcf35a4366068f58d617.png", frames: 1 },
+    { id: "tonton_friendse0279194add1448f1dc0", label: "tonton_friendse0279194add1448f1dc0", src: "assets/stickers/tonton-friends/tonton_friendse0279194add1448f1dc0.png", frames: 1 },
+    { id: "tonton_friendsff8277324b77a229fb66", label: "tonton_friendsff8277324b77a229fb66", src: "assets/stickers/tonton-friends/tonton_friendsff8277324b77a229fb66.png", frames: 1 },
+  ] },
+  { id: "troc-trang", label: "Tr\u1ecdc Tr\u0103ng", stickers: [
+    { id: "troc_trang_46952", label: "troc_trang_46952", src: "assets/stickers/troc-trang/troc_trang_46952.png", frames: 1 },
+    { id: "troc_trang_46953", label: "troc_trang_46953", src: "assets/stickers/troc-trang/troc_trang_46953.png", frames: 1 },
+    { id: "troc_trang_46954", label: "troc_trang_46954", src: "assets/stickers/troc-trang/troc_trang_46954.png", frames: 1 },
+    { id: "troc_trang_46955", label: "troc_trang_46955", src: "assets/stickers/troc-trang/troc_trang_46955.png", frames: 1 },
+    { id: "troc_trang_46956", label: "troc_trang_46956", src: "assets/stickers/troc-trang/troc_trang_46956.png", frames: 1 },
+    { id: "troc_trang_46957", label: "troc_trang_46957", src: "assets/stickers/troc-trang/troc_trang_46957.png", frames: 1 },
+    { id: "troc_trang_46958", label: "troc_trang_46958", src: "assets/stickers/troc-trang/troc_trang_46958.png", frames: 1 },
+    { id: "troc_trang_46959", label: "troc_trang_46959", src: "assets/stickers/troc-trang/troc_trang_46959.png", frames: 1 },
+    { id: "troc_trang_46960", label: "troc_trang_46960", src: "assets/stickers/troc-trang/troc_trang_46960.png", frames: 1 },
+    { id: "troc_trang_46961", label: "troc_trang_46961", src: "assets/stickers/troc-trang/troc_trang_46961.png", frames: 1 },
+    { id: "troc_trang_46962", label: "troc_trang_46962", src: "assets/stickers/troc-trang/troc_trang_46962.png", frames: 1 },
+    { id: "troc_trang_46963", label: "troc_trang_46963", src: "assets/stickers/troc-trang/troc_trang_46963.png", frames: 1 },
+  ] },
+  { id: "usagyuuun", label: "Usagyuuun Hay Ra D\u1ebb", stickers: [
+    { id: "usagyuuun_hay_ra_de_47145", label: "usagyuuun_hay_ra_de_47145", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47145.png", frames: 18 },
+    { id: "usagyuuun_hay_ra_de_47146", label: "usagyuuun_hay_ra_de_47146", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47146.png", frames: 18 },
+    { id: "usagyuuun_hay_ra_de_47147", label: "usagyuuun_hay_ra_de_47147", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47147.png", frames: 16 },
+    { id: "usagyuuun_hay_ra_de_47148", label: "usagyuuun_hay_ra_de_47148", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47148.png", frames: 18 },
+    { id: "usagyuuun_hay_ra_de_47149", label: "usagyuuun_hay_ra_de_47149", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47149.png", frames: 18 },
+    { id: "usagyuuun_hay_ra_de_47150", label: "usagyuuun_hay_ra_de_47150", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47150.png", frames: 18 },
+    { id: "usagyuuun_hay_ra_de_47151", label: "usagyuuun_hay_ra_de_47151", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47151.png", frames: 18 },
+    { id: "usagyuuun_hay_ra_de_47152", label: "usagyuuun_hay_ra_de_47152", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47152.png", frames: 20 },
+    { id: "usagyuuun_hay_ra_de_47153", label: "usagyuuun_hay_ra_de_47153", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47153.png", frames: 17 },
+    { id: "usagyuuun_hay_ra_de_47154", label: "usagyuuun_hay_ra_de_47154", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47154.png", frames: 18 },
+    { id: "usagyuuun_hay_ra_de_47155", label: "usagyuuun_hay_ra_de_47155", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47155.png", frames: 20 },
+    { id: "usagyuuun_hay_ra_de_47156", label: "usagyuuun_hay_ra_de_47156", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47156.png", frames: 16 },
+    { id: "usagyuuun_hay_ra_de_47157", label: "usagyuuun_hay_ra_de_47157", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47157.png", frames: 20 },
+    { id: "usagyuuun_hay_ra_de_47158", label: "usagyuuun_hay_ra_de_47158", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47158.png", frames: 18 },
+    { id: "usagyuuun_hay_ra_de_47159", label: "usagyuuun_hay_ra_de_47159", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47159.png", frames: 15 },
+    { id: "usagyuuun_hay_ra_de_47160", label: "usagyuuun_hay_ra_de_47160", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47160.png", frames: 18 },
+    { id: "usagyuuun_hay_ra_de_47161", label: "usagyuuun_hay_ra_de_47161", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47161.png", frames: 20 },
+    { id: "usagyuuun_hay_ra_de_47162", label: "usagyuuun_hay_ra_de_47162", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47162.png", frames: 20 },
+    { id: "usagyuuun_hay_ra_de_47163", label: "usagyuuun_hay_ra_de_47163", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47163.png", frames: 20 },
+    { id: "usagyuuun_hay_ra_de_47164", label: "usagyuuun_hay_ra_de_47164", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47164.png", frames: 17 },
+    { id: "usagyuuun_hay_ra_de_47165", label: "usagyuuun_hay_ra_de_47165", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47165.png", frames: 18 },
+    { id: "usagyuuun_hay_ra_de_47166", label: "usagyuuun_hay_ra_de_47166", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47166.png", frames: 18 },
+    { id: "usagyuuun_hay_ra_de_47167", label: "usagyuuun_hay_ra_de_47167", src: "assets/stickers/usagyuuun/usagyuuun_hay_ra_de_47167.png", frames: 16 },
+  ] },
+  { id: "zapy-do-tri", label: "Zapy D\u1edf Tri", stickers: [
+    { id: "zapy_do_tri_1342e32ade6f37316e7e", label: "zapy_do_tri_1342e32ade6f37316e7e", src: "assets/stickers/zapy-do-tri/zapy_do_tri_1342e32ade6f37316e7e.png", frames: 1 },
+    { id: "zapy_do_tri_1391edf9d0bc39e260ad", label: "zapy_do_tri_1391edf9d0bc39e260ad", src: "assets/stickers/zapy-do-tri/zapy_do_tri_1391edf9d0bc39e260ad.png", frames: 1 },
+    { id: "zapy_do_tri_1c66e50ed84b3115685a", label: "zapy_do_tri_1c66e50ed84b3115685a", src: "assets/stickers/zapy-do-tri/zapy_do_tri_1c66e50ed84b3115685a.png", frames: 1 },
+    { id: "zapy_do_tri_2cdad7b2eaf703a95ae6", label: "zapy_do_tri_2cdad7b2eaf703a95ae6", src: "assets/stickers/zapy-do-tri/zapy_do_tri_2cdad7b2eaf703a95ae6.png", frames: 1 },
+    { id: "zapy_do_tri_2ddcdab4e7f10eaf57e0", label: "zapy_do_tri_2ddcdab4e7f10eaf57e0", src: "assets/stickers/zapy-do-tri/zapy_do_tri_2ddcdab4e7f10eaf57e0.png", frames: 1 },
+    { id: "zapy_do_tri_5bccaaa497e17ebf27f0", label: "zapy_do_tri_5bccaaa497e17ebf27f0", src: "assets/stickers/zapy-do-tri/zapy_do_tri_5bccaaa497e17ebf27f0.png", frames: 1 },
+    { id: "zapy_do_tri_76be83d6be9357cd0e82", label: "zapy_do_tri_76be83d6be9357cd0e82", src: "assets/stickers/zapy-do-tri/zapy_do_tri_76be83d6be9357cd0e82.png", frames: 1 },
+    { id: "zapy_do_tri_a155593d64788d26d469", label: "zapy_do_tri_a155593d64788d26d469", src: "assets/stickers/zapy-do-tri/zapy_do_tri_a155593d64788d26d469.png", frames: 1 },
+    { id: "zapy_do_tri_a2fd549569d0808ed9c1", label: "zapy_do_tri_a2fd549569d0808ed9c1", src: "assets/stickers/zapy-do-tri/zapy_do_tri_a2fd549569d0808ed9c1.png", frames: 1 },
+    { id: "zapy_do_tri_b0804fe872ad9bf3c2bc", label: "zapy_do_tri_b0804fe872ad9bf3c2bc", src: "assets/stickers/zapy-do-tri/zapy_do_tri_b0804fe872ad9bf3c2bc.png", frames: 1 },
+    { id: "zapy_do_tri_e5eb11832cc6c5989cd7", label: "zapy_do_tri_e5eb11832cc6c5989cd7", src: "assets/stickers/zapy-do-tri/zapy_do_tri_e5eb11832cc6c5989cd7.png", frames: 1 },
+    { id: "zapy_do_tri_f5eb0f8332c6db9882d7", label: "zapy_do_tri_f5eb0f8332c6db9882d7", src: "assets/stickers/zapy-do-tri/zapy_do_tri_f5eb0f8332c6db9882d7.png", frames: 1 },
+  ] },
+  { id: "zapy-thanh-am", label: "Zapy Thanh \u00c2m", stickers: [
+    { id: "zapy_thanh_am_tieng_viet_0143d722ea6703395a76", label: "zapy_thanh_am_tieng_viet_0143d722ea6703395a76", src: "assets/stickers/zapy-thanh-am/zapy_thanh_am_tieng_viet_0143d722ea6703395a76.png", frames: 1 },
+    { id: "zapy_thanh_am_tieng_viet_30c5dfa4e2e10bbf52f0", label: "zapy_thanh_am_tieng_viet_30c5dfa4e2e10bbf52f0", src: "assets/stickers/zapy-thanh-am/zapy_thanh_am_tieng_viet_30c5dfa4e2e10bbf52f0.png", frames: 1 },
+    { id: "zapy_thanh_am_tieng_viet_3940d021ed64043a5d75", label: "zapy_thanh_am_tieng_viet_3940d021ed64043a5d75", src: "assets/stickers/zapy-thanh-am/zapy_thanh_am_tieng_viet_3940d021ed64043a5d75.png", frames: 1 },
+    { id: "zapy_thanh_am_tieng_viet_3d4dd32cee6907375e78", label: "zapy_thanh_am_tieng_viet_3d4dd32cee6907375e78", src: "assets/stickers/zapy-thanh-am/zapy_thanh_am_tieng_viet_3d4dd32cee6907375e78.png", frames: 1 },
+    { id: "zapy_thanh_am_tieng_viet_58d6b5b788f261ac38e3", label: "zapy_thanh_am_tieng_viet_58d6b5b788f261ac38e3", src: "assets/stickers/zapy-thanh-am/zapy_thanh_am_tieng_viet_58d6b5b788f261ac38e3.png", frames: 1 },
+    { id: "zapy_thanh_am_tieng_viet_69fc859db8d8518608c9", label: "zapy_thanh_am_tieng_viet_69fc859db8d8518608c9", src: "assets/stickers/zapy-thanh-am/zapy_thanh_am_tieng_viet_69fc859db8d8518608c9.png", frames: 1 },
+    { id: "zapy_thanh_am_tieng_viet_728fa0ee9dab74f52dba", label: "zapy_thanh_am_tieng_viet_728fa0ee9dab74f52dba", src: "assets/stickers/zapy-thanh-am/zapy_thanh_am_tieng_viet_728fa0ee9dab74f52dba.png", frames: 1 },
+    { id: "zapy_thanh_am_tieng_viet_7d159574a831416f1820", label: "zapy_thanh_am_tieng_viet_7d159574a831416f1820", src: "assets/stickers/zapy-thanh-am/zapy_thanh_am_tieng_viet_7d159574a831416f1820.png", frames: 1 },
+    { id: "zapy_thanh_am_tieng_viet_88ff589e65db8c85d5ca", label: "zapy_thanh_am_tieng_viet_88ff589e65db8c85d5ca", src: "assets/stickers/zapy-thanh-am/zapy_thanh_am_tieng_viet_88ff589e65db8c85d5ca.png", frames: 1 },
+    { id: "zapy_thanh_am_tieng_viet_9f304c517114984ac105", label: "zapy_thanh_am_tieng_viet_9f304c517114984ac105", src: "assets/stickers/zapy-thanh-am/zapy_thanh_am_tieng_viet_9f304c517114984ac105.png", frames: 1 },
+    { id: "zapy_thanh_am_tieng_viet_c60817692a2cc3729a3d", label: "zapy_thanh_am_tieng_viet_c60817692a2cc3729a3d", src: "assets/stickers/zapy-thanh-am/zapy_thanh_am_tieng_viet_c60817692a2cc3729a3d.png", frames: 1 },
+    { id: "zapy_thanh_am_tieng_viet_e99a02fb3fbed6e08faf", label: "zapy_thanh_am_tieng_viet_e99a02fb3fbed6e08faf", src: "assets/stickers/zapy-thanh-am/zapy_thanh_am_tieng_viet_e99a02fb3fbed6e08faf.png", frames: 1 },
+  ] },
 ];
 const chatStickers = chatStickerGroups.flatMap(group => group.stickers);
+// legacy sticker ids (pre-repack, e.g. "ami-01") map to filenames, which are the
+// new ids — aliases let old messages render and old recent-sticker lists resolve
+const legacyStickerIds = { "ami-01": "ami_43516", "ami-02": "ami_43517", "ami-03": "ami_43520", "ami-04": "ami_43521", "ami-05": "ami_43522", "ami-06": "ami_43523", "ami-07": "ami_43525", "ami-08": "ami_43526", "ami-09": "ami_43527", "ami-10": "ami_43528", "ami-11": "ami_43548", "ami-12": "ami_43550", "ami-13": "ami_43551", "ami-14": "ami_43554", "ami-15": "ami_43557", "ami-16": "ami_43558", "ami-17": "ami_45351", "ami-18": "ami_45384", "ami-19": "ami_45417", "ami-20": "ami_45418", "bu-mat-ngao-01": "bu_mat_ngao_13b4569b6ade8380dacf", "bu-mat-ngao-02": "bu_mat_ngao_193f57106b55820bdb44", "bu-mat-ngao-03": "bu_mat_ngao_1965524a6e0f8751de1e", "bu-mat-ngao-04": "bu_mat_ngao_1a8828a714e2fdbca4f3", "bu-mat-ngao-05": "bu_mat_ngao_23516f7e533bba65e32a", "bu-mat-ngao-06": "bu_mat_ngao_4d0e05213964d03a8975", "bu-mat-ngao-07": "bu_mat_ngao_4f517c7e403ba965f02a", "bu-mat-ngao-08": "bu_mat_ngao_57f962d65e93b7cdee82", "bu-mat-ngao-09": "bu_mat_ngao_5cb6159929dcc08299cd", "bu-mat-ngao-10": "bu_mat_ngao_8658b2778e32676c3e23", "bu-mat-ngao-11": "bu_mat_ngao_9d03ac2c906979372078", "bu-mat-ngao-12": "bu_mat_ngao_9eb3a59c99d9708729c8", "bu-mat-ngao-13": "bu_mat_ngao_b155fc7ac03f2961702e", "bu-mat-ngao-14": "bu_mat_ngao_b214fd3bc17e2820716f", "bu-mat-ngao-15": "bu_mat_ngao_b3ed84c2b88751d90896", "bu-mat-ngao-16": "bu_mat_ngao_b54ff160cd25247b7d34", "bu-mat-ngao-17": "bu_mat_ngao_b5d785f8b9bd50e309ac", "bu-mat-ngao-18": "bu_mat_ngao_ba328c1db05859060049", "bu-mat-ngao-19": "bu_mat_ngao_cfea85c5b98050de0991", "bu-mat-ngao-20": "bu_mat_ngao_e485deaae2ef0bb152fe", "bu-don-tet-01": "bu_don_tet1884c5eaf8af11f148be", "bu-don-tet-02": "bu_don_tet31f9e997d4d23d8c64c3", "bu-don-tet-03": "bu_don_tet6650b23e8f7b66253f6a", "bu-don-tet-04": "bu_don_tet7212a87c95397c672528", "bu-don-tet-05": "bu_don_tet7794b5fa88bf61e138ae", "bu-don-tet-06": "bu_don_tet8f10507e6d3b8465dd2a", "bu-don-tet-07": "bu_don_tet98275e49630c8a52d31d", "bu-don-tet-08": "bu_don_teta643782d4568ac36f579", "bu-don-tet-09": "bu_don_tetb79570fb4dbea4e0fdaf", "bu-don-tet-10": "bu_don_tetbd0c64625927b079e936", "bu-don-tet-11": "bu_don_tetc845132b2e6ec7309e7f", "bu-don-tet-12": "bu_don_tetcbd01ebe23fbcaa593ea", "bu-don-tet-13": "bu_don_tetceec12822fc7c6999fd6", "bu-don-tet-14": "bu_don_teteb9b28f515b0fceea5a1", "bu-don-tet-15": "bu_don_tetf38733e90eace7f2bebd", "bu-don-tet-16": "bu_don_tetf5f7349909dce082b9cd", "crazy-frog-01": "crazy_frog_33781", "crazy-frog-02": "crazy_frog_33782", "crazy-frog-03": "crazy_frog_33783", "crazy-frog-04": "crazy_frog_33784", "crazy-frog-05": "crazy_frog_33785", "crazy-frog-06": "crazy_frog_33786", "crazy-frog-07": "crazy_frog_33787", "crazy-frog-08": "crazy_frog_33788", "crazy-frog-09": "crazy_frog_33789", "crazy-frog-10": "crazy_frog_33790", "crazy-frog-11": "crazy_frog_33791", "hoang-thuong-meo-01": "hoang_thuong_meo_31795", "hoang-thuong-meo-02": "hoang_thuong_meo_31796", "hoang-thuong-meo-03": "hoang_thuong_meo_31797", "hoang-thuong-meo-04": "hoang_thuong_meo_31798", "hoang-thuong-meo-05": "hoang_thuong_meo_31799", "hoang-thuong-meo-06": "hoang_thuong_meo_31800", "hoang-thuong-meo-07": "hoang_thuong_meo_31801", "hoang-thuong-meo-08": "hoang_thuong_meo_31802", "hoang-thuong-meo-09": "hoang_thuong_meo_31803", "hoang-thuong-meo-10": "hoang_thuong_meo_31804", "hoang-thuong-meo-11": "hoang_thuong_meo_31805", "hoang-thuong-meo-12": "hoang_thuong_meo_31806", "hoang-thuong-meo-13": "hoang_thuong_meo_31807", "hoang-thuong-meo-14": "hoang_thuong_meo_31808", "hoang-thuong-meo-15": "hoang_thuong_meo_31809", "hoang-thuong-meo-16": "hoang_thuong_meo_31810", "hoang-thuong-meo-17": "hoang_thuong_meo_31811", "hoang-thuong-meo-18": "hoang_thuong_meo_31812", "hoang-thuong-meo-19": "hoang_thuong_meo_31813", "hoang-thuong-meo-20": "hoang_thuong_meo_31814", "mimi-neko-01": "mimi_neko_32047", "mimi-neko-02": "mimi_neko_32048", "mimi-neko-03": "mimi_neko_32049", "mimi-neko-04": "mimi_neko_32050", "mimi-neko-05": "mimi_neko_32051", "mimi-neko-06": "mimi_neko_32052", "mimi-neko-07": "mimi_neko_32053", "mimi-neko-08": "mimi_neko_32054", "mimi-neko-09": "mimi_neko_32055", "mimi-neko-10": "mimi_neko_32056", "mimi-neko-11": "mimi_neko_32057", "mimi-neko-12": "mimi_neko_32058", "mimi-neko-13": "mimi_neko_32059", "mimi-neko-14": "mimi_neko_32060", "mimi-neko-15": "mimi_neko_32061", "mimi-neko-16": "mimi_neko_32062", "mimi-neko-17": "mimi_neko_32063", "mimi-neko-18": "mimi_neko_32064", "mimi-neko-19": "mimi_neko_32065", "mimi-neko-20": "mimi_neko_32066", "mimi-neko-21": "mimi_neko_32067", "mimi-neko-22": "mimi_neko_32068", "mimi-neko-23": "mimi_neko_32069", "mimi-neko-24": "mimi_neko_32070", "mimi-neko-5-01": "mimi_neko_5_47740", "mimi-neko-5-02": "mimi_neko_5_47741", "mimi-neko-5-03": "mimi_neko_5_47742", "mimi-neko-5-04": "mimi_neko_5_47743", "mimi-neko-5-05": "mimi_neko_5_47744", "mimi-neko-5-06": "mimi_neko_5_47745", "mimi-neko-5-07": "mimi_neko_5_47746", "mimi-neko-5-08": "mimi_neko_5_47747", "mimi-neko-5-09": "mimi_neko_5_47748", "mimi-neko-5-10": "mimi_neko_5_47749", "mimi-neko-5-11": "mimi_neko_5_47750", "mimi-neko-5-12": "mimi_neko_5_47751", "mimi-neko-5-13": "mimi_neko_5_47752", "mimi-neko-5-14": "mimi_neko_5_47753", "mimi-neko-5-15": "mimi_neko_5_47754", "mimi-neko-5-16": "mimi_neko_5_47755", "mimi-neko-6-01": "mimi_neko_6_49496", "mimi-neko-6-02": "mimi_neko_6_49497", "mimi-neko-6-03": "mimi_neko_6_49498", "mimi-neko-6-04": "mimi_neko_6_49499", "mimi-neko-6-05": "mimi_neko_6_49500", "mimi-neko-6-06": "mimi_neko_6_49501", "mimi-neko-6-07": "mimi_neko_6_49502", "mimi-neko-6-08": "mimi_neko_6_49503", "mimi-neko-6-09": "mimi_neko_6_49504", "mimi-neko-6-10": "mimi_neko_6_49505", "mimi-neko-6-11": "mimi_neko_6_49506", "mimi-neko-6-12": "mimi_neko_6_49507", "mimi-neko-6-13": "mimi_neko_6_49508", "mimi-neko-6-14": "mimi_neko_6_49509", "mimi-neko-6-15": "mimi_neko_6_49510", "mimi-neko-6-16": "mimi_neko_6_49511", "mimi-neko-6-17": "mimi_neko_6_49512", "mimi-neko-6-18": "mimi_neko_6_49513", "mimi-neko-6-19": "mimi_neko_6_49514", "mimi-neko-6-20": "mimi_neko_6_49515", "mimi-neko-6-21": "mimi_neko_6_49516", "mimi-neko-6-22": "mimi_neko_6_49517", "mimi-neko-6-23": "mimi_neko_6_49518", "mimi-neko-6-24": "mimi_neko_6_49519", "meo-meo-meo-01": "meo_meo_meo_02a304fe38bbd1e588aa", "meo-meo-meo-02": "meo_meo_meo_0412f74fcb0a22547b1b", "meo-meo-meo-03": "meo_meo_meo_0ba202ff3ebad7e48eab", "meo-meo-meo-04": "meo_meo_meo_1", "meo-meo-meo-05": "meo_meo_meo_10f31cae20ebc9b590fa", "meo-meo-meo-06": "meo_meo_meo_2a80dedde2980bc65289", "meo-meo-meo-07": "meo_meo_meo_3ae639bb05feeca0b5ef", "meo-meo-meo-08": "meo_meo_meo_3e57c80af44f1d11445e", "meo-meo-meo-09": "meo_meo_meo_3f3a31670d22e47cbd33", "meo-meo-meo-10": "meo_meo_meo_4d16bd4b810e6850311f", "meo-meo-meo-11": "meo_meo_meo_5046aa1b965e7f00264f", "meo-meo-meo-12": "meo_meo_meo_51045c59601c8942d00d", "meo-meo-meo-13": "meo_meo_meo_533c586164248d7ad435", "meo-meo-meo-14": "meo_meo_meo_5a3f5b6267278e79d736", "meo-meo-meo-15": "meo_meo_meo_66ca9d97a1d2488c11c3", "meo-meo-meo-16": "meo_meo_meo_8a1a73474f02a65cff13", "meo-meo-meo-17": "meo_meo_meo_9270952da96840361979", "meo-meo-meo-18": "meo_meo_meo_9703975eab1b42451b0a", "meo-meo-meo-19": "meo_meo_meo_9f8c6dd15194b8cae185", "meo-meo-meo-20": "meo_meo_meo_b2e34abe76fb9fa5c6ea", "meo-meo-meo-21": "meo_meo_meo_b37546287a6d9333ca7c", "meo-meo-meo-22": "meo_meo_meo_bce9b9b485f16caf35e0", "meo-meo-meo-23": "meo_meo_meo_c3f934a408e1e1bfb8f0", "meo-meo-meo-24": "meo_meo_meo_cfd53e8802cdeb93b2dc", "meo-meo-meo-25": "meo_meo_meo_d977dd2ae16f0831517e", "meo-meo-meo-26": "meo_meo_meo_dcf5d3a8efed06b35ffc", "meo-meo-meo-27": "meo_meo_meo_dfd6d78bebce02905bdf", "meo-meo-meo-28": "meo_meo_meo_eb49e914d5513c0f6540", "meo-meo-meo-29": "meo_meo_meo_fccff692cad723897ac6", "quynh-aka-2-01": "quynh_aka_2_21271", "quynh-aka-2-02": "quynh_aka_2_21272", "quynh-aka-2-03": "quynh_aka_2_21273", "quynh-aka-2-04": "quynh_aka_2_21274", "quynh-aka-2-05": "quynh_aka_2_21275", "quynh-aka-2-06": "quynh_aka_2_21276", "quynh-aka-2-07": "quynh_aka_2_21277", "quynh-aka-2-08": "quynh_aka_2_21278", "quynh-aka-2-09": "quynh_aka_2_21279", "quynh-aka-2-10": "quynh_aka_2_21280", "quynh-aka-2-11": "quynh_aka_2_21281", "quynh-aka-2-12": "quynh_aka_2_21282", "quynh-aka-2-13": "quynh_aka_2_21283", "quynh-aka-2-14": "quynh_aka_2_21284", "quynh-aka-2-15": "quynh_aka_2_21285", "quynh-aka-2-16": "quynh_aka_2_21286", "troc-trang-01": "troc_trang_46952", "troc-trang-02": "troc_trang_46953", "troc-trang-03": "troc_trang_46954", "troc-trang-04": "troc_trang_46955", "troc-trang-05": "troc_trang_46956", "troc-trang-06": "troc_trang_46957", "troc-trang-07": "troc_trang_46958", "troc-trang-08": "troc_trang_46959", "troc-trang-09": "troc_trang_46960", "troc-trang-10": "troc_trang_46961", "troc-trang-11": "troc_trang_46962", "troc-trang-12": "troc_trang_46963", "zapy-do-tri-01": "zapy_do_tri_1342e32ade6f37316e7e", "zapy-do-tri-02": "zapy_do_tri_1391edf9d0bc39e260ad", "zapy-do-tri-03": "zapy_do_tri_1c66e50ed84b3115685a", "zapy-do-tri-04": "zapy_do_tri_2cdad7b2eaf703a95ae6", "zapy-do-tri-05": "zapy_do_tri_2ddcdab4e7f10eaf57e0", "zapy-do-tri-06": "zapy_do_tri_5bccaaa497e17ebf27f0", "zapy-do-tri-07": "zapy_do_tri_76be83d6be9357cd0e82", "zapy-do-tri-08": "zapy_do_tri_a155593d64788d26d469", "zapy-do-tri-09": "zapy_do_tri_a2fd549569d0808ed9c1", "zapy-do-tri-10": "zapy_do_tri_b0804fe872ad9bf3c2bc", "zapy-do-tri-11": "zapy_do_tri_e5eb11832cc6c5989cd7", "zapy-do-tri-12": "zapy_do_tri_f5eb0f8332c6db9882d7" };
+function resolveStickerId(id) {
+  if (!id) return undefined;
+  const resolved = legacyStickerIds[id] || id;
+  return chatStickers.find(item => item.id === resolved);
+}
+
+// per-sticker emotion/intent tags keyed by sticker id — powers the
+// suggestion bar: typing "sorry" finds every sticker tagged "sorry" across packs
+const chatStickerTags = { "ami_43516": ["2a", "bạn ơi", "gọi", "chào", "hi"], "ami_43517": ["vui", "cười", "happy", "haha"], "ami_43520": ["khóc", "buồn", "cry", "sad", "tủi thân"], "ami_43521": ["giận", "tức", "angry", "hờn"], "ami_43522": ["yêu", "thương", "love"], "ami_43523": ["ngủ", "buồn ngủ", "sleep", "good night"], "ami_43525": ["sốc", "bất ngờ", "shock", "omg"], "ami_43526": ["buồn", "chán", "sad"], "ami_43527": ["chào", "hi", "hello", "vẫy tay"], "ami_43528": ["cười", "ha!", "haha", "ok", "tuyệt", "giỏi", "chốt"], "ami_43548": ["nghĩ", "suy nghĩ", "hmm"], "ami_43550": ["cười lớn", "haha", "lmao"], "ami_43551": ["xấu hổ", "shy", "đỏ mặt"], "ami_43554": ["hỏ", "hoang mang", "confused", "what"], "ami_43557": ["phấn khích", "excited", "yeay"], "ami_43558": ["yêu", "thương", "love", "trái tim"], "ami_45351": ["ok", "đồng ý", "yes"], "ami_45384": ["ngon", "yummy", "ăn", "không", "no", "không đồng ý"], "ami_45417": ["khóc to", "khóc", "cry", "tủi thân"], "ami_45418": ["ăn mừng", "chúc mừng", "celebrate"], "bu_mat_ngao_13b4569b6ade8380dacf": ["ngạo", "tự tin", "cool"], "bu_mat_ngao_193f57106b55820bdb44": ["lăn mắt", "thôi đi", "kệ"], "bu_mat_ngao_1965524a6e0f8751de1e": ["met", "mol", "không quan tâm", "ờ", "chán"], "bu_mat_ngao_1a8828a714e2fdbca4f3": ["cười", "ha ha", "haha", "laughter", "cười khẩy", "ngạo", "heh"], "bu_mat_ngao_23516f7e533bba65e32a": ["cười lớn", "haha", "vui"], "bu_mat_ngao_4d0e05213964d03a8975": ["tự tin", "chảnh", "ngầu"], "bu_mat_ngao_4f517c7e403ba965f02a": ["coi thường", "khinh", "hứ"], "bu_mat_ngao_57f962d65e93b7cdee82": ["nin", "chế", "chọc", "cười đểu", "haha"], "bu_mat_ngao_5cb6159929dcc08299cd": ["chào", "cười", "hi", "hừ", "giận dỗi", "hờn"], "bu_mat_ngao_8658b2778e32676c3e23": ["ngạo", "tự hào", "flex"], "bu_mat_ngao_9d03ac2c906979372078": ["thôi", "bỏ đi", "bó tay"], "bu_mat_ngao_9eb3a59c99d9708729c8": ["cười", "haha", "vui"], "bu_mat_ngao_b155fc7ac03f2961702e": ["cảm ơn", "thank you", "thanks", "ờ ok"], "bu_mat_ngao_b214fd3bc17e2820716f": ["gánh team", "giỏi", "flex"], "bu_mat_ngao_b3ed84c2b88751d90896": ["hừ", "khinh", "bó tay"], "bu_mat_ngao_b54ff160cd25247b7d34": ["ngủ", "buồn ngủ", "sleep", "good night"], "bu_mat_ngao_b5d785f8b9bd50e309ac": ["vô tư", "cool"], "bu_mat_ngao_ba328c1db05859060049": ["không", "no", "từ chối", "khóc", "buồn", "cry", "sad"], "bu_mat_ngao_cfea85c5b98050de0991": ["yêu", "thương", "love"], "bu_mat_ngao_e485deaae2ef0bb152fe": ["chào", "bye", "tạm biệt"], "bu_don_tet1884c5eaf8af11f148be": ["cau dua du xai", "chúc mừng năm mới", "tết", "happy new year"], "bu_don_tet31f9e997d4d23d8c64c3": ["thuqngthuong", "lì xì", "tết", "tiền"], "bu_don_tet6650b23e8f7b66253f6a": ["tết", "vui", "ăn mừng"], "bu_don_tet7212a87c95397c672528": ["chúc mừng", "tết", "năm mới"], "bu_don_tet7794b5fa88bf61e138ae": ["chao", "xin", "chúc sức khỏe", "tết", "an khang"], "bu_don_tet8f10507e6d3b8465dd2a": ["cam", "qn", "pháo hoa", "tết", "giao thừa"], "bu_don_tet98275e49630c8a52d31d": ["phat loc", "phat tai", "phát lộc", "phát tài", "tết", "ăn mừng", "tiệc"], "bu_don_teta643782d4568ac36f579": ["chot", "hoa mai", "tết", "xuân"], "bu_don_tetb79570fb4dbea4e0fdaf": ["cười", "ha ha", "haha", "laughter", "tiền", "lì xì", "phát tài"], "bu_don_tetbd0c64625927b079e936": ["da", "cảm ơn", "thanks"], "bu_don_tetc845132b2e6ec7309e7f": ["giao thừa", "tết"], "bu_don_tetcbd01ebe23fbcaa593ea": ["chúc tết", "năm mới", "happy new year"], "bu_don_tetceec12822fc7c6999fd6": ["ma dao", "thanh cong", "ăn", "ngon", "bánh chưng"], "bu_don_teteb9b28f515b0fceea5a1": ["chuc mung", "chúc mừng", "congrats", "nam moi", "năm mới", "tết", "vui", "cười", "haha"], "bu_don_tetf38733e90eace7f2bebd": ["yêu", "thương", "love"], "bu_don_tetf5f7349909dce082b9cd": ["li xi di", "chúc mừng năm mới", "happy new year"], "cocomong_27179": ["chào", "hi", "hello", "vẫy tay"], "cocomong_27180": ["cảm ơn", "thank you", "thanks", "vui", "cười", "happy"], "cocomong_27181": ["ok", "đồng ý", "yes"], "cocomong_27182": ["khóc", "buồn", "cry", "sad"], "cocomong_27183": ["giận", "tức", "angry"], "cocomong_27184": ["ngủ", "buồn ngủ", "sleep", "good night"], "cocomong_27185": ["sốc", "bất ngờ", "shock"], "cocomong_27186": ["yêu", "thương", "love"], "cocomong_27187": ["cảm ơn", "thanks"], "cocomong_27188": ["xin lỗi", "sorry"], "cocomong_27189": ["imi", "nghĩ", "suy nghĩ", "hmm"], "cocomong_27190": ["cười lớn", "haha", "lmao"], "cocomong_27191": ["hỏ", "hoang mang", "what"], "cocomong_27192": ["không", "no"], "cocomong_27193": ["(sx)", "i:r0.s-", "vỗ tay", "giỏi", "tuyệt"], "cocomong_27194": ["ăn mừng", "chúc mừng", "celebrate"], "cot_song_zookiz_48095": ["chào", "hi", "hello"], "cot_song_zookiz_48096": ["vui", "cười", "happy"], "cot_song_zookiz_48097": ["hò hét", "vui", "woohoo", "woohooo", "khóc", "buồn", "cry", "sad"], "cot_song_zookiz_48098": ["giận", "tức", "angry"], "cot_song_zookiz_48099": ["yêu", "thương", "love"], "cot_song_zookiz_48100": ["ngủ", "buồn ngủ", "sleep", "good night"], "cot_song_zookiz_48101": ["sốc", "bất ngờ", "shock"], "cot_song_zookiz_48102": ["2poo6n", "yesn't", "ok", "đồng ý", "yes"], "cot_song_zookiz_48103": ["không", "no"], "cot_song_zookiz_48104": ["cảm ơn", "thanks"], "cot_song_zookiz_48105": ["xin lỗi", "sorry"], "cot_song_zookiz_48106": ["cười lớn", "haha", "lmao"], "cot_song_zookiz_48107": ["hỏ", "hoang mang", "confused"], "cot_song_zookiz_48108": ["mệt", "chán", "tired"], "cot_song_zookiz_48109": ["bong", "khen", "giỏi", "tuyệt"], "cot_song_zookiz_48110": ["ăn mừng", "chúc mừng", "celebrate"], "crazy_frog_33781": ["chào", "hi", "hello"], "crazy_frog_33782": ["nhảy", "nhạc", "dance"], "crazy_frog_33783": ["vui", "cười", "happy"], "crazy_frog_33784": ["cười lớn", "haha", "lmao"], "crazy_frog_33785": ["chạy", "bye", "tạm biệt"], "crazy_frog_33786": ["âm thanh", "nhạc", "vui"], "crazy_frog_33787": ["yêu", "thương", "love"], "crazy_frog_33788": ["sốc", "bất ngờ", "shock"], "crazy_frog_33789": ["ok", "đồng ý", "yes"], "crazy_frog_33790": ["không", "no"], "crazy_frog_33791": ["ăn mừng", "chúc mừng", "party"], "gau_dut_canh_cut04d4838dbfc856960fd9": ["ha", "chào", "hi", "hello", "vẫy tay"], "gau_dut_canh_cut055c8805b4405d1e0451": ["yêu", "thương", "love"], "gau_dut_canh_cut12319168ad2d44731d3c": ["ôm", "hug", "thương"], "gau_dut_canh_cut307ab2238e6667383e77": ["christmas", "merry", "khóc", "buồn", "cry", "tủi thân"], "gau_dut_canh_cut3394bacd86886fd63699": ["giận", "tức", "angry"], "gau_dut_canh_cut5103df5ae31f0a41530e": ["vui", "cười", "happy"], "gau_dut_canh_cut57bfd8e6e4a30dfd54b2": ["ngủ", "buồn ngủ", "sleep", "good night"], "gau_dut_canh_cut60e3e5bad9ff30a169ee": ["cảm ơn", "thanks"], "gau_dut_canh_cut74ebffb2c3f72aa973e6": ["hao", "xin lỗi", "sorry"], "gau_dut_canh_cut88fc02a53ee0d7be8ef1": ["sốc", "bất ngờ", "shock"], "gau_dut_canh_cutb9c53f9c03d9ea87b3c8": ["da!!", "ok", "đồng ý", "yes"], "gau_dut_canh_cutbfbb23e21fa7f6f9afb6": ["dau ro!", "không", "no"], "gau_dut_canh_cutc1f340aa7cef95b1ccfe": ["hỏ", "hoang mang", "confused"], "gau_dut_canh_cutcdf04da971ec98b2c1fd": ["cam on", "cười lớn", "haha", "lmao"], "gau_dut_canh_cutf042781b445ead00f44f": ["khen", "giỏi", "tuyệt"], "gau_dut_canh_cutf6f272ab4eeea7b0feff": ["ăn mừng", "chúc mừng", "celebrate"], "ho_beo_hang_ngay_01_49774": ["bine", "chào", "hello", "hi", "chào buổi sáng"], "ho_beo_hang_ngay_01_49775": ["vui", "happy", "haha", "cười"], "ho_beo_hang_ngay_01_49776": ["yêu", "love", "thương", "iu"], "ho_beo_hang_ngay_01_49777": ["khóc", "sad", "buồn", "cry"], "ho_beo_hang_ngay_01_49778": ["giận", "angry", "hờn", "dỗi"], "ho_beo_hang_ngay_01_49779": ["ok", "đồng ý", "oke", "ừ"], "ho_beo_hang_ngay_01_49780": ["không", "no", "không đâu"], "ho_beo_hang_ngay_01_49781": ["cảm ơn", "thanks", "thank you"], "ho_beo_hang_ngay_01_49782": ["xin lỗi", "sorry", "lỗi"], "ho_beo_hang_ngay_01_49783": ["cười", "lol", "vui", "haha"], "ho_beo_hang_ngay_01_49784": ["ngủ", "buồn ngủ", "sleepy", "zzz"], "ho_beo_hang_ngay_01_49785": ["thắc mắc", "hả", "what", "hỏi"], "ho_beo_hang_ngay_01_49786": ["chờ", "đợi", "wait"], "ho_beo_hang_ngay_01_49787": ["ốm", "mệt", "yếu", "tired"], "ho_beo_hang_ngay_01_49788": ["hoan hô", "tuyệt", "wow", "giỏi"], "ho_beo_hang_ngay_01_49789": ["bye", "tạm biệt", "ngủ ngon", "good night"], "hoang_thuong_meo_31795": ["chào", "hi", "hello", "vẫy tay"], "hoang_thuong_meo_31796": ["tao la sat thi", "votinh", "vui", "happy", "cười", "haha"], "hoang_thuong_meo_31797": ["yêu", "love", "thương", "trái tim"], "hoang_thuong_meo_31798": ["khóc", "cry", "sad", "buồn"], "hoang_thuong_meo_31799": ["nghiet nga", "giận", "angry", "tức", "hờn"], "hoang_thuong_meo_31800": ["timtaodauquaman", "ok", "đồng ý", "yes", "chuẩn"], "hoang_thuong_meo_31801": ["không", "no", "lắc đầu"], "hoang_thuong_meo_31802": ["cảm ơn", "thanks", "thank you"], "hoang_thuong_meo_31803": ["coi ching chuy", "xin lỗi", "sorry", "lỗi"], "hoang_thuong_meo_31804": ["cang ngaycang dep", "ngủ", "sleep", "buồn ngủ", "zzz"], "hoang_thuong_meo_31805": ["om", "sốc", "shock", "ngạc nhiên", "wow"], "hoang_thuong_meo_31806": ["xin", "cười lớn", "lol", "haha", "vui"], "hoang_thuong_meo_31807": ["vinhbiet", "xấu hổ", "shy", "đỏ mặt", "ngại"], "hoang_thuong_meo_31808": ["ok, pm fine", "hỏi", "what", "gì vậy"], "hoang_thuong_meo_31809": ["ke tui!", "ăn", "đói", "ngon", "eat"], "hoang_thuong_meo_31810": ["vua", "king", "hoàng đế", "ngai"], "hoang_thuong_meo_31811": ["noi nghe coi", "khen", "giỏi", "tuyệt", "ban"], "hoang_thuong_meo_31812": ["mit mit qua", "ôm", "hug", "thương"], "hoang_thuong_meo_31813": ["mừng", "party", "ăn mừng", "celebrate"], "hoang_thuong_meo_31814": ["kho 0", "bye", "tạm biệt", "goodbye"], "kim_yim_nong_nay_46668": ["dao", "chào", "hello", "hi", "xin chào"], "kim_yim_nong_nay_46669": ["vui", "happy", "cười", "haha"], "kim_yim_nong_nay_46671": ["yêu", "love", "thương", "heart"], "kim_yim_nong_nay_46672": ["khóc", "sad", "cry", "buồn"], "kim_yim_nong_nay_46673": ["giận", "angry", "tức", "hờn"], "kim_yim_nong_nay_46674": ["ok", "đồng ý", "okay", "yes"], "kim_yim_nong_nay_46675": ["không", "no", "đừng"], "kim_yim_nong_nay_46676": ["cảm ơn", "thanks", "ơn"], "kim_yim_nong_nay_46677": ["xin lỗi", "sorry", "lỗi", "sry"], "kim_yim_nong_nay_46678": ["cười", "lol", "vui", "haha"], "kim_yim_nong_nay_46679": ["ngủ", "sleep", "buồn ngủ", "zzz"], "kim_yim_nong_nay_46680": ["thèm", "đói", "nhìn"], "kim_yim_nong_nay_46681": ["sốc", "shock", "ngạc nhiên", "wow"], "kim_yim_nong_nay_46682": ["hóng", "tò mò", "curious", "nhìn"], "kim_yim_nong_nay_46683": ["blabl", "labl", "mưa", "nóng", "oi"], "kim_yim_nong_nay_46684": ["duyệt", "ok", "like", "tuyệt"], "kim_yim_nong_nay_46685": ["kiss", "chúc ngủ ngon", "love", "goodnight"], "kim_yim_nong_nay_46686": ["hoa", "vui", "happy"], "kim_yim_nong_nay_46687": ["tạm biệt", "bye", "g9", "ngủ ngon"], "khu_vuon_tren_may_1_1087": ["vui", "happy", "chào", "hello"], "khu_vuon_tren_may_1_1088": ["dễ thương", "cute", "vui"], "khu_vuon_tren_may_1_1089": ["yêu", "love", "couple", "đôi"], "khu_vuon_tren_may_1_1090": ["happy", "vui", "hoa", "flower"], "khu_vuon_tren_may_1_1091": ["hào hứng", "excited", "vui", "wow"], "khu_vuon_tren_may_1_1092": ["nằm", "thư giãn", "relax", "nghỉ"], "khu_vuon_tren_may_1_1093": ["tưới cây", "chăm sóc", "busy", "làm"], "khu_vuon_tren_may_1_1094": ["vui", "happy", "nhảy", "jump"], "khu_vuon_tren_may_1_1095": ["khóc", "cry", "sad", "buồn"], "khu_vuon_tren_may_1_1096": ["giận", "angry", "hờn"], "khu_vuon_tren_may_1_1097": ["cười", "laugh", "haha", "lol"], "khu_vuon_tren_may_1_1098": ["ok", "đồng ý", "yes"], "khu_vuon_tren_may_1_1099": ["ngủ", "sleep", "buồn ngủ", "sleepy"], "khu_vuon_tren_may_1_1100": ["chào", "hello", "hi", "bye"], "khu_vuon_tren_may_1_1101": ["ngạc nhiên", "surprised", "wow"], "khu_vuon_tren_may_1_1102": ["yêu", "love", "thương", "heart"], "khu_vuon_tren_may_1_1103": ["buồn", "sad", "tủi thân"], "khu_vuon_tren_may_1_1104": ["ok", "good", "tốt", "giỏi"], "khu_vuon_tren_may_1_1105": ["ngon", "yum", "ăn", "eating"], "khu_vuon_tren_may_1_1106": ["giận", "angry", "dỗi"], "khu_vuon_tren_may_1_1107": ["khóc", "cry", "sad", "buồn"], "khu_vuon_tren_may_1_1108": ["chào", "hello", "hi"], "khu_vuon_tren_may_1_1109": ["cảm ơn", "thank you", "thanks"], "khu_vuon_tren_may_1_1110": ["xin lỗi", "sorry", "lỗi"], "khu_vuon_tren_may_1_1111": ["ok", "yes", "gật", "đồng ý"], "khu_vuon_tren_may_1_1112": ["không", "no", "từ chối", "nope"], "khu_vuon_tren_may_1_1113": ["suy nghĩ", "thinking", "hmm"], "khu_vuon_tren_may_1_1114": ["xấu hổ", "shy", "đỏ mặt"], "khu_vuon_tren_may_1_1115": ["ngủ", "sleep", "zzz", "good night"], "khu_vuon_tren_may_1_1116": ["vui", "happy", "nhảy múa", "dance"], "khu_vuon_tren_may_1_1117": ["wow", "surprised", "ngạc nhiên"], "khu_vuon_tren_may_1_1118": ["yêu", "love", "thương", "miss you"], "khu_vuon_tren_may_1_1175": ["ôm", "hug", "yêu", "love"], "khu_vuon_tren_may_1_1176": ["bye", "tạm biệt", "chào", "see you"], "luci_daisy_1": ["chào", "hello", "hi", "vui"], "luci_daisy_155aeafad6bf3fe166ae": ["vui", "happy", "cười"], "luci_daisy_4045afe593a07afe23b1": ["yêu", "love", "thương"], "luci_daisy_4b8dac2d906879362079": ["cảm ơn", "thank you", "thanks"], "luci_daisy_5957b5f789b260ec39a3": ["xin lỗi", "sorry", "lỗi"], "luci_daisy_5fbfa11f9d5a74042d4b": ["khóc", "sad", "buồn", "cry"], "luci_daisy_707b88dbb49e5dc0048f": ["giận", "angry", "hờn"], "luci_daisy_71819421a864413a1875": ["ok", "đồng ý", "yes"], "luci_daisy_8c1870b84cfda5a3fcec": ["không", "no"], "luci_daisy_954971e94daca4f2fdbd": ["ngủ", "sleep", "buồn ngủ"], "luci_daisy_970845a879ed90b3c9fc": ["sốc", "shock", "bất ngờ"], "luci_daisy_9bb876184a5da303fa4c": ["có", "yes", "đồng ý", "cười", "laugh", "vui", "lol"], "luci_daisy_a2d672764e33a76dfe22": ["thèm", "đói", "eat"], "luci_daisy_b3c7586764228d7cd433": ["yêu", "love", "thương", "kiss"], "luci_daisy_bff36c535016b948e007": ["chờ", "wait", "đợi"], "luci_daisy_c42327831bc6f298abd7": ["hỏi", "gì vậy", "what"], "luci_daisy_d38832280e6de733be7c": ["buồn", "sad", "chán"], "luci_daisy_d43032900ed5e78bbec4": ["khoe", "flex", "tự hào", "proud"], "luci_daisy_dada337a0f3fe661bf2e": ["hoan hô", "clap", "tuyệt", "good"], "luci_daisy_dbc53b650720ee7eb731": ["gato", "jealous", "ghen"], "luci_daisy_ddae370e0b4be215bb5a": ["ok", "chấp nhận"], "luci_daisy_e3af0b0f374ade14875b": ["quyết tâm", "fight", "cố lên"], "luci_daisy_e54734e708a2e1fcb8b3": ["ngạc nhiên", "wow"], "luci_daisy_e90d14ad28e8c1b698f9": ["thả thính", "flirt", "giao lưu", "wave"], "luci_daisy_ea5c04fc38b9d1e788a8": ["hạnh phúc", "happy"], "luci_daisy_f9221b8227c7ce9997d6": ["tạm biệt", "bye", "goodbye"], "meo_meo_meo_02a304fe38bbd1e588aa": ["chào", "hi", "hello", "alo"], "meo_meo_meo_0412f74fcb0a22547b1b": ["vui", "happy", "cười", "haha"], "meo_meo_meo_0ba202ff3ebad7e48eab": ["da!!", "yêu", "love", "thương", "tim"], "meo_meo_meo_1": ["khóc", "cry", "sad", "buồn", "nước mắt"], "meo_meo_meo_10f31cae20ebc9b590fa": ["giận", "angry", "tức", "hờn", "bực"], "meo_meo_meo_2a80dedde2980bc65289": ["ok", "đồng ý", "yes", "oke"], "meo_meo_meo_3ae639bb05feeca0b5ef": ["khongg", "không", "no", "lắc đầu", "từ chối"], "meo_meo_meo_3e57c80af44f1d11445e": ["cảm ơn", "thanks", "thank you"], "meo_meo_meo_3f3a31670d22e47cbd33": ["xin lỗi", "sorry", "lỗi"], "meo_meo_meo_4d16bd4b810e6850311f": ["ngủ", "sleep", "buồn ngủ", "zzz"], "meo_meo_meo_5046aa1b965e7f00264f": ["sốc", "shock", "ngạc nhiên", "wow"], "meo_meo_meo_51045c59601c8942d00d": ["cười lớn", "lol", "haha", "lmao"], "meo_meo_meo_533c586164248d7ad435": ["xấu hổ", "shy", "đỏ mặt", "ngại"], "meo_meo_meo_5a3f5b6267278e79d736": ["hỏi", "what", "gì vậy", "hoang mang"], "meo_meo_meo_66ca9d97a1d2488c11c3": ["tuca", "ăn", "đói", "ngon", "eat"], "meo_meo_meo_8a1a73474f02a65cff13": ["hihi", "ôm", "hug", "thương", "cưng"], "meo_meo_meo_9270952da96840361979": ["mừng", "party", "ăn mừng", "celebrate"], "meo_meo_meo_9703975eab1b42451b0a": ["birthday!", "happy", "khen", "giỏi", "tuyệt", "nice"], "meo_meo_meo_9f8c6dd15194b8cae185": ["buồn", "sad", "chán", "ủ rũ"], "meo_meo_meo_b2e34abe76fb9fa5c6ea": ["ha", "chờ", "đợi", "wait"], "meo_meo_meo_b37546287a6d9333ca7c": ["clgt??", "thèm", "gluttony", "mắt lái"], "meo_meo_meo_bce9b9b485f16caf35e0": ["nóng", "hot", "chảy mồ hôi"], "meo_meo_meo_c3f934a408e1e1bfb8f0": ["lạnh", "cold", "run"], "meo_meo_meo_cfd53e8802cdeb93b2dc": ["mệt", "tired", "yếu", "ốm"], "meo_meo_meo_d977dd2ae16f0831517e": ["he", "nhảy", "múa", "dance", "vui"], "meo_meo_meo_dcf5d3a8efed06b35ffc": ["thank", "you", "nghe", "lắng nghe", "hóng"], "meo_meo_meo_dfd6d78bebce02905bdf": ["moyl", "tạm biệt", "bye", "goodbye"], "meo_meo_meo_eb49e914d5513c0f6540": ["ngạc nhiên", "wow", "ơ"], "meo_meo_meo_fccff692cad723897ac6": ["chúc ngủ ngon", "good night", "ngủ ngon"], "mimi_neko_32047": ["chào", "hi", "hello", "vẫy tay"], "mimi_neko_32048": ["vui", "happy", "cười", "haha"], "mimi_neko_32049": ["yêu", "love", "thương", "tim"], "mimi_neko_32050": ["khóc", "cry", "sad", "buồn"], "mimi_neko_32051": ["giận", "angry", "tức", "hờn"], "mimi_neko_32052": ["chou", "ok", "đồng ý", "yes", "oke"], "mimi_neko_32053": ["sorry", "xin lỗi", "không", "no", "lắc đầu"], "mimi_neko_32054": ["cảm ơn", "thanks", "thank you"], "mimi_neko_32055": ["xin lỗi", "sorry", "lỗi"], "mimi_neko_32056": ["ngủ", "sleep", "buồn ngủ", "zzz"], "mimi_neko_32057": ["hahaha", "hanna", "sốc", "shock", "ngạc nhiên", "wow"], "mimi_neko_32058": ["loveyou", "cười lớn", "lol", "haha", "lmao"], "mimi_neko_32059": ["xấu hổ", "shy", "đỏ mặt", "ngại"], "mimi_neko_32060": ["good!", "hỏi", "what", "gì vậy"], "mimi_neko_32061": ["có", "yes", "đồng ý", "ăn", "đói", "ngon", "eat"], "mimi_neko_32062": ["ôm", "hug", "thương", "cưng"], "mimi_neko_32063": ["mừng", "party", "ăn mừng", "celebrate"], "mimi_neko_32064": ["good", "night", "khen", "giỏi", "tuyệt"], "mimi_neko_32065": ["buồn", "sad", "chán", "ủ rũ"], "mimi_neko_32066": ["chờ", "đợi", "wait"], "mimi_neko_32067": ["nóng", "hot", "chảy mồ hôi"], "mimi_neko_32068": ["lạnh", "cold", "run"], "mimi_neko_32069": ["mệt", "tired", "yếu", "ốm"], "mimi_neko_32070": ["dangtoi!", "chúc ngủ ngon", "good night", "bye", "tạm biệt"], "mimi_neko_5_47740": ["hi", "chào", "xin chào", "alo"], "mimi_neko_5_47741": ["tng tho", "buồn ngủ", "ngủ", "good night", "zzz"], "mimi_neko_5_47742": ["nhamnham-", "nho", "sốc", "ngạc nhiên", "wow"], "mimi_neko_5_47743": ["cho", "theo voi", "uống nước", "ngon", "yummy"], "mimi_neko_5_47744": ["an hem???", "vui", "yeah", "hoan hô", "happy"], "mimi_neko_5_47745": ["khóc", "sad", "cry", "tủi thân"], "mimi_neko_5_47746": ["giận", "angry", "bực mình", "hừ"], "mimi_neko_5_47747": ["6la la", "yêu", "love", "thương"], "mimi_neko_5_47748": ["tra dep", "vo!!!", "hỏi", "sao vậy", "what"], "mimi_neko_5_47749": ["ăn", "ngon", "đói"], "mimi_neko_5_47750": ["ciruuuuu", "ok", "tuyệt", "chuẩn"], "mimi_neko_5_47751": ["kekeke", "cười", "haha", "lol", "vui"], "mimi_neko_5_47752": ["lanhtrongtim", "xin lỗi", "sorry", "lỗi"], "mimi_neko_5_47753": ["xấu hổ", "shy", "đỏ mặt"], "mimi_neko_5_47754": ["bye", "tạm biệt", "ngủ ngon"], "mimi_neko_5_47755": ["mừng", "party", "vui", "happy"], "mimi_neko_6_49496": ["chào", "hi", "xin chào"], "mimi_neko_6_49497": ["ok", "ổn", "okay"], "mimi_neko_6_49498": ["khóc", "cry", "sad", "mếu máo"], "mimi_neko_6_49499": ["giận", "angry", "hờn"], "mimi_neko_6_49500": ["yêu", "love", "thương"], "mimi_neko_6_49501": ["ngủ", "buồn ngủ", "good night"], "mimi_neko_6_49502": ["cảm ơn", "thanks"], "mimi_neko_6_49503": ["xin lỗi", "sorry", "lỗi"], "mimi_neko_6_49504": ["hỏi", "sao vậy", "what"], "mimi_neko_6_49505": ["không", "no", "lắc đầu"], "mimi_neko_6_49506": ["có", "yes", "gật đầu", "ok"], "mimi_neko_6_49507": ["cười", "haha", "vui", "lol"], "mimi_neko_6_49508": ["xấu hổ", "shy", "đỏ mặt"], "mimi_neko_6_49509": ["mệt", "sick", "ốm", "yếu"], "mimi_neko_6_49510": ["nghĩ", "suy nghĩ", "hmm"], "mimi_neko_6_49511": ["đói", "đói bụng", "ăn"], "mimi_neko_6_49512": ["ăn", "cắn", "hungry", "ngon"], "mimi_neko_6_49513": ["hô", "yeah", "hoan hô", "vui"], "mimi_neko_6_49514": ["ôm", "hug", "cưng"], "mimi_neko_6_49515": ["q.", "bye", "tạm biệt", "goodbye"], "mimi_neko_6_49516": ["lạnh", "cold", "run"], "mimi_neko_6_49517": ["nóng", "hot"], "mimi_neko_6_49518": ["ngạc nhiên", "wow", "sốc"], "mimi_neko_6_49519": ["nhạc", "music", "hát", "vui"], "mimi_neko_couple_46320": ["eeeeee", "yêu", "love", "thương", "couple"], "mimi_neko_couple_46321": ["hôn", "kiss", "yêu"], "mimi_neko_couple_46322": ["ôm", "hug", "yêu"], "mimi_neko_couple_46323": ["yeahhh", "nhớ", "miss you", "nhớ anh", "nhớ em"], "mimi_neko_couple_46324": ["xin lỗi", "sorry", "dỗ"], "mimi_neko_couple_46325": ["hong bé oi", "giận", "dỗi", "angry", "hờn"], "mimi_neko_couple_46326": ["liu liu-", "dỗ", "đừng giận", "sorry"], "mimi_neko_couple_46327": ["happy", "vui", "hạnh phúc", "cười"], "mimi_neko_couple_46328": ["good night", "ngủ ngon", "chúc ngủ ngon"], "mimi_neko_couple_46329": ["hẹn hò", "date", "đi chơi"], "mimi_neko_couple_46330": ["fighting!", "heart", "yêu", "tim", "love"], "mimi_neko_couple_46331": ["day di", "quà", "gift", "tặng"], "mimi_neko_couple_46332": ["good", "night", "chờ", "wait", "đợi"], "mimi_neko_couple_46333": ["cưa", "thả thính", "flirt", "trêu"], "mimi_neko_couple_46334": ["cưng", "xinh", "dễ thương", "khen"], "mimi_neko_couple_46335": ["tay trong tay", "đi dạo", "couple"], "mimi_neko_couple_46336": ["ghen", "jealous", "giận dỗi"], "mimi_neko_couple_46337": ["hello~", "hòa", "xin lỗi", "make up"], "mimi_neko_couple_46338": ["kỷ niệm", "yêu", "party"], "mimi_neko_couple_46339": ["mãi bên nhau", "yêu", "forever"], "pikalong_27446": ["cuoc", "ma", "song", "hi", "chào", "xin chào", "alo"], "pikalong_27447": ["day", "duong", "cười", "haha", "lol", "vui"], "pikalong_27448": ["khóc", "cry", "sad", "nước mắt"], "pikalong_27449": ["ha", "giận", "angry", "hờn", "bực"], "pikalong_27450": ["yêu", "love", "thương"], "pikalong_27451": ["like", "ok", "ổn", "okay"], "pikalong_27452": ["không", "no", "từ chối", "ngủ", "buồn ngủ", "good night"], "pikalong_27453": ["dislike", "ăn", "đói", "eat", "ngon"], "pikalong_27454": ["nghi ngờ", "sao vậy", "what"], "pikalong_27455": ["buồn", "sad", "chán"], "pikalong_27456": ["yeah", "hoan hô", "vui"], "pikalong_27457": ["xin lỗi", "sorry", "lỗi"], "pikalong_27458": ["không", "no"], "pikalong_27459": ["good night", "ngủ ngon", "bye"], "pikalong_27460": ["cảm ơn", "thanks"], "piyomaru_0f26c98df5c81c9645d9": ["chào", "hi", "xin chào"], "piyomaru_2d6ce2c7de8237dc6e93": ["cam o'n", "vui", "happy", "cười", "mừng"], "piyomaru_2e06f7adcbe822b67bf9": ["khóc", "cry", "sad", "tủi thân"], "piyomaru_2fa6ed0dd14838166159": ["giận", "angry", "hờn"], "piyomaru_4894863fba7a53240a6b": ["chat!", "yêu", "love", "thương"], "piyomaru_4b128cb9b0fc59a200ed": ["ok", "okay", "được", "buồn ngủ", "ngủ", "zzz"], "piyomaru_5f609acba68e4fd0169f": ["ngạc nhiên", "wow", "sốc"], "piyomaru_6fffa4549811714f2800": ["ok", "ổn", "okay"], "piyomaru_7feab7418b04625a3b15": ["đói", "đói bụng", "đồ ăn"], "piyomaru_87204d8b71ce9890c1df": ["huhu huhu", "nghi ngờ", "sao vậy", "what"], "piyomaru_9c4855e369a680f8d9b7": ["cười", "haha", "lol"], "piyomaru_a0b7611c5d59b407ed48": ["xấu hổ", "shy", "đỏ mặt"], "piyomaru_a62c62875ec2b79ceed3": ["buồn", "sad", "chán"], "piyomaru_b5b66a1d5658bf06e649": ["yeah", "vui", "hoan hô"], "piyomaru_b90667ad5be8b2b6ebf9": ["hi hi", "xin lỗi", "sorry", "lỗi"], "piyomaru_c0af03043f41d61f8f50": ["ôm", "hug", "cưng"], "piyomaru_cb0217a92becc2b29bfd": ["bye", "tạm biệt", "vẫy tay"], "piyomaru_cc3a149128d4c18a98c5": ["nghĩ", "suy nghĩ", "hmm"], "piyomaru_d25712fc2eb9c7e79ea8": ["không", "no"], "piyomaru_e428398305c6ec98b5d7": ["cham", "nhạc", "music", "hát", "vui"], "piyomaru_2_21231": ["chào", "hi", "xin chào"], "piyomaru_2_21232": ["cha", "ha", "ok", "ổn", "okay"], "piyomaru_2_21233": ["cảm ơn", "thanks"], "piyomaru_2_21234": ["xin lỗi", "sorry", "lỗi"], "piyomaru_2_21235": ["yêu", "love", "thương"], "piyomaru_2_21236": ["giận", "angry", "hờn", "bực"], "piyomaru_2_21237": ["khóc", "cry", "sad"], "piyomaru_2_21238": ["cười", "haha", "lol", "vui"], "piyomaru_2_21239": ["you", "buồn ngủ", "ngủ", "good night"], "piyomaru_2_21240": ["ngạc nhiên", "wow", "sốc"], "piyomaru_2_21241": ["đói", "ăn", "ngon"], "piyomaru_2_21242": ["nghĩ", "think", "hmm"], "piyomaru_2_21243": ["xấu hổ", "shy", "đỏ mặt"], "piyomaru_2_21244": ["happ?", "không", "no", "lắc đầu"], "piyomaru_2_21245": ["yes", "có", "ok"], "piyomaru_2_21246": ["mệt", "yếu", "sick", "ốm"], "piyomaru_2_21247": ["lạnh", "cold", "run"], "piyomaru_2_21248": ["nóng", "hot"], "piyomaru_2_21249": ["yeah", "hoan hô", "vui"], "piyomaru_2_21250": ["ôm", "hug"], "piyomaru_2_21251": ["good", "night", "bye", "tạm biệt"], "piyomaru_2_21252": ["buồn", "sad", "chán"], "piyomaru_2_21253": ["chờ", "wait", "đợi"], "piyomaru_2_21254": ["go", "party", "mừng", "vui", "happy"], "quynh_aka_2_21271": ["chào", "hi", "xin chào"], "quynh_aka_2_21272": ["nam", "yêu", "love", "thương"], "quynh_aka_2_21273": ["bi ton", "cam", "thay", "thuong", "giận", "hờn", "angry", "dỗi"], "quynh_aka_2_21274": ["khóc", "cry", "tủi thân", "sad"], "quynh_aka_2_21275": ["cười", "haha", "vui", "lol"], "quynh_aka_2_21276": ["ok", "ổn", "okay"], "quynh_aka_2_21277": ["dam", "khong ?", "cảm ơn", "thanks"], "quynh_aka_2_21278": ["bi", "di", "xin lỗi", "sorry", "lỗi"], "quynh_aka_2_21279": ["chuyen nho", "ngủ", "buồn ngủ", "good night"], "quynh_aka_2_21280": ["ăn", "đói", "ngon"], "quynh_aka_2_21281": ["hỏi", "sao vậy", "what"], "quynh_aka_2_21282": ["tủi thân", "buồn", "sad"], "quynh_aka_2_21283": ["vui", "mừng", "happy", "yeah"], "quynh_aka_2_21284": ["mệt", "yếu", "sick", "chán"], "quynh_aka_2_21285": ["bye", "tạm biệt"], "quynh_aka_2_21286": ["cai", "na", "om", "thích", "đẹp", "wow", "khen"], "tieu_yeu_nam_472": ["buon chan!", "chào", "hi", "hello", "alo"], "tieu_yeu_nam_473": ["chu an", "men", "vui", "cười", "happy", "haha"], "tieu_yeu_nam_474": ["yêu", "love", "thương", "thích"], "tieu_yeu_nam_475": ["pho..pho.", "khóc", "sad", "cry", "buồn", "tủi thân"], "tieu_yeu_nam_476": ["thik thi chiu!", "giận", "angry", "hứ", "bực"], "tieu_yeu_nam_478": ["deee!", "nhau", "ok", "được", "tốt", "like"], "tieu_yeu_nam_479": ["không", "no", "từ chối"], "tieu_yeu_nam_480": ["lam gi nhao?", "ngủ", "good night", "ngủ ngon", "zzz"], "tieu_yeu_nam_481": ["ye", "cười", "haha", "vui", "lol"], "tieu_yeu_nam_482": ["clap", "xấu hổ", "ngại", "đỏ mặt", "shy"], "tieu_yeu_nam_483": ["xin lỗi", "sorry", "lỗi"], "tieu_yeu_nam_485": ["kho", "cảm ơn", "thanks", "thank you"], "tieu_yeu_nam_486": ["li!", "liu!", "ăn", "đói", "ăn cơm", "ngon"], "tieu_yeu_nam_487": ["vui @ue!", "suy nghĩ", "hmm", "nghĩ"], "tieu_yeu_nam_488": ["go", "sốc", "bất ngờ", "ơ", "wow"], "tieu_yeu_nam_489": ["1000dien", "hôn", "kiss", "yêu"], "tieu_yeu_nam_490": ["thik", "we!", "ôm", "hug", "thương"], "tieu_yeu_nam_491": ["tho.", "buồn", "sad", "tủi thân"], "tieu_yeu_nam_492": ["yeah", "vui", "chúc mừng"], "tieu_yeu_nam_493": ["huhhu", "nhảy", "hát", "vui", "party"], "tieu_yeu_nam_494": ["buồn ngủ", "ngủ", "sleepy", "zzz"], "tieu_yeu_nam_495": ["dzot", "t le", "ngầu", "tự tin", "tuyệt"], "tieu_yeu_nam_496": ["uc che", "wa dii", "nhớ", "miss you", "thương nhớ"], "tieu_yeu_nam_497": ["binh muc we!", "chờ", "đợi", "sao chưa"], "tieu_yeu_nam_498": ["lu!", "chào", "hi", "hello", "wave"], "tieu_yeu_nam_499": ["ai lai kit!", "cố lên", "fighting", "cố gắng"], "tieu_yeu_nam_500": ["oppa! zalo, xi tai", "gì", "hả", "what"], "tieu_yeu_nam_501": ["hey", "yaa", "sợ", "hoảng", "ghê"], "tieu_yeu_nam_502": ["xin loi mo!", "ok", "cool", "ngon"], "tieu_yeu_nam_503": ["d20", "bận", "làm việc", "work"], "tieu_yeu_nam_504": ["nghi lem", "gọi", "alo", "phone"], "tieu_yeu_nam_525": ["chut...", "bye", "tạm biệt", "hẹn gặp lại"], "tieu_yeu_nu_505": ["bye", "tạm biệt", "chào", "vẫy tay"], "tieu_yeu_nu_506": ["giam can", "thau", "giảm cân", "ăn kiêng", "diet"], "tieu_yeu_nu_507": ["ao", "co 1 uoc", "ước ao", "mong ước", "hy vọng"], "tieu_yeu_nu_508": ["yêu", "thương", "love", "trái tim"], "tieu_yeu_nu_509": ["mai", "hẹn", "gặp lại"], "tieu_yeu_nu_511": ["lau we a!", "lười", "biếng"], "tieu_yeu_nu_512": ["khe!", "khè khè", "cười đểu", "trêu", "haha"], "tieu_yeu_nu_513": ["hì hì", "cười", "dễ thương", "hạnh phúc"], "tieu_yeu_nu_514": ["khac!", "cười khúc khích", "haha", "trêu"], "tieu_yeu_nu_515": ["ho hy ho", "hô hô hô", "cười lớn", "haha", "lmao"], "tieu_yeu_nu_516": ["uống trà", "cafe", "thư giãn"], "tieu_yeu_nu_517": ["dzo", "la", "zalo", "dzô", "ăn mừng", "chúc mừng"], "tieu_yeu_nu_518": ["i chiu!", "chịu", "đổ", "mê", "dễ thương"], "tieu_yeu_nu_519": ["chut...", "chờ chút", "đợi chút", "khoan"], "tieu_yeu_nu_520": ["choi lun!", "chơi luôn", "rủ chơi", "đi luôn"], "tonton_friends04f78a47b6025f5c0613": ["ha", "yêu", "love", "tặng quà", "thả thính"], "tonton_friends0ad98969b52c5c72053d": ["ion", "chào", "hi", "hello", "vui"], "tonton_friends1": ["làm việc", "bận", "busy", "chăm chỉ"], "tonton_friends11c59b75a7304e6e1721": ["sorry", "xin lỗi", "cố lên", "fighting", "cổ vũ", "ok"], "tonton_friends2479a8c9948c7dd2249d": ["yêu", "love", "ôm", "đôi"], "tonton_friends30e1bf5183146a4a3305": ["ngủ ngon", "good night", "sleep"], "tonton_friends3707bcb780f269ac30e3": ["birthday", "happy", "khóc", "cry", "sad", "tủi thân", "buồn"], "tonton_friends39a94a1a765f9f01c64e": ["good", "nóng", "hot", "mệt", "tired"], "tonton_friends456c37df0b9ae2c4bb8b": ["love", "thương", "yêu", "thiền", "suy nghĩ", "calm"], "tonton_friends567fd7cfeb8a02d45b9b": ["khóc to", "crying", "khóc", "sad"], "tonton_friends5f8bd23bee7e07205e6f": ["b>>", "cười", "vui", "laugh", "lol"], "tonton_friends7b0ffcbfc0fa29a470eb": ["vui", "ăn mừng", "celebrate", "party"], "tonton_friends85ab071b3b5ed2008b4f": ["ok", "thích", "like", "chuẩn"], "tonton_friends8b580be837addef387bc": ["xỉu", "mệt", "kiệt sức"], "tonton_friendsa9682dd8119df8c3a18c": ["lạnh", "cold", "run", "shiver"], "tonton_friendsb04f2cff10baf9e4a0ab": ["cà phê", "coffee", "buổi sáng", "morning"], "tonton_friendscc93452379669038c977": ["giận", "angry", "tức", "giận dỗi"], "tonton_friendscf994a29766c9f32c67d": ["xấu hổ", "shy", "ngại", "đỏ mặt"], "tonton_friendsdcf35a4366068f58d617": ["oops", "sực nhớ", "quên", "ngại"], "tonton_friendse0279194add1448f1dc0": ["ngon", "ăn", "yummy", "đói"], "tonton_friendsff8277324b77a229fb66": ["tạm biệt", "bye", "goodbye", "see you"], "troc_trang_46952": ["chào", "hi", "hello", "xin chào"], "troc_trang_46953": ["vui", "happy", "cười", "haha"], "troc_trang_46954": ["khóc", "cry", "sad", "buồn"], "troc_trang_46955": ["ban", "nhat", "roi", "yêu", "love", "thương", "thích"], "troc_trang_46956": ["giận", "angry", "hờn", "dỗi"], "troc_trang_46957": ["ok", "đồng ý", "okay", "ừ"], "troc_trang_46958": ["gi", "ua", "zo?", "không", "no", "phủ nhận"], "troc_trang_46959": ["cảm ơn", "thanks", "thank you"], "troc_trang_46960": ["adou", "xin lỗi", "sorry", "lỗi"], "troc_trang_46961": ["toang", "chúc ngủ ngon", "good night", "ngủ", "buồn ngủ"], "troc_trang_46962": ["bit", "khum", "tủi thân", "sad", "buồn"], "troc_trang_46963": ["nai xir", "hóng", "tò mò", "nhìn gì"], "usagyuuun_hay_ra_de_47145": ["chào", "hi", "hello", "vẫy tay"], "usagyuuun_hay_ra_de_47146": ["cười", "vui", "happy", "haha", "lol"], "usagyuuun_hay_ra_de_47147": ["khóc", "cry", "sad", "buồn"], "usagyuuun_hay_ra_de_47148": ["giận", "angry", "tức giận", "hừ"], "usagyuuun_hay_ra_de_47149": ["yêu", "love", "thương", "tim"], "usagyuuun_hay_ra_de_47150": ["ok", "ổn", "đồng ý", "chốt"], "usagyuuun_hay_ra_de_47151": ["sốc", "shock", "ngạc nhiên", "wow"], "usagyuuun_hay_ra_de_47152": ["buồn", "sad", "tủi thân", "tội nghiệp"], "usagyuuun_hay_ra_de_47153": ["ngủ", "good night", "ngủ ngon", "zzz"], "usagyuuun_hay_ra_de_47154": ["cười", "ha", "ha ha", "haha", "laughter", "cảm ơn", "thank you", "thanks"], "usagyuuun_hay_ra_de_47155": ["xin lỗi", "sorry", "lỗi"], "usagyuuun_hay_ra_de_47156": ["không", "no", "từ chối"], "usagyuuun_hay_ra_de_47157": ["toi lien !!", "ăn", "đói", "đói bụng"], "usagyuuun_hay_ra_de_47158": ["lam sao gio ?", "cười lớn", "lol", "lăn ra cười"], "usagyuuun_hay_ra_de_47159": ["chờ", "đợi", "suy nghĩ", "hmm"], "usagyuuun_hay_ra_de_47160": ["vui", "happy", "nhảy", "dance"], "usagyuuun_hay_ra_de_47161": ["giận dỗi", "hờn", "dỗi"], "usagyuuun_hay_ra_de_47162": ["que", "khóc to", "gào", "cry"], "usagyuuun_hay_ra_de_47163": ["yêu thương", "ôm", "hug"], "usagyuuun_hay_ra_de_47164": ["bối rối", "confused", "hả"], "usagyuuun_hay_ra_de_47165": ["khen", "giỏi", "tuyệt", "cool"], "usagyuuun_hay_ra_de_47166": ["mệt", "kiệt sức", "xỉu", "ốm"], "usagyuuun_hay_ra_de_47167": ["no vai", "bye", "goodbye", "tạm biệt"], "zapy_do_tri_1342e32ade6f37316e7e": ["toi cong chien", "chào", "xin chào", "hi", "hello"], "zapy_do_tri_1391edf9d0bc39e260ad": ["shin lui", "cảm ơn", "thanks"], "zapy_do_tri_1c66e50ed84b3115685a": ["mon nha", "xin lỗi", "sorry", "lỗi"], "zapy_do_tri_2cdad7b2eaf703a95ae6": ["do", "yêu", "love", "thương"], "zapy_do_tri_2ddcdab4e7f10eaf57e0": ["etoet", "vui", "cười", "happy", "haha"], "zapy_do_tri_5bccaaa497e17ebf27f0": ["hetnuoocham", "khóc", "sad", "buồn"], "zapy_do_tri_76be83d6be9357cd0e82": ["okayyy", "giận", "angry", "hờn"], "zapy_do_tri_a155593d64788d26d469": ["ula troi", "ok", "okela", "đồng ý"], "zapy_do_tri_a2fd549569d0808ed9c1": ["j zi chai", "không", "no"], "zapy_do_tri_b0804fe872ad9bf3c2bc": ["ngủ", "buồn ngủ", "sleepy"], "zapy_do_tri_e5eb11832cc6c5989cd7": ["cham kem", "hỏi", "gì", "hả"], "zapy_do_tri_f5eb0f8332c6db9882d7": ["khum", "bye", "tạm biệt", "gặp lại"], "zapy_thanh_am_tieng_viet_0143d722ea6703395a76": ["duoo cia ne", "chào", "hi", "xin chào", "hello"], "zapy_thanh_am_tieng_viet_30c5dfa4e2e10bbf52f0": ["cai chi rha?", "vui", "happy", "cười", "haha"], "zapy_thanh_am_tieng_viet_3940d021ed64043a5d75": ["het", "say", "yêu", "love", "thương", "thích"], "zapy_thanh_am_tieng_viet_3d4dd32cee6907375e78": ["goi", "xong", "cảm ơn", "thanks", "thank you"], "zapy_thanh_am_tieng_viet_58d6b5b788f261ac38e3": ["@ue", "de", "khóc", "cry", "sad", "buồn"], "zapy_thanh_am_tieng_viet_69fc859db8d8518608c9": ["choa", "chu", "giận", "angry", "hờn", "dỗi"], "zapy_thanh_am_tieng_viet_728fa0ee9dab74f52dba": ["an", "chua", "com", "ok", "đồng ý", "ừ"], "zapy_thanh_am_tieng_viet_7d159574a831416f1820": ["chiu", "day", "wong", "xin lỗi", "sorry", "lỗi"], "zapy_thanh_am_tieng_viet_88ff589e65db8c85d5ca": ["gii", "ngủ ngon", "good night", "chúc ngủ ngon"], "zapy_thanh_am_tieng_viet_9f304c517114984ac105": ["trom viaa", "nhạc", "nghe nhạc", "music"], "zapy_thanh_am_tieng_viet_c60817692a2cc3729a3d": ["@u!", "hoa", "qua", "không", "no", "bái bai"], "zapy_thanh_am_tieng_viet_e99a02fb3fbed6e08faf": ["dang", "tạm biệt", "bye", "gặp lại sau"]};
 // build the element for a sticker; multi-frame pack files are horizontal sprite
 // sheets (N frames of 130x130) — rendered as a span with animated background-position
 let stickerSpriteSeq = 0;
@@ -706,7 +1075,15 @@ const englishTranslations = {
   'Xoá tài khoản':'Delete account',
   'User':'User',
   'Moderator':'Moderator',
-  'Admin':'Admin'
+  'Admin':'Admin',
+  'Quản lý kho sticker':'Sticker collection',
+  'Sắp xếp kho sticker':'Sticker collection',
+  'Tìm bộ sticker...':'Search sticker packs...',
+  'Tìm bộ sticker':'Search sticker packs',
+  'Thêm bộ sticker bạn thích':'Add the sticker packs you like',
+  'Chọn ✏️ trong tab Sticker để thêm bộ sticker bạn thích':'Tap ✏️ in the Sticker tab to add sticker packs',
+  'Không có bộ sticker nào khớp.':'No matching sticker packs.',
+  'Recent':'Recent'
 };
 const vietnameseTranslations = Object.entries(englishTranslations).reduce((translations,[vietnamese,english]) => {
   if (!(english in translations)) translations[english] = vietnamese;
@@ -3013,7 +3390,7 @@ function showFullscreenMessage(message) {
       const line = document.createElement('div');
       line.className = 'fullscreen-message-line';
       if (message.sticker) {
-        const sticker = chatStickers.find(item => item.id === message.sticker);
+        const sticker = resolveStickerId(message.sticker);
         if (sticker) {
           line.replaceWith(makeStickerImage(sticker, 'chat-sticker-message', false));
           scheduleFullscreenMessageRemoval(previousCard);
@@ -3039,7 +3416,7 @@ function showFullscreenMessage(message) {
   text.className = 'fullscreen-message-text';
   const line = document.createElement('div');
   line.className = 'fullscreen-message-line';
-  const sticker = chatStickers.find(item => item.id === message.sticker);
+  const sticker = resolveStickerId(message.sticker);
   if (sticker) {
     text.appendChild(makeStickerImage(sticker, 'chat-sticker-message', false));
   } else {
@@ -3086,7 +3463,7 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
   if (uid && uid === currentUser.uid) row.classList.add('own-message');
   const safeName = escapeHtml(name || 'Người xem');
   const safeText = escapeHtml(convertChatEmoticons(text || ''));
-  const sticker = chatStickers.find(item => item.id === stickerId);
+  const sticker = resolveStickerId(stickerId);
   const contentText = sticker
     ? makeStickerImage(sticker, 'chat-sticker-message', false).outerHTML
     : gifUrl
@@ -3390,6 +3767,79 @@ chatInput.addEventListener('blur',() => stopTyping());
 chatInput.addEventListener('pointerdown',() => {
   chatEmojiPicker.hidden = true;
 });
+
+// sticker suggestion bar: typing text shows matching stickers above the
+// toolbar; picking one sends it, clearing/continuing typing hides the bar
+const chatStickerSuggest = document.createElement('div');
+chatStickerSuggest.id = 'chat-sticker-suggest';
+chatStickerSuggest.hidden = true;
+const chatBox = chatInput.closest('.chat-box');
+chatBox.insertBefore(chatStickerSuggest,chatBox.querySelector('.chat-tools'));
+let stickerSuggestItems = [];
+let stickerSuggestDismissed = false;
+function updateStickerSuggestions() {
+  const raw = chatInput.value.trim();
+  const query = raw.toLowerCase();
+  // "cảm ơn" (one phrase) still suggests; once a second space appears the user
+  // is writing a full sentence ("cảm ơn nhé") → hide the bar
+  const multiWord = (raw.match(/\s/g) || []).length >= 2;
+  if (!query || query.length < 2 || multiWord || stickerSuggestDismissed || !currentProfile.vip) {
+    chatStickerSuggest.hidden = true;
+    chatStickerSuggest.replaceChildren();
+    stickerSuggestItems = [];
+    return;
+  }
+  // suggestions search ALL packs — 1) filename match, 2) per-sticker tag match.
+  // Strict matching: the typed word must EQUAL a tag (or be its prefix while
+  // still typing, e.g. "cảm" matches "cảm ơn") — no fuzzy substring both ways,
+  // so "anh yêu" won't match stickers tagged "yêu"
+  const myStickers = chatStickers;
+  const nameMatches = myStickers.filter(item => item.id.toLowerCase() === query || (item.label || '').toLowerCase() === query);
+  const tagMatches = myStickers.filter(item => (chatStickerTags[item.id] || []).some(tag => tag === query || tag.startsWith(query)));
+  const seen = new Set();
+  const finalList = [...nameMatches,...tagMatches].filter(item => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  }).slice(0,12);
+  if (!finalList.length) {
+    chatStickerSuggest.hidden = true;
+    chatStickerSuggest.replaceChildren();
+    stickerSuggestItems = [];
+    return;
+  }
+  stickerSuggestItems = finalList;
+  chatStickerSuggest.replaceChildren(...finalList.map(sticker => {
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'chat-sticker';
+    cell.appendChild(makeStickerImage(sticker,'chat-sticker-item-img',false));
+    cell.onclick = () => {
+      hideStickerSuggestions();
+      chatInput.value = '';
+      sendSticker(sticker);
+    };
+    return cell;
+  }));
+  chatStickerSuggest.hidden = false;
+}
+function hideStickerSuggestions() {
+  stickerSuggestDismissed = true;
+  chatStickerSuggest.hidden = true;
+  chatStickerSuggest.replaceChildren();
+  stickerSuggestItems = [];
+}
+chatInput.addEventListener('input',() => {
+  if (!chatInput.value.trim()) stickerSuggestDismissed = false; // re-arm on empty
+  updateStickerSuggestions();
+});
+// wheel scrolls the suggestion bar horizontally
+chatStickerSuggest.addEventListener('wheel',event => {
+  if (!chatStickerSuggest.hidden) {
+    event.preventDefault();
+    chatStickerSuggest.scrollLeft += event.deltaY;
+  }
+},{passive:false});
 chatInput.addEventListener('keydown',event => {
   if (event.key === 'Enter') sendChat();
 });
@@ -3497,7 +3947,7 @@ function hideStickerPreview() {
 chatEmojiPicker.addEventListener('mouseover', event => {
   const button = event.target.closest('.chat-sticker');
   if (!button || !button.dataset.stickerId) return;
-  const sticker = chatStickers.find(item => item.id === button.dataset.stickerId);
+  const sticker = resolveStickerId(button.dataset.stickerId);
   if (sticker) showStickerPreview(sticker, button);
 });
 chatEmojiPicker.addEventListener('mouseout', event => {
@@ -3547,7 +3997,7 @@ function renderRecentChatSticker() {
     chatRecentSticker.appendChild(label);
   }
   recentChatStickers.forEach(id => {
-    const sticker = chatStickers.find(item => item.id === id);
+    const sticker = resolveStickerId(id);
     if (!sticker) return;
     const button = document.createElement('button');
     button.type = 'button';
@@ -3779,6 +4229,7 @@ chatStickerGroupTabs.querySelectorAll('.chat-sticker-group-tab').forEach((tab,in
 // clicking a sticker in a sent message re-opens the picker scrolled to the
 // sticker's pack, with that sticker briefly highlighted
 function openStickerPickerAt(stickerId) {
+  stickerId = legacyStickerIds[stickerId] || stickerId;
   const groupIndex = chatStickerGroups.findIndex(group => group.stickers.some(item => item.id === stickerId));
   const stickerTab = chatEmojiPicker.querySelector('[data-picker-tab="sticker"]');
   if (stickerTab) stickerTab.click();
@@ -3809,9 +4260,9 @@ function openStickerOrderEditor() {
   overlay.id = 'sticker-order-modal';
   overlay.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(4,5,8,.72);display:flex;align-items:center;justify-content:center;padding:20px;';
   const modal = document.createElement('div');
-  modal.style.cssText = 'width:300px;max-height:70vh;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 16px 40px rgba(0,0,0,.45);';
+  modal.style.cssText = 'width:380px;max-width:calc(100vw - 32px);max-height:78vh;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 16px 40px rgba(0,0,0,.45);';
   const head = document.createElement('div');
-  head.style.cssText = 'padding:14px 16px 8px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center;';
+  head.style.cssText = 'padding:16px 18px 8px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;';
   head.innerHTML = '<span>Quản lý kho sticker</span><button type="button" style="border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;">✕</button>';
   head.querySelector('button').onclick = () => overlay.remove();
   const list = document.createElement('div');
@@ -3820,7 +4271,7 @@ function openStickerOrderEditor() {
   const search = document.createElement('input');
   search.type = 'text';
   search.placeholder = 'Tìm bộ sticker...';
-  search.style.cssText = 'margin:2px 2px 8px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);padding:0 10px;font-size:12px;outline:none;flex:none;';
+  search.style.cssText = 'margin:2px 2px 10px;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);padding:0 12px;font-size:13px;outline:none;flex:none;';
   search.addEventListener('input',() => draw());
   search.addEventListener('keydown',event => { if (event.key === 'Escape') { search.value = ''; draw(); } });
   const commit = () => { draw(); saveStickerGroupOrder(); };
@@ -3836,7 +4287,7 @@ function openStickerOrderEditor() {
     stickerGroupOrder = order;
     commit();
   };
-  const btnStyle = 'width:28px;height:28px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);cursor:pointer;font-size:14px;';
+  const btnStyle = 'width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer;font-size:15px;';
   const draw = () => {
     const query = search.value.trim().toLowerCase();
     const added = applyStickerGroupOrder().filter(group => !query || group.label.toLowerCase().includes(query));
@@ -3856,7 +4307,7 @@ function openStickerOrderEditor() {
       const addedIndex = stickerGroupOrder.indexOf(group.id);
       const row = document.createElement('div');
       row.draggable = isAdded;
-      row.style.cssText = `display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#20232e;${isAdded ? 'cursor:grab;' : 'opacity:.55;'}`;
+      row.style.cssText = `display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#20232e;${isAdded ? 'cursor:grab;' : 'opacity:.55;'}`;
       if (isAdded) {
         row.ondragstart = event => {
           event.dataTransfer.setData('text/plain',String(addedIndex));
@@ -3878,11 +4329,11 @@ function openStickerOrderEditor() {
         };
       }
       const preview = makeStickerImage(group.stickers[0], 'chat-sticker-item-img', false);
-      preview.style.setProperty('width','26px');
-      preview.style.setProperty('height','26px');
+      preview.style.setProperty('width','34px');
+      preview.style.setProperty('height','34px');
       preview.style.setProperty('flex','none');
       const label = document.createElement('span');
-      label.style.cssText = 'flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+      label.style.cssText = 'flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
       label.textContent = group.label;
       const toggle = document.createElement('button');
       toggle.type = 'button';
