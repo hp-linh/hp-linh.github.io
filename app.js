@@ -42,7 +42,15 @@ const database = getDatabase(app);
 const colors = ['#7c6cf2','#e85d75','#3fa7d6','#4caf82','#b66bc3','#d49a45','#4a90a4','#dc7b50'];
 const basicReactionEmojis = ['❤️','😂','😮','👏'];
 const allReactionEmojis = ['❤️','😂','😮','👏','🔥','🎉','👍','👎','😍','🤔','😢','😡'];
-const chatEmojis = ['😀','😂','😍','😎','😡','😱','😢','🤔','😴','🤯','😮','👏','👍','👎','🔥','🎉','❤️','👀','🙏','💯','🥳','😈','🤩','😅'];
+const chatEmojis = [
+  '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','☺️','😚','😙','🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','🤥','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','😵','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','😟','🙁','☹️','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀','☠️','💩','🤡','👹','👺','👻','👽','👾','🤖','😺','😸','😹','😻','😼','😽','🙀','😿','😾',
+  '👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍️','💅','🤳','💪','🦾','🦿','🦵','🦶','👂','🦻','👃','🧠','🫀','🫁','🦷','🦴','👀','👁️','👅','👄',
+  '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️','✝️','☪️','🕉️','☸️','✡️','🔯','🕎','☯️','☦️','🛐','⛎','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','🆔','⚛️','🉑','☢️','☣️',
+  '🔥','✨','⭐','🌟','💫','💥','💢','💦','💨','💬','👁️‍🗨️','🗨️','🗯️','💭','💤','👋','🎉','🎊','🎈','🎁','🎀','🏆','🥇','🥈','🥉','⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🏓','🏸','🥅','⛳','🏹','🎣','🤿','🥊','🥋','🎽','🛹','🛼','🛷','⛸️','🥌','🎿','🏂',
+  '🍇','🍈','🍉','🍊','🍋','🍌','🍍','🥭','🍎','🍏','🍐','🍑','🍒','🍓','🥝','🍅','🥥','🥑','🍆','🥔','🥕','🌽','🌶️','🥬','🥦','🧄','🧅','🥜','🌰','🍞','🥐','🥖','🥨','🥯','🥞','🧇','🧀','🍖','🍗','🥩','🥓','🍔','🍟','🍕','🌭','🥪','🌮','🌯','🥙','🧆','🥚','🍳','🥘','🍲','🥣','🥗','🍿','🧈','🧂','🥫','🍱','🍘','🍙','🍚','🍛','🍜','🍝','🍠','🍢','🍣','🍤','🍥','🥮','🍡','🥟','🥠','🥡','🦀','🦞','🦐','🦑','🦪','🍦','🍧','🍨','🍩','🍪','🎂','🍰','🧁','🥧','🍫','🍬','🍭','🍮','🍯','🍼','🥛','☕','🍵','🍶','🍾','🍷','🍸','🍹','🍺','🍻','🥂','🥃','🥤','🧋','🧃','🧉','🧊',
+  '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐽','🐸','🐵','🙈','🙉','🙊','🐒','🐔','🐧','🐦','🐤','🐣','🐥','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🪱','🐛','🦋','🐌','🐞','🪲','🪳','🦟','🪰','🦗','🕷️','🕸️','🦂','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦞','🦀','🪸','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐅','🐆','🦓','🦍','🦧','🦣','🐘','🦛','🦏','🐪','🐫','🦒','🦘','🦬','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🦮','🐕‍🦺','🐈','🐈‍⬛','🪶','🐓','🦃','🦤','🦚','🦜','🦢','🦩','🕊️','🐇','🦝','🦨','🦡','🦦','🦥','🐁','🐀','🐿️','🦔',
+  '🌍','🌎','🌏','🌕','🌖','🌗','🌘','🌑','🌒','🌓','🌔','🌚','🌝','🌞','🪐','💫','⭐','🌟','✨','⚡','☄️','💥','🔥','🌪️','🌈','☀️','🌤️','⛅','🌥️','☁️','🌦️','🌧️','⛈️','🌩️','🌨️','❄️','☃️','⛄','🌬️','💨','💧','💦','☔','☂️','🌊','🌫️'
+];
 const chatStickerGroups = [
   {
     id:'qoobee',
@@ -1177,6 +1185,16 @@ onAuthStateChanged(auth, user => {
       return;
     }
     currentProfile = profile;
+    const savedRecentEmojis = profile.settings?.recentChatEmojis;
+    const savedRecentStickers = profile.settings?.recentChatStickers;
+    if (Array.isArray(savedRecentEmojis)) {
+      recentChatEmojis = savedRecentEmojis.filter(value => typeof value === 'string').slice(0,10);
+      renderRecentChatEmoji();
+    }
+    if (Array.isArray(savedRecentStickers)) {
+      recentChatStickers = savedRecentStickers.filter(id => chatStickers.some(sticker => sticker.id === id)).slice(0,10);
+      renderRecentChatSticker();
+    }
     applyFullscreenClockVisible(profile.settings?.fullscreenClockVisible === true);
     const savedFullscreenChatPreference = profile.settings?.fullscreenChatAlwaysVisible;
     if (typeof savedFullscreenChatPreference === 'boolean') {
@@ -3122,15 +3140,37 @@ chatInput.addEventListener('mousedown',event => {
   chatEmojiPicker.hidden = true;
 });
 const chatEmojiGrid = document.getElementById('chat-emoji-grid');
+const chatEmojiGroupTabs = document.getElementById('chat-emoji-group-tabs');
+const chatEmojiPrev = document.getElementById('chat-emoji-prev');
+const chatEmojiNext = document.getElementById('chat-emoji-next');
+const chatEmojiGroupNavigation = document.getElementById('chat-emoji-group-navigation');
+let activeEmojiGroupIndex = 0;
+const chatPickerFooter = document.getElementById('chat-picker-footer');
 const chatStickerGrid = document.getElementById('chat-sticker-grid');
 const chatStickerPanel = document.getElementById('chat-sticker-panel');
 const chatStickerGroupTabs = document.getElementById('chat-sticker-group-tabs');
+const chatStickerPrev = document.getElementById('chat-sticker-prev');
+const chatStickerNext = document.getElementById('chat-sticker-next');
+const chatStickerGroupNavigation = document.getElementById('chat-sticker-group-navigation');
+const chatRecentEmoji = document.getElementById('chat-recent-emoji');
+const chatRecentSticker = document.getElementById('chat-recent-sticker');
+let recentChatEmojis = [];
+let recentChatStickers = [];
 const chatGifPanel = document.getElementById('chat-gif-panel');
 const chatGifSearch = document.getElementById('chat-gif-search');
 const chatGifGrid = document.getElementById('chat-gif-grid');
 let giphySearchTimer = null;
 let giphyRequestId = 0;
 let giphyConfigUnsubscribe = null;
+const chatEmojiGroups = [
+  { id:'face',label:'Cảm xúc',icon:'😀',predicate: emoji => emoji.codePointAt(0) >= 0x1F600 && emoji.codePointAt(0) <= 0x1F64F },
+  { id:'people',label:'Người & cơ thể',icon:'👋',predicate: emoji => (emoji.codePointAt(0) >= 0x1F466 && emoji.codePointAt(0) <= 0x1F4A9) || (emoji.codePointAt(0) >= 0x1FAF0 && emoji.codePointAt(0) <= 0x1FAFF) },
+  { id:'animals',label:'Động vật',icon:'🐶',predicate: emoji => /[\u{1F400}-\u{1F43F}\u{1F980}-\u{1F9A0}]/u.test(emoji) },
+  { id:'food',label:'Thực phẩm',icon:'🍕',predicate: emoji => /[\u{1F32D}-\u{1F37F}\u{1F9C0}-\u{1F9CA}]/u.test(emoji) },
+  { id:'travel',label:'Du lịch & đồ vật',icon:'✈',predicate: emoji => /[\u{1F300}-\u{1F32C}\u{1F680}-\u{1F6FF}]/u.test(emoji) },
+  { id:'activity',label:'Hoạt động',icon:'⚽',predicate: emoji => /[\u{1F3A0}-\u{1F3FF}\u{1F94A}-\u{1FA80}]/u.test(emoji) },
+  { id:'symbols',label:'Ký hiệu & cờ',icon:'❤️',predicate: emoji => /[\u{1F000}-\u{1F02F}\u{1F100}-\u{1F1FF}\u{1F300}-\u{1F5FF}\u{2600}-\u{27BF}]/u.test(emoji) }
+];
 function insertChatEmoji(value) {
   const start = chatInput.selectionStart ?? chatInput.value.length;
   const end = chatInput.selectionEnd ?? start;
@@ -3139,6 +3179,7 @@ function insertChatEmoji(value) {
   chatInput.focus();
   chatInput.setSelectionRange(cursor,cursor);
   chatEmojiPicker.hidden = true;
+  rememberChatEmoji(value);
 }
 function renderChatPickerItems(values,grid,className) {
   values.forEach(value => {
@@ -3157,12 +3198,164 @@ function renderChatPickerItems(values,grid,className) {
       image.draggable = false;
       button.title = value.label;
       button.appendChild(image);
-      button.onclick = () => sendSticker(value);
+      button.onclick = () => {
+        rememberChatSticker(value);
+        sendSticker(value);
+      };
     }
     grid.appendChild(button);
   });
 }
-renderChatPickerItems(chatEmojis,chatEmojiGrid,'chat-emoji');
+function rememberChatEmoji(value) {
+  recentChatEmojis = [value,...recentChatEmojis.filter(item => item !== value)].slice(0,10);
+  renderRecentChatEmoji();
+  saveChatRecentItems();
+}
+function rememberChatSticker(value) {
+  recentChatStickers = [value.id,...recentChatStickers.filter(id => id !== value.id)].slice(0,10);
+  renderRecentChatSticker();
+  saveChatRecentItems();
+}
+function saveChatRecentItems() {
+  if (!currentUser) return;
+  set(ref(database,`users/${currentUser.uid}/settings/recentChatEmojis`),recentChatEmojis).catch(error => console.error(error));
+  set(ref(database,`users/${currentUser.uid}/settings/recentChatStickers`),recentChatStickers).catch(error => console.error(error));
+}
+function renderRecentChatEmoji() {
+  chatRecentEmoji.replaceChildren();
+  if (!recentChatEmojis.length) {
+    const label = document.createElement('span');
+    label.className = 'chat-picker-empty-recent';
+    label.textContent = 'Chưa dùng';
+    chatRecentEmoji.appendChild(label);
+  }
+  recentChatEmojis.forEach(value => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chat-emoji';
+    button.textContent = value;
+    button.title = value;
+    button.onclick = () => insertChatEmoji(value);
+    chatRecentEmoji.appendChild(button);
+  });
+}
+function renderRecentChatSticker() {
+  chatRecentSticker.replaceChildren();
+  if (!recentChatStickers.length) {
+    const label = document.createElement('span');
+    label.className = 'chat-picker-empty-recent';
+    label.textContent = 'Chưa dùng';
+    chatRecentSticker.appendChild(label);
+  }
+  recentChatStickers.forEach(id => {
+    const sticker = chatStickers.find(item => item.id === id);
+    if (!sticker) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chat-sticker';
+    button.title = sticker.label;
+    const image = document.createElement('img');
+    image.src = sticker.src;
+    image.alt = sticker.label;
+    button.appendChild(image);
+    button.onclick = () => sendSticker(sticker);
+    chatRecentSticker.appendChild(button);
+  });
+}
+renderRecentChatEmoji();
+renderRecentChatSticker();
+function renderEmojiGroups() {
+  chatEmojiGrid.querySelectorAll('.chat-emoji,.chat-emoji-section-title').forEach(item => item.remove());
+  const emojisByGroup = new Map(chatEmojiGroups.map(group => [group.id,[]]));
+  chatEmojis.forEach(value => {
+    const group = chatEmojiGroups.find(candidate => candidate.predicate(value)) || chatEmojiGroups[chatEmojiGroups.length - 1];
+    if (group) emojisByGroup.get(group.id).push(value);
+  });
+  chatEmojiGroups.forEach(group => {
+    const title = document.createElement('div');
+    title.className = 'chat-emoji-section-title';
+    title.dataset.emojiGroup = group.id;
+    title.textContent = group.label;
+    chatEmojiGrid.appendChild(title);
+    emojisByGroup.get(group.id).forEach(value => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'chat-emoji';
+      item.textContent = value;
+      item.title = value;
+      item.onclick = () => insertChatEmoji(value);
+      chatEmojiGrid.appendChild(item);
+    });
+  });
+}
+
+chatEmojiGrid.addEventListener('scroll',() => {
+  const gridTop = chatEmojiGrid.getBoundingClientRect().top;
+  const titles = [...chatEmojiGrid.querySelectorAll('.chat-emoji-section-title')];
+  const visibleBottom = chatEmojiGrid.getBoundingClientRect().bottom;
+  if (chatEmojiGrid.scrollTop + chatEmojiGrid.clientHeight >= chatEmojiGrid.scrollHeight - 2) {
+    const last = titles[titles.length - 1];
+    const group = chatEmojiGroups.find(item => item.id === last?.dataset.emojiGroup);
+    if (group) {
+      chatEmojiGroupTabs.querySelectorAll('.chat-emoji-group-tab').forEach(tab => tab.classList.toggle('active',tab.title === group.label));
+      chatPickerFooter.textContent = group.label;
+      activeEmojiGroupIndex = chatEmojiGroups.indexOf(group);
+      chatEmojiPrev.disabled = activeEmojiGroupIndex <= 0;
+      chatEmojiNext.disabled = activeEmojiGroupIndex >= chatEmojiGroups.length - 1;
+    }
+    return;
+  }
+  let active = titles[0];
+  titles.forEach(title => {
+    if (title.getBoundingClientRect().top <= gridTop + 28 && title.getBoundingClientRect().bottom <= visibleBottom) active = title;
+  });
+  if (!active) return;
+  const group = chatEmojiGroups.find(item => item.id === active.dataset.emojiGroup);
+  if (!group) return;
+  activeEmojiGroupIndex = chatEmojiGroups.indexOf(group);
+  chatEmojiGroupTabs.querySelectorAll('.chat-emoji-group-tab').forEach(tab => {
+    tab.classList.toggle('active',tab.title === group.label);
+  });
+  chatPickerFooter.textContent = group.label;
+  updateEmojiNavigation();
+});
+
+chatEmojiGroupTabs.replaceChildren();
+chatEmojiGroups.forEach((group,index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `chat-emoji-group-tab${index === 0 ? ' active' : ''}`;
+  button.textContent = group.icon;
+  button.title = group.label;
+  button.setAttribute('aria-label',group.label);
+  button.onclick = () => {
+    chatEmojiGroupTabs.querySelectorAll('.chat-emoji-group-tab').forEach(tab => tab.classList.toggle('active',tab === button));
+    chatPickerFooter.textContent = group.label;
+    activeEmojiGroupIndex = index;
+    updateEmojiNavigation();
+    const title = chatEmojiGrid.querySelector(`[data-emoji-group="${group.id}"]`);
+    if (title) {
+      chatEmojiGrid.scrollTo({ top:title.offsetTop - chatEmojiGrid.offsetTop - 8,behavior:'smooth' });
+    }
+  };
+  chatEmojiGroupTabs.appendChild(button);
+});
+renderEmojiGroups();
+chatEmojiPrev.onclick = () => {
+  if (activeEmojiGroupIndex <= 0) return;
+  chatEmojiGroupTabs.querySelectorAll('.chat-emoji-group-tab')[activeEmojiGroupIndex - 1].click();
+};
+chatEmojiNext.onclick = () => {
+  if (activeEmojiGroupIndex >= chatEmojiGroups.length - 1) return;
+  chatEmojiGroupTabs.querySelectorAll('.chat-emoji-group-tab')[activeEmojiGroupIndex + 1].click();
+};
+function updateEmojiNavigation() {
+  chatEmojiPrev.disabled = activeEmojiGroupIndex <= 0;
+  chatEmojiNext.disabled = activeEmojiGroupIndex >= chatEmojiGroups.length - 1;
+  const active = chatEmojiGroupTabs.querySelector('.active');
+  active?.scrollIntoView({ behavior:'smooth',block:'nearest',inline:'center' });
+}
+updateEmojiNavigation();
 chatStickerGroupTabs.replaceChildren();
 chatStickerGroups.forEach((group,index) => {
   const button = document.createElement('button');
@@ -3181,6 +3374,8 @@ chatStickerGroups.forEach((group,index) => {
   chatStickerGroupTabs.appendChild(button);
 });
 renderChatPickerItems(chatStickerGroups[0].stickers,chatStickerGrid,'chat-sticker');
+chatStickerPrev.disabled = true;
+chatStickerNext.disabled = chatStickerGroups.length <= 1;
 chatEmojiPicker.querySelectorAll('[data-picker-tab]').forEach(tab => {
   tab.onclick = () => {
     const mode = tab.dataset.pickerTab;
@@ -3191,6 +3386,11 @@ chatEmojiPicker.querySelectorAll('[data-picker-tab]').forEach(tab => {
     chatStickerPanel.hidden = !sticker;
     chatGifPanel.hidden = !gif;
     chatEmojiGrid.hidden = sticker || gif;
+    chatEmojiGroupTabs.hidden = sticker || gif;
+    chatStickerGroupTabs.hidden = !sticker;
+    chatEmojiGroupNavigation.hidden = sticker || gif;
+    chatStickerGroupNavigation.hidden = !sticker;
+    chatPickerFooter.textContent = sticker ? 'Qoobee Agapi' : gif ? 'GIF' : document.querySelector('.chat-emoji-group-tab.active')?.title || 'Cảm xúc';
     if (gif) loadGiphyTrending();
   };
 });
@@ -3205,6 +3405,15 @@ chatEmojiButton.onclick = () => {
   chatEmojiGrid.hidden = false;
   chatStickerPanel.hidden = true;
   chatGifPanel.hidden = true;
+  chatEmojiGroupTabs.hidden = false;
+  chatStickerGroupTabs.hidden = true;
+  chatEmojiGroupTabs.querySelectorAll('.chat-emoji-group-tab').forEach((tab,index) => tab.classList.toggle('active',index === 0));
+  chatPickerFooter.textContent = 'Cảm xúc';
+  chatEmojiGrid.scrollTop = 0;
+  chatEmojiGroupNavigation.hidden = false;
+  chatStickerGroupNavigation.hidden = true;
+  activeEmojiGroupIndex = 0;
+  updateEmojiNavigation();
 };
 async function loadGiphy(query = '') {
   if (!giphyApiKey) {

@@ -39,6 +39,14 @@
             ".write": "auth != null && auth.uid == $uid",
             ".validate": "newData.isBoolean()"
           },
+          "recentChatEmojis": {
+            ".write": "auth != null && auth.uid == $uid",
+            ".validate": "newData.hasChildren() || newData.val() == null"
+          },
+          "recentChatStickers": {
+            ".write": "auth != null && auth.uid == $uid",
+            ".validate": "newData.hasChildren() || newData.val() == null"
+          },
           "fullscreenChatAlwaysVisible": {
             ".write": "auth != null && auth.uid == $uid",
             ".validate": "newData.isBoolean()"
