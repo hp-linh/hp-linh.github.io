@@ -3223,12 +3223,24 @@ document.getElementById('copy-room').onclick = async () => {
   }
 };
 
+// keyed DOM reuse between renders: sending a message or reacting used to wipe
+// and rebuild every message row (seconds of lag in long-lived rooms); now only
+// changed rows are rebuilt and reactions update in place
+const messageRowElements = new Map();
 function renderMessages(snapshot) {
   const box = document.getElementById('messages');
-  box.innerHTML = '<div id="chat-scroll-date" class="chat-scroll-date" hidden><span></span></div><div class="system-message">Tin nhắn được lưu trong phòng</div>';
+  if (!box.querySelector(':scope > #chat-scroll-date')) {
+    const dateBadge = document.createElement('div');
+    dateBadge.id = 'chat-scroll-date';
+    dateBadge.className = 'chat-scroll-date';
+    dateBadge.hidden = true;
+    dateBadge.appendChild(document.createElement('span'));
+    const systemMessage = document.createElement('div');
+    systemMessage.className = 'system-message';
+    systemMessage.textContent = 'Tin nhắn được lưu trong phòng';
+    box.replaceChildren(dateBadge,systemMessage);
+  }
   const isInitial = !messagesInitialized;
-  let previousMessage = null;
-  let previousDateKey = '';
   const orderedMessages = [];
   snapshot.forEach(child => {
     orderedMessages.push({ id:child.key,message:child.val() });
@@ -3246,6 +3258,9 @@ function renderMessages(snapshot) {
     }
     return aId.length - bId.length;
   });
+  const desired = [];
+  let previousMessage = null;
+  let previousDateKey = '';
   orderedMessages.forEach(({ id,message }) => {
     if (!message) return;
     const childKey = id;
@@ -3260,18 +3275,65 @@ function renderMessages(snapshot) {
       ? `${messageDate.getFullYear()}-${messageDate.getMonth()}-${messageDate.getDate()}`
       : '';
     if (messageDateKey && messageDateKey !== previousDateKey) {
-      addMessageDateSeparator(messageDate);
+      const label = formatMessageDateLabel(messageDate);
+      desired.push({
+        key:`sep:${messageDateKey}`,
+        sig:label,
+        build:() => {
+          const separator = document.createElement('div');
+          separator.className = 'message-date-separator';
+          separator.textContent = label;
+          separator.dataset.sig = label;
+          separator.dataset.key = label;
+          return separator;
+        }
+      });
       previousDateKey = messageDateKey;
     }
     const grouped = messagesAreGrouped(previousMessage,message);
     const showTime = !grouped || formatChatTime(previousMessage.time) !== formatChatTime(message.time);
-    addChat(message.name,message.text,message.time,message.color,childKey,message.reactions,message.vip,message.uid,message.replyTo,grouped,showTime,message.sticker,message.gif);
+    const sig = JSON.stringify([message.name,message.text || '',message.time,message.color,message.vip,message.uid || '',message.replyTo || null,message.sticker || '',message.gif || '',grouped,showTime]);
+    desired.push({ key:`msg:${childKey}`,sig,reactions:message.reactions,build:() => buildChatRow(childKey,message,grouped,showTime,sig) });
     previousMessage = message;
   });
   messagesInitialized = true;
+  reconcileChatRows(box,desired);
+  for (const item of desired) {
+    if (!item.build) continue;
+    const row = messageRowElements.get(item.key);
+    if (row && item.reactions) renderReactionStrip(row,item.reactions);
+  }
   chatDateScrollSuppressedUntil = performance.now() + 120;
   box.scrollTop = box.scrollHeight;
   renderFullscreenMiniChatMessages();
+}
+
+// keyed diff: reuse existing rows in place, move when order changes, drop stale
+function reconcileChatRows(box,desired) {
+  let cursor = box.children[2] || null;
+  for (const item of desired) {
+    let row = messageRowElements.get(item.key);
+    if (row && row.dataset.sig !== item.sig) {
+      if (row === cursor) cursor = row.nextElementSibling;
+      row.remove();
+      messageRowElements.delete(item.key);
+      row = null;
+    }
+    if (!row) row = item.build();
+    messageRowElements.set(item.key,row);
+    if (row === cursor) {
+      cursor = cursor.nextElementSibling;
+    } else {
+      box.insertBefore(row,cursor);
+    }
+  }
+  while (cursor) {
+    const next = cursor.nextElementSibling;
+    const key = cursor.classList.contains('message') ? `msg:${cursor.dataset.messageId}` : cursor.dataset.key ? `sep:${cursor.dataset.key}` : null;
+    if (key) messageRowElements.delete(key);
+    cursor.remove();
+    cursor = next;
+  }
 }
 
 function getMessageTimestamp(message,messageId) {
@@ -3448,9 +3510,15 @@ function showFullscreenMessage(message) {
   scheduleFullscreenMessageRemoval(card);
 }
 
-function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid = '',replyTo = null,grouped = false,showTime = true,stickerId = '',gifUrl = '') {
-  const box = document.getElementById('messages');
+function buildChatRow(messageId,message,grouped,showTime,sig) {
+  const { name,text,time,color,reactions = {},vip = false,uid = '',replyTo = null,sticker:stickerId = '',gif:gifUrl = '' } = message;
   const row = document.createElement('div');
+  row.className = 'message';
+  row.dataset.messageId = messageId;
+  row.dataset.senderName = name || 'Người xem';
+  row.dataset.senderText = text || '';
+  row.dataset.senderUid = uid || '';
+  row.dataset.sig = sig;
   row.className = 'message';
   row.dataset.messageId = messageId;
   row.dataset.senderName = name || 'Người xem';
@@ -3471,12 +3539,13 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
       : safeText;
   const allowedEmojis = sticker ? [] : (currentProfile.vip ? allReactionEmojis : basicReactionEmojis);
   let hasVisibleReaction = false;
-  const reactionButtons = allowedEmojis.map(emoji => {
+  allowedEmojis.forEach(emoji => {
     const count = reactions?.[emoji] ? Object.keys(reactions[emoji]).length : 0;
-    const active = !!reactions?.[emoji]?.[currentUser.uid];
     if (count > 0) hasVisibleReaction = true;
-    return `<button class="message-reaction" data-message="${messageId}" data-emoji="${emoji}" data-active="${active}" data-visible="${count > 0}">${emoji}${count ? ` ${count}` : ''}</button>`;
-  }).join('');
+  });
+  const reactionButtons = allowedEmojis.map(emoji =>
+    `<button class="message-reaction" data-message="${messageId}" data-emoji="${emoji}" data-active="false" data-visible="false">${emoji}</button>`
+  ).join('');
   const vipBadge = vip ? '<span class="vip-badge" title="VIP">★</span>' : '';
   const quoteAuthorIsSame = replyTo && (
     (replyTo.uid && uid && replyTo.uid === uid) ||
@@ -3487,14 +3556,7 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
     : '';
   const timeMarkup = showTime ? `<span class="message-time">${escapeHtml(formatChatTime(time))}</span>` : '';
   row.innerHTML = `<div class="avatar-wrap"><div class="avatar" style="background:${color || hashColor(name)}">${escapeHtml((name || 'N').trim()[0].toUpperCase())}</div>${vipBadge}</div><div class="message-content"><div class="message-head"><span class="message-name">${safeName}${vip?' <span class="vip-text">VIP</span>':''}</span>${timeMarkup}</div>${quote}<div class="message-content-row"><div class="message-text${sticker?' has-sticker':''}">${contentText}</div>${sticker?'':`<div class="message-actions"><button class="message-action-button message-like-button" type="button" title="Chọn cảm xúc" aria-label="Chọn cảm xúc" aria-expanded="false">👍</button><button class="message-action-button message-reply-button" type="button" title="Trả lời tin nhắn" aria-label="Trả lời tin nhắn">❞</button></div>`}</div><div class="message-reactions${hasVisibleReaction?' has-visible-reaction':''}">${reactionButtons}</div></div>`;
-  box.appendChild(row);
-  row.querySelectorAll('.message-reaction').forEach(button => {
-    const reactors = Object.entries(reactions?.[button.dataset.emoji] || {}).map(([reactorId,reactorName]) =>
-      typeof reactorName === 'string' ? reactorName : roomMemberNames[reactorId] || 'Người xem (tên chưa lưu)'
-    );
-    button.title = reactors.length ? [...new Set(reactors)].join(', ') : `React ${button.dataset.emoji}`;
-    button.onclick = () => reactToMessage(button.dataset.message,button.dataset.emoji);
-  });
+  renderReactionStrip(row,reactions);
   const likeButton = row.querySelector('.message-like-button');
   let pickerCloseTimer = null;
   const setPickerOpen = isOpen => {
@@ -3544,7 +3606,29 @@ function addChat(name,text,time,color,messageId,reactions = {},vip = false,uid =
     event.stopPropagation(); // keep the outside-click handler from closing the picker
     openStickerPickerAt(stickerId);
   });
-  box.scrollTop = box.scrollHeight;
+  return row;
+}
+
+// update reaction counts/active state in place — no row rebuild on react
+function renderReactionStrip(row,reactions = {}) {
+  row.querySelectorAll('.message-reaction').forEach(button => {
+    const emojiReactions = reactions?.[button.dataset.emoji] || {};
+    const count = Object.keys(emojiReactions).length;
+    const active = !!emojiReactions[currentUser.uid];
+    const reactors = Object.entries(emojiReactions).map(([reactorId,reactorName]) =>
+      typeof reactorName === 'string' ? reactorName : roomMemberNames[reactorId] || 'Người xem (tên chưa lưu)'
+    );
+    button.title = reactors.length ? [...new Set(reactors)].join(', ') : `React ${button.dataset.emoji}`;
+    button.dataset.active = String(active);
+    button.dataset.visible = String(count > 0);
+    button.textContent = count ? `${button.dataset.emoji} ${count}` : button.dataset.emoji;
+    button.onclick = () => reactToMessage(button.dataset.message,button.dataset.emoji);
+  });
+  const strip = row.querySelector('.message-reactions');
+  if (strip) {
+    const hasVisibleReaction = [...row.querySelectorAll('.message-reaction')].some(button => button.dataset.visible === 'true');
+    strip.classList.toggle('has-visible-reaction',hasVisibleReaction);
+  }
 }
 
 const messagesContainer = document.getElementById('messages');
