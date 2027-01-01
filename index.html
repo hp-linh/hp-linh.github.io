@@ -415,6 +415,9 @@
     .sidebar-tabs { height:48px; flex:none; display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--line); }
     .sidebar-tab { border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); font-weight:700; }
     .sidebar-tab.active { border-bottom-color:var(--accent); color:var(--text); }
+    /* mobile-only: collapse room head + player controls to free chat space */
+    .sidebar-tabs { position:relative; }
+    .mobile-space-toggle { display:none; position:absolute; left:0; top:0; width:34px; height:100%; border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); font-size:15px; place-items:center; padding:0; }
     .sidebar-panel { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
     .sidebar-panel[hidden] { display:none; }
     .playlist-toolbar { display:flex; align-items:center; gap:7px; padding:10px 12px 7px; }
@@ -686,7 +689,7 @@
     html[data-theme="red"] .sidebar,html[data-theme="red"] .lobby-shell,html[data-theme="red"] .auth-card,html[data-theme="red"] .pending-card,html[data-theme="red"] .admin-card,html[data-theme="red"] .modal,html[data-theme="red"] .lobby-panel,html[data-theme="red"] .room-item,html[data-theme="red"] .chat-input-wrap,html[data-theme="red"] .reaction-picker,html[data-theme="red"] .chat-emoji-picker { background:var(--panel); }
     html[data-event] body { background:var(--event-background); }
     html[data-event] .lobby-shell,html[data-event] .gate { background:transparent; }
-    @media (max-width: 820px) { body { overflow:auto; } .app { min-height:100dvh; height:auto; grid-template-columns:1fr; grid-template-rows:minmax(360px,58dvh) minmax(320px,42dvh); } .layout-splitter { display:none; } header { height:58px; padding:0 12px; } .stage { padding:10px 12px 6px; } .video-wrap { min-height:220px; } .player-controls { height:52px; } .main { position:relative; z-index:3; transform:translateZ(0); } .sidebar { border-left:0; border-top:1px solid var(--line); backdrop-filter:none; } .status span:last-child { display:none; } .floating-reaction { right:20px; } .lobby-shell { height:auto; min-height:100dvh; overflow:visible; } .lobby-grid { grid-template-columns:1fr; } .lobby-header { padding:0 12px; } .lobby-content { padding:24px 12px 50px; } }
+    @media (max-width: 820px) { body { overflow:auto; } .app { min-height:100dvh; height:auto; grid-template-columns:1fr; grid-template-rows:minmax(360px,58dvh) minmax(320px,42dvh); } .layout-splitter { display:none; } header { height:58px; padding:0 12px; } .stage { padding:10px 12px 6px; } .video-wrap { min-height:220px; } .player-controls { height:52px; } .main { position:relative; z-index:3; transform:translateZ(0); } .sidebar { border-left:0; border-top:1px solid var(--line); backdrop-filter:none; z-index:5; } .status span:last-child { display:none; } .floating-reaction { right:20px; } .chat-emoji-picker { position:fixed; left:10px; right:10px; bottom:80px; width:auto; height:min(420px,60dvh); max-height:60dvh; } .reaction-picker { position:fixed; left:10px; right:10px; bottom:80px; width:auto; height:320px; } .mobile-space-toggle { display:grid; } body.video-collapsed .room-head { display:none; } body.video-collapsed .player-controls { display:none; } body.video-collapsed .video-wrap { flex:1; } body.video-collapsed .mobile-space-toggle { border-bottom-color:var(--accent); color:var(--text); } .lobby-shell { height:auto; min-height:100dvh; overflow:visible; } .lobby-grid { grid-template-columns:1fr; } .lobby-header { padding:0 12px; } .lobby-content { padding:24px 12px 50px; } }
   </style>
 </head>
 <body>
@@ -827,6 +830,7 @@
         <button class="sidebar-tab active" data-sidebar-tab="chat">Chat</button>
         <button class="sidebar-tab" data-sidebar-tab="playlists">Playlists</button>
         <button class="sidebar-tab" data-sidebar-tab="history">History</button>
+        <button id="mobile-space-toggle" class="mobile-space-toggle" type="button" title="Thu gọn khu vực video để có thêm chỗ chat" aria-label="Thu gọn khu vực video">▲</button>
       </div>
       <div class="sidebar-panel" id="chat-panel">
         <div class="messages" id="messages"><div id="chat-scroll-date" class="chat-scroll-date" hidden><span></span></div><div class="system-message">Chào mừng đến phòng xem!</div></div>
@@ -903,7 +907,7 @@
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <div id="sticker-preview"></div>
-  <script type="module" src="./app.js?v=sticker101"></script>
+  <script type="module" src="./app.js?v=sticker110"></script>
   <!--
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";

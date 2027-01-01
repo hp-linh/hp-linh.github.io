@@ -4722,10 +4722,18 @@ window.updateVoiceButton = updateVoiceButton;
 const reactionPickerButton = document.getElementById('reaction-picker-button');
 reactionPickerButton.onclick = () => {
   reactionPicker.hidden = !reactionPicker.hidden;
+  if (reactionPicker.hidden) hideStickerPreview();
 };
 document.addEventListener('click',event => {
-  if (!event.target.closest('.reaction-bar')) reactionPicker.hidden = true;
+  if (!event.target.closest('.reaction-bar')) { reactionPicker.hidden = true; hideStickerPreview(); }
 });
+// touch devices fire mouseover without a matching mouseout — auto-hide the
+// preview so it can't linger on screen
+function autoHideTouchPreview() {
+  if (!('ontouchstart' in window)) return;
+  setTimeout(hideStickerPreview,900);
+}
+document.addEventListener('touchstart',autoHideTouchPreview,{ passive:true });
 // emoji / sticker tabs inside the reaction picker
 const reactionStickerGrid = document.getElementById('reaction-sticker-grid');
 const reactionPickerFooter = document.getElementById('reaction-picker-footer');
@@ -4810,6 +4818,7 @@ function renderReactionStickerTab() {
       button.dataset.stickerId = sticker.id;
       button.appendChild(makeStickerImage(sticker,'reaction-sticker-img',false));
       button.onclick = () => {
+        hideStickerPreview();
         reactionPicker.hidden = true;
         showReaction(sticker.id,currentProfile.displayName);
             if (currentRoomCode) set(push(ref(database,`rooms/${currentRoomCode}/reactions`)),{ reaction:sticker.id,uid:currentUser.uid,name:currentProfile.displayName,createdAt:serverTimestamp() });
@@ -5811,6 +5820,23 @@ document.querySelectorAll('[data-sidebar-tab]').forEach(button => {
     document.getElementById('history-panel').hidden = button.dataset.sidebarTab !== 'history';
   };
 });
+
+// mobile: collapse the video area + room head to free space for chat
+const mobileSpaceToggle = document.getElementById('mobile-space-toggle');
+if (mobileSpaceToggle) {
+  if (localStorage.getItem('w2g_video_collapsed') === '1') document.body.classList.add('video-collapsed');
+  const syncMobileToggle = () => {
+    const collapsed = document.body.classList.contains('video-collapsed');
+    mobileSpaceToggle.textContent = collapsed ? '▼' : '▲';
+    mobileSpaceToggle.title = collapsed ? 'Mở rộng khu vực video' : 'Thu gọn khu vực video để có thêm chỗ chat';
+  };
+  syncMobileToggle();
+  mobileSpaceToggle.onclick = () => {
+    document.body.classList.toggle('video-collapsed');
+    localStorage.setItem('w2g_video_collapsed',document.body.classList.contains('video-collapsed') ? '1' : '0');
+    syncMobileToggle();
+  };
+}
 
 function canEditRoomContent() {
   return currentProfile?.role === 'admin' || (currentProfile?.role !== 'moderator' && currentRoomMeta?.creatorUid === currentUser?.uid);
