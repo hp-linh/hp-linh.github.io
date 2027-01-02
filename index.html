@@ -28,7 +28,7 @@
     .layout-splitter:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
     body.layout-resizing { cursor:col-resize; user-select:none; }
     header { position:relative; z-index:2; height:68px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 24px; border-bottom:1px solid var(--line); }
-    .brand { display:flex; align-items:center; gap:11px; font-family:"Manrope",sans-serif; font-weight:800; letter-spacing:-.4px; }
+    .brand { display:flex; align-items:center; gap:11px; font-family:"Manrope",sans-serif; font-weight:800; letter-spacing:-.4px; color:var(--text); text-decoration:none; }
     .brand.clickable { cursor:pointer; }
     .brand-mark { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:url("./assets/huhu.svg") center/contain no-repeat; }
     .brand-mark svg { display:none; }
@@ -764,7 +764,7 @@
   </div>
 
   <div id="lobby-view" class="lobby-shell" hidden>
-    <header class="lobby-header"><div class="brand"><div class="brand-mark" aria-hidden="true"></div>HuHi</div><div class="room-actions"><button id="settings-button-lobby" class="btn icon-btn" type="button" title="Cài đặt" aria-label="Cài đặt">⚙</button><button id="profile-button-lobby" class="btn profile-button" type="button" aria-label="Thông tin tài khoản" title="Thông tin tài khoản"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Thông tin</span></button><button id="admin-button" class="btn" hidden>Quản trị</button><button id="lobby-logout" class="btn icon-btn" type="button" title="Đăng xuất" aria-label="Đăng xuất"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div></header>
+    <header class="lobby-header"><a class="brand" href="./"><div class="brand-mark" aria-hidden="true"></div>HuHi</a><div class="room-actions"><button id="settings-button-lobby" class="btn icon-btn" type="button" title="Cài đặt" aria-label="Cài đặt">⚙</button><button id="profile-button-lobby" class="btn profile-button" type="button" aria-label="Thông tin tài khoản" title="Thông tin tài khoản"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Thông tin</span></button><button id="admin-button" class="btn" hidden>Quản trị</button><button id="lobby-logout" class="btn icon-btn" type="button" title="Đăng xuất" aria-label="Đăng xuất"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div></header>
     <main class="lobby-content">
       <div class="martyrs-day-banner"><div class="martyrs-day-title">Ngày Thương binh - Liệt sĩ 27/7</div><div class="martyrs-day-caption">Đời đời ghi nhớ công ơn các anh hùng liệt sĩ</div></div>
       <div class="new-year-celebration"><span class="new-year-burst" aria-hidden="true"></span><span class="new-year-burst" aria-hidden="true"></span><div class="new-year-celebration-copy"><div class="new-year-celebration-title"><span>Chúc mừng năm mới</span> <span class="new-year-celebration-year"></span></div><span class="new-year-celebration-subtitle">Chúc bạn một năm mới rực rỡ!</span></div></div>
@@ -781,7 +781,7 @@
   <div class="app">
     <main class="main">
       <header>
-        <div class="brand clickable" id="room-brand" role="button" tabindex="0" title="Về trang chủ"><div class="brand-mark" aria-hidden="true"></div>HuHi</div>
+        <a class="brand clickable" id="room-brand" href="./" title="Về trang chủ"><div class="brand-mark" aria-hidden="true"></div>HuHi</a>
         <div class="header-actions">
           <button id="settings-button-room" class="btn icon-btn" type="button" title="Cài đặt" aria-label="Cài đặt">⚙</button>
           <button class="btn icon-btn" id="profile-button-room" type="button" title="Thông tin tài khoản" aria-label="Thông tin tài khoản"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
@@ -927,7 +927,7 @@
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <div id="sticker-preview"></div>
-  <script type="module" src="./app.js?v=20270102-1120"></script>
+  <script type="module" src="./app.js?v=20270102-1150"></script>
   <!--
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";

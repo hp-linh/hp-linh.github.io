@@ -3082,9 +3082,11 @@ function leaveRoom() {
 }
 
 const roomBrand = document.getElementById('room-brand');
-roomBrand.onclick = leaveRoom;
-roomBrand.onkeydown = event => {
-  if (event.key === 'Enter' || event.key === ' ') leaveRoom();
+// real <a href="./"> so browsers offer "open in new tab" — plain click still
+// leaves the room through SPA cleanup instead of a full page load
+roomBrand.onclick = event => {
+  event.preventDefault();
+  leaveRoom();
 };
 document.getElementById('delete-room-button').onclick = async () => {
   if (!currentRoomMeta || !canManageCurrentRoom()) return toast('Bạn không có quyền xoá phòng này.');
