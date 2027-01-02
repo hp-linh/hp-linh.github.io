@@ -836,7 +836,7 @@ const englishTranslations = {
   'Quản lý tên hiển thị, ngày sinh và mật khẩu.':'Manage your display name, birthday, and password.',
   'Nhập mật khẩu hiện tại để xác nhận danh tính.':'Enter your current password to verify your identity.',
   'Nhập lại mật khẩu mới':'Confirm new password',
-  'Lưu thông tin':'Save details',
+  'Lưu thông tin':'Save',
   'Đổi mật khẩu':'Change password',
   'Chào mừng đến phòng xem!':'Welcome to the watch room!',
   'Chưa có video':'No video selected',
@@ -894,6 +894,9 @@ const englishTranslations = {
   'Xoá khỏi playlist':'Remove from playlist',
   'Phát video':'Play video',
   'Sửa tên video':'Rename video',
+  'Sửa video':'Edit video',
+  'Link video':'Video link',
+  'Đã cập nhật video.':'Video updated.',
   'Tên playlist':'Playlist name',
   'Tên video':'Video name',
   'Đã cập nhật tên video.':'Video name updated.',
@@ -1036,6 +1039,9 @@ const englishTranslations = {
   'Hãy nhập tên hiển thị.':'Enter a display name.',
   'Hãy nhập ngày sinh theo định dạng DD/MM.':'Enter your birthday in DD/MM format.',
   'Ngày sinh không hợp lệ.':'Invalid birthday.',
+  'Hãy chọn đủ ngày và tháng sinh.':'Please pick both day and month.',
+  'Ngày':'Day',
+  'Tháng':'Month',
   'Đã lưu thông tin tài khoản.':'Account details saved.',
   'Đã lưu thông tin nhưng không thể cập nhật tên trong phòng.':'Account details saved, but the room name could not be updated.',
   'Không thể lưu thông tin tài khoản.':'Could not save account details.',
@@ -1203,6 +1209,7 @@ function applyLanguage(language) {
   languageSelects.forEach(select => { select.value = currentLanguage; });
   localStorage.setItem('rap-dem-language',currentLanguage);
   updateChatNotificationButton();
+  buildBirthdaySelects();
   translateSubtree(document.body);
   renderTypingIndicators();
   renderNewYearWish();
@@ -3254,7 +3261,58 @@ document.getElementById('room-password-form').onsubmit = async event => {
 const profileModal = document.getElementById('profile-modal');
 const profileForm = document.getElementById('profile-form');
 const profileNameInput = document.getElementById('profile-display-name');
-const profileBirthdayInput = document.getElementById('profile-birthday');
+const profileBirthdayDay = document.getElementById('profile-birthday-day');
+const profileBirthdayMonth = document.getElementById('profile-birthday-month');
+function buildBirthdaySelects() {
+  // profile modal birthday selects are declared later in the file — the first
+  // applyLanguage call (line ~1236) runs before them, so skip until built
+  if (!window.birthdaySelectsReady) return;
+  const selectedDay = profileBirthdayDay.value;
+  const selectedMonth = profileBirthdayMonth.value;
+  profileBirthdayDay.replaceChildren();
+  profileBirthdayMonth.replaceChildren();
+  const dayPlaceholder = document.createElement('option');
+  dayPlaceholder.value = '';
+  dayPlaceholder.textContent = translatePhrase('Ngày');
+  profileBirthdayDay.appendChild(dayPlaceholder);
+  for (let day = 1;day <= 31;day++) {
+    const option = document.createElement('option');
+    option.value = String(day).padStart(2,'0');
+    option.textContent = String(day);
+    profileBirthdayDay.appendChild(option);
+  }
+  const monthPlaceholder = document.createElement('option');
+  monthPlaceholder.value = '';
+  monthPlaceholder.textContent = translatePhrase('Tháng');
+  profileBirthdayMonth.appendChild(monthPlaceholder);
+  const monthLabels = currentLanguage === 'en'
+    ? ['January','February','March','April','May','June','July','August','September','October','November','December']
+    : ['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
+  monthLabels.forEach((label,index) => {
+    const option = document.createElement('option');
+    option.value = String(index + 1).padStart(2,'0');
+    option.textContent = label;
+    profileBirthdayMonth.appendChild(option);
+  });
+  profileBirthdayDay.value = selectedDay;
+  profileBirthdayMonth.value = selectedMonth;
+}
+function initBirthdaySelects() {
+  window.birthdaySelectsReady = true;
+  buildBirthdaySelects();
+}
+initBirthdaySelects();
+function syncBirthdayDayOptions() {
+  const month = Number(profileBirthdayMonth.value);
+  if (!month) return;
+  const maxDay = new Date(2000,month,0).getDate();
+  [...profileBirthdayDay.options].forEach(option => {
+    if (!option.value || Number(option.value) <= maxDay) option.hidden = false;
+    else option.hidden = true;
+  });
+  if (Number(profileBirthdayDay.value) > maxDay) profileBirthdayDay.value = '';
+}
+profileBirthdayMonth.addEventListener('change',syncBirthdayDayOptions);
 const currentPasswordInput = document.getElementById('profile-current-password');
 const newPasswordInput = document.getElementById('profile-new-password');
 const confirmPasswordInput = document.getElementById('profile-confirm-password');
@@ -3262,7 +3320,8 @@ const confirmPasswordInput = document.getElementById('profile-confirm-password')
 function openProfileModal() {
   const birthday = normalizeBirthday(currentProfile?.birthday);
   profileNameInput.value = currentProfile?.displayName || '';
-  profileBirthdayInput.value = birthday ? `${birthday.slice(0,2)}/${birthday.slice(3,5)}` : '';
+  profileBirthdayDay.value = birthday ? birthday.slice(0,2) : '';
+  profileBirthdayMonth.value = birthday ? birthday.slice(3,5) : '';
   currentPasswordInput.value = '';
   newPasswordInput.value = '';
   confirmPasswordInput.value = '';
@@ -3294,24 +3353,16 @@ profileForm.onsubmit = async event => {
     profileNameInput.focus();
     return;
   }
-  const birthdayInput = profileBirthdayInput.value.trim();
-  const birthdayParts = /^(\d{2})\/(\d{2})$/.exec(birthdayInput);
+  const day = profileBirthdayDay.value;
+  const month = profileBirthdayMonth.value;
   let birthday = null;
-  if (birthdayInput) {
-    if (!birthdayParts) {
-      toast(translatePhrase('Hãy nhập ngày sinh theo định dạng DD/MM.'));
-      profileBirthdayInput.focus();
+  if (day || month) {
+    if (!day || !month) {
+      toast(translatePhrase('Hãy chọn đủ ngày và tháng sinh.'));
+      (day ? profileBirthdayMonth : profileBirthdayDay).focus();
       return;
     }
-    const day = Number(birthdayParts[1]);
-    const month = Number(birthdayParts[2]);
-    const leapYearDays = new Date(2000,month,0).getDate();
-    if (month < 1 || month > 12 || day < 1 || day > leapYearDays) {
-      toast(translatePhrase('Ngày sinh không hợp lệ.'));
-      profileBirthdayInput.focus();
-      return;
-    }
-    birthday = `${String(day).padStart(2,'0')}-${String(month).padStart(2,'0')}`;
+    birthday = `${day}-${month}`;
   }
   const saveButton = profileForm.querySelector('button[type="submit"]');
   saveButton.disabled = true;
@@ -6263,6 +6314,7 @@ document.getElementById('create-playlist-button').onclick = () => {
   privatePlaylistOption.hidden = !canManagePrivatePlaylists();
   playlistVisibilitySelect.value = canManagePrivatePlaylists() ? 'private' : 'public';
   document.getElementById('playlist-visibility-field').hidden = false;
+  document.getElementById('playlist-item-url-field').hidden = true;
   document.getElementById('playlist-delete').hidden = true;
   playlistModal.dataset.mode = 'create';
   playlistModal.classList.add('open');
@@ -6277,6 +6329,7 @@ document.getElementById('playlist-settings-button').onclick = () => {
   privatePlaylistOption.hidden = !canManagePrivatePlaylists();
   playlistVisibilitySelect.value = playlists[activePlaylistId]?.visibility || 'private';
   document.getElementById('playlist-visibility-field').hidden = !canManagePrivatePlaylists();
+  document.getElementById('playlist-item-url-field').hidden = true;
   document.getElementById('playlist-delete').hidden = false;
   playlistModal.dataset.mode = 'edit';
   playlistModal.classList.add('open');
@@ -6287,9 +6340,13 @@ function openRenamePlaylistItem(playlistId,itemId) {
   if (!canEditRoomContent()) return toast('Chỉ trưởng phòng hoặc admin mới sửa playlist.');
   const item = playlists[playlistId]?.items?.[itemId];
   if (!item) return;
-  document.getElementById('playlist-modal-title').textContent = translatePhrase('Sửa tên video');
+  document.getElementById('playlist-modal-title').textContent = translatePhrase('Sửa video');
   document.getElementById('playlist-name-label').textContent = translatePhrase('Tên video');
   document.getElementById('playlist-name').value = item.title || 'Video';
+  const urlField = document.getElementById('playlist-item-url-field');
+  const urlInput = document.getElementById('playlist-item-url');
+  urlField.hidden = false;
+  urlInput.value = item.url || item.src || '';
   document.getElementById('playlist-visibility-field').hidden = true;
   document.getElementById('playlist-delete').hidden = true;
   playlistModal.dataset.mode = 'rename-item';
@@ -6318,8 +6375,11 @@ document.getElementById('playlist-form').onsubmit = async event => {
       const playlistId = playlistModal.dataset.playlistId;
       const itemId = playlistModal.dataset.itemId;
       if (!playlistId || !itemId || !playlists[playlistId]?.items?.[itemId]) return toast('Không tìm thấy video trong playlist.');
-      await update(ref(database, `${playlistPaths[playlistId]}/items/${itemId}`),{ title:name });
-      toast('Đã cập nhật tên video.');
+      const url = document.getElementById('playlist-item-url').value.trim();
+      const updates = { title:name };
+      if (url) updates.url = url;
+      await update(ref(database, `${playlistPaths[playlistId]}/items/${itemId}`),updates);
+      toast('Đã cập nhật video.');
     } else if (activePlaylistId) {
       const playlist = playlists[activePlaylistId];
       const oldPath = playlistPaths[activePlaylistId];
@@ -6456,6 +6516,13 @@ function parseMedia(url) {
 
 function loadMedia(media,send = true) {
   cancelHlsTransitionRecovery();
+  // re-parse when the stored url no longer matches the stored type/id (edited link)
+  if (media.url) {
+    const reparsed = parseMedia(media.url);
+    if (reparsed && (reparsed.type !== media.type || (reparsed.type === 'youtube' && reparsed.id !== media.id))) {
+      media = { ...media,...reparsed,title:media.title || reparsed.title };
+    }
+  }
   currentMedia = media;
   mediaTitleMilestone = 0;
   mediaTitleMilestoneMedia = null;
