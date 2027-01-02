@@ -2267,6 +2267,26 @@ function enterRoom(code) {
   const metaRef = ref(database, `rooms/${code}/meta`);
   const stateRef = ref(database, `rooms/${code}/state`);
   const messagesRef = ref(database, `rooms/${code}/messages`);
+  // one-shot sweep: delete chat messages older than 60 days (any member who
+  // joins triggers it — RTDB has no built-in TTL)
+  (async () => {
+    try {
+      const cutoff = Date.now() - 60 * 86400000;
+      const snapshot = await get(messagesRef);
+      const updates = {};
+      snapshot.forEach(child => {
+        if (getMessageTimestamp(child.val(),child.key) && getMessageTimestamp(child.val(),child.key) < cutoff) {
+          updates[child.key] = null;
+        }
+      });
+      if (Object.keys(updates).length) {
+        await update(ref(database,`rooms/${code}/messages`),updates);
+        console.info(`Đã dọn ${Object.keys(updates).length} tin nhắn quá 60 ngày.`);
+      }
+    } catch (error) {
+      console.error('Dọn tin nhắn cũ lỗi:',error);
+    }
+  })();
   const membersRef = ref(database, `rooms/${code}/members`);
   const reactionsRef = ref(database, `rooms/${code}/reactions`);
   const typingRef = ref(database, `rooms/${code}/typing`);
