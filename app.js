@@ -921,11 +921,14 @@ const englishTranslations = {
   'Chúc mừng năm mới':'Happy New Year',
   'Chúc bạn một năm mới rực rỡ!':'Wishing you a bright new year!',
   'Đếm ngược đến năm mới':'Counting down to the new year',
+  'Đếm ngược đến Tết Nguyên Đán':'Counting down to the Lunar New Year',
   'Ngày':'Days',
   'Giờ':'Hours',
   'Phút':'Minutes',
   'Giây':'Seconds',
-  'Tết':'Vietnamese Lunar New Year (Tết)',
+  'Tết':'Lunar New Year Countdown',
+  'Chào Tết Nguyên Đán':'Lunar New Year Celebration',
+  'Giao thừa Tết':'Lunar New Year’s Eve Fireworks',
   'Halloween':'Halloween',
   'Valentine':'Valentine’s Day',
   'Quốc tế Phụ nữ 8/3':'International Women’s Day (Mar 8)',
@@ -1145,7 +1148,7 @@ const newYearWishes = [
 let newYearWishIndex = 0;
 function renderNewYearWish() {
   const wish = newYearWishes[newYearWishIndex][currentLanguage === 'en' ? 1 : 0];
-  document.querySelectorAll('.new-year-celebration-subtitle').forEach(element => {
+  document.querySelectorAll('.new-year-celebration-subtitle,.tet-celebration-subtitle').forEach(element => {
     element.textContent = wish;
   });
 }
@@ -1404,15 +1407,15 @@ settingsModal.onclick = event => {
 
 const annualSeasonalEvents = [
   { id:'christmas',month:12,day:25,leadDays:30 },
-  { id:'halloween',month:10,day:31,leadDays:30 },
-  { id:'valentine',month:2,day:14,leadDays:7 },
-  { id:'womens-day',month:3,day:8,leadDays:7 },
-  { id:'vietnamese-womens-day',month:10,day:20,leadDays:7 },
-  { id:'reunification-day',month:4,day:30,leadDays:7 },
-  { id:'martyrs-day',month:7,day:27,leadDays:7 },
-  { id:'national-day',month:9,day:2,leadDays:7 }
+  { id:'halloween',month:10,day:31,leadDays:10 },
+  { id:'valentine',month:2,day:14,leadDays:10 },
+  { id:'womens-day',month:3,day:8,leadDays:10 },
+  { id:'vietnamese-womens-day',month:10,day:20,leadDays:10 },
+  { id:'reunification-day',month:4,day:30,leadDays:10 },
+  { id:'martyrs-day',month:7,day:27,leadDays:10 },
+  { id:'national-day',month:9,day:2,leadDays:10 }
 ];
-const selectableSeasonalEvents = new Set([...annualSeasonalEvents.map(event => event.id),'tet','birthday','new-year','new-year-celebration']);
+const selectableSeasonalEvents = new Set([...annualSeasonalEvents.map(event => event.id),'tet','tet-celebration','tet-burst','birthday','new-year','new-year-celebration']);
 const seasonalPreviewStorageKey = 'rap-dem-event-preview';
 
 function getSeasonalPreviewMode() {
@@ -1430,19 +1433,112 @@ function nextAnnualDate(month,day,today) {
   return date;
 }
 
+// Vietnamese lunar calendar (UTC+7) — algorithm by Hồ Ngọc Đức
+function lunarINT(d) { return Math.floor(d); }
+function lunarJdFromDate(dd,mm,yy) {
+  const a = lunarINT((14-mm)/12);
+  const y = yy+4800-a;
+  const m = mm+12*a-3;
+  let jd = dd+lunarINT((153*m+2)/5)+365*y+lunarINT(y/4)-lunarINT(y/100)+lunarINT(y/400)-32045;
+  if (jd < 2299161) jd = dd+lunarINT((153*m+2)/5)+365*y+lunarINT(y/4)-32083;
+  return jd;
+}
+function lunarNewMoon(k) {
+  const T = k/1236.85;
+  const T2 = T*T;
+  const T3 = T2*T;
+  const dr = Math.PI/180;
+  let Jd1 = 2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3;
+  Jd1 = Jd1+0.00033*Math.sin((166.56+132.87*T-0.009173*T2)*dr);
+  const M = 359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3;
+  const Mpr = 306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3;
+  const F = 21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;
+  let C1 = (0.1734-0.000393*T)*Math.sin(M*dr)+0.0021*Math.sin(2*dr*M);
+  C1 = C1-0.4068*Math.sin(Mpr*dr)+0.0161*Math.sin(dr*2*Mpr);
+  C1 = C1-0.0004*Math.sin(dr*3*Mpr);
+  C1 = C1+0.0104*Math.sin(dr*2*F)-0.0051*Math.sin(dr*(M+Mpr));
+  C1 = C1-0.0074*Math.sin(dr*(M-Mpr))+0.0004*Math.sin(dr*(2*F+M));
+  C1 = C1-0.0004*Math.sin(dr*(2*F-M))-0.0006*Math.sin(dr*(2*F+Mpr));
+  C1 = C1+0.001*Math.sin(dr*(2*F-Mpr))+0.0005*Math.sin(dr*(2*Mpr+M));
+  let deltat;
+  if (T < -11) deltat = 0.001+0.000839*T+0.0002261*T2-0.00000845*T3-0.000000081*T*T3;
+  else deltat = -0.000278+0.000265*T+0.000262*T2;
+  return Jd1+C1-deltat;
+}
+function lunarSunLongitude(jdn) {
+  const T = (jdn-2451545.0)/36525;
+  const T2 = T*T;
+  const dr = Math.PI/180;
+  const M = 357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2;
+  const L0 = 280.46645+36000.76983*T+0.0003032*T2;
+  let DL = (1.914600-0.004817*T-0.000014*T2)*Math.sin(dr*M);
+  DL = DL+(0.019993-0.000101*T)*Math.sin(dr*2*M)+0.000290*Math.sin(dr*3*M);
+  let L = L0+DL;
+  L = L*dr;
+  return L-Math.PI*2*(lunarINT(L/(Math.PI*2)));
+}
+function lunarGetSunLongitude(dayNumber,timeZone) { return lunarINT(lunarSunLongitude(dayNumber-0.5-timeZone/24)/Math.PI*6); }
+function lunarGetNewMoonDay(k,timeZone) { return lunarINT(lunarNewMoon(k)+0.5+timeZone/24); }
+function lunarGetMonth11(yy,timeZone) {
+  const off = lunarJdFromDate(31,12,yy)-2415021;
+  const k = lunarINT(off/29.530588853);
+  let nm = lunarGetNewMoonDay(k,timeZone);
+  const sunLong = lunarGetSunLongitude(nm,timeZone);
+  if (sunLong >= 9) nm = lunarGetNewMoonDay(k-1,timeZone);
+  return nm;
+}
+function lunarGetLeapMonthOffset(a11,timeZone) {
+  const k = lunarINT((a11-2415021.076998695)/29.530588853+0.5);
+  let last = 0;
+  let i = 1;
+  let arc = lunarGetSunLongitude(lunarGetNewMoonDay(k+i,timeZone),timeZone);
+  do {
+    last = arc;
+    i++;
+    arc = lunarGetSunLongitude(lunarGetNewMoonDay(k+i,timeZone),timeZone);
+  } while (arc !== last && i < 14);
+  return i-1;
+}
+function convertSolar2Lunar(dd,mm,yy,timeZone = 7) {
+  const dayNumber = lunarJdFromDate(dd,mm,yy);
+  const k = lunarINT((dayNumber-2415021.076998695)/29.530588853);
+  let monthStart = lunarGetNewMoonDay(k+1,timeZone);
+  if (monthStart > dayNumber) monthStart = lunarGetNewMoonDay(k,timeZone);
+  let a11 = lunarGetMonth11(yy,timeZone);
+  let b11 = a11;
+  let lunarYear;
+  if (a11 >= monthStart) {
+    lunarYear = yy;
+    a11 = lunarGetMonth11(yy-1,timeZone);
+  } else {
+    lunarYear = yy+1;
+    b11 = lunarGetMonth11(yy+1,timeZone);
+  }
+  const lunarDay = dayNumber-monthStart+1;
+  const diff = lunarINT((monthStart-a11)/29);
+  let lunarLeap = 0;
+  let lunarMonth = diff+11;
+  if (b11-a11 > 365) {
+    const leapMonthDiff = lunarGetLeapMonthOffset(a11,timeZone);
+    if (diff >= leapMonthDiff) {
+      lunarMonth = diff+10;
+      if (diff === leapMonthDiff) lunarLeap = 1;
+    }
+  }
+  if (lunarMonth > 12) lunarMonth = lunarMonth-12;
+  if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+  return [lunarDay,lunarMonth,lunarYear];
+}
+
 function getLunarNewYearDate(year) {
   try {
-    const formatter = new Intl.DateTimeFormat('en-u-ca-chinese-nu-latn', {
-      month:'numeric',
-      day:'numeric',
-      timeZone:'Asia/Ho_Chi_Minh'
-    });
-    for (let day = 20; day <= 50; day++) {
-      const candidate = new Date(Date.UTC(year,0,day,12));
-      const parts = formatter.formatToParts(candidate);
-      const month = parts.find(part => part.type === 'month')?.value;
-      const lunarDay = parts.find(part => part.type === 'day')?.value;
-      if (month === '1' && lunarDay === '1') return new Date(year,0,day);
+    // scan Jan-Mar for lunar 1/1 (mùng 1 Tết)
+    for (let month = 1;month <= 3;month++) {
+      const lastDay = [31,29,31][month-1];
+      for (let day = 1;day <= lastDay;day++) {
+        const [lunarDay,lunarMonth] = convertSolar2Lunar(day,month,year);
+        if (lunarDay === 1 && lunarMonth === 1) return new Date(year,month-1,day);
+      }
     }
     console.error(`Không tìm thấy ngày Tết âm lịch cho năm ${year}.`);
   } catch (error) {
@@ -1490,11 +1586,22 @@ function updateSeasonalBackground() {
     if (daysUntil <= event.leadDays) candidates.push({ id:event.id,daysUntil });
   });
 
-  let lunarNewYear = getLunarNewYearDate(today.getFullYear());
+  // mùng 1-5 Tết: 0h-6h mùng 1 → tet-burst (pháo hoa), 6h mùng 1 → hết mùng 5 → tet-celebration
+  const thisYearLunarNewYear = getLunarNewYearDate(today.getFullYear());
+  if (thisYearLunarNewYear) {
+    const daysSince = -getDaysUntil(thisYearLunarNewYear,today); // 0 = mùng 1, 4 = mùng 5
+    if (daysSince >= 0 && daysSince <= 4) {
+      document.documentElement.dataset.event = (daysSince === 0 && now.getHours() < 6) ? 'tet-burst' : 'tet-celebration';
+      return;
+    }
+  }
+  let lunarNewYear = thisYearLunarNewYear;
   if (lunarNewYear && lunarNewYear < today) lunarNewYear = getLunarNewYearDate(today.getFullYear() + 1);
+  // the 15 days before lunar new year → tet countdown (outranks other seasonal
+  // events it may overlap with — only birthday still wins over it)
   if (lunarNewYear) {
     const daysUntil = getDaysUntil(lunarNewYear,today);
-    if (daysUntil <= 30) candidates.push({ id:'tet',daysUntil });
+    if (daysUntil <= 15) candidates.push({ id:'tet',daysUntil,priority:2 });
   }
 
   const normalizedBirthday = normalizeBirthday(currentProfile?.birthday);
@@ -1506,7 +1613,7 @@ function updateSeasonalBackground() {
     if (validationDate.getMonth() === month - 1 && validationDate.getDate() === day) {
       const date = nextAnnualDate(month,day,today);
       const daysUntil = getDaysUntil(date,today);
-      if (daysUntil <= 7) candidates.push({ id:'birthday',daysUntil,priority:1 });
+      if (daysUntil <= 10) candidates.push({ id:'birthday',daysUntil,priority:3 });
     }
   }
 
@@ -1537,11 +1644,59 @@ function updateNewYearCountdown() {
   });
 }
 
+// lunar new year celebration banner: show the lunar year being welcomed
+let tetCelebrationYear = null;
+function updateTetCelebrationYear() {
+  if (document.documentElement.dataset.event !== 'tet-celebration' && document.documentElement.dataset.event !== 'tet-burst') return;
+  if (tetCelebrationYear === null) {
+    const today = new Date();
+    let lunarNewYear = getLunarNewYearDate(today.getFullYear());
+    if (lunarNewYear && lunarNewYear < today) lunarNewYear = getLunarNewYearDate(today.getFullYear() + 1);
+    if (!lunarNewYear) return;
+    tetCelebrationYear = lunarNewYear.getFullYear();
+  }
+  document.querySelectorAll('.tet-celebration-year').forEach(year => {
+    year.textContent = tetCelebrationYear;
+  });
+}
+updateTetCelebrationYear();
+
+// Tết countdown — counts down to lunar new year's eve (midnight before the
+// lunar new year date), shown while the tet event background is active
+let tetCountdownTarget = null;
+function updateTetCountdown() {
+  if (document.documentElement.dataset.event !== 'tet') return;
+  if (!tetCountdownTarget) {
+    const today = new Date();
+    let lunarNewYear = getLunarNewYearDate(today.getFullYear());
+    if (lunarNewYear && lunarNewYear < today) lunarNewYear = getLunarNewYearDate(today.getFullYear() + 1);
+    if (!lunarNewYear) return;
+    tetCountdownTarget = new Date(lunarNewYear.getFullYear(),lunarNewYear.getMonth(),lunarNewYear.getDate());
+  }
+  const remaining = Math.max(0,Math.ceil((tetCountdownTarget.getTime() - Date.now()) / 1000));
+  const values = [
+    Math.floor(remaining / 86400),
+    Math.floor(remaining % 86400 / 3600),
+    Math.floor(remaining % 3600 / 60),
+    remaining % 60
+  ];
+  document.querySelectorAll('.tet-countdown').forEach(countdown => {
+    countdown.querySelector('.tet-year').textContent = tetCountdownTarget.getFullYear();
+    countdown.querySelectorAll('.new-year-number').forEach((number,index) => {
+      number.textContent = String(values[index]).padStart(2,'0');
+    });
+  });
+}
+
 updateNewYearCountdown();
 setInterval(updateNewYearCountdown,1000);
+updateTetCountdown();
+setInterval(updateTetCountdown,1000);
+setInterval(updateTetCelebrationYear,1000);
 setInterval(() => {
-  if (document.documentElement.dataset.event !== 'new-year-celebration') return;
-  const subtitles = document.querySelectorAll('.new-year-celebration-subtitle');
+  const event = document.documentElement.dataset.event;
+  if (event !== 'new-year-celebration' && event !== 'tet-celebration' && event !== 'tet-burst') return;
+  const subtitles = document.querySelectorAll('.new-year-celebration-subtitle,.tet-celebration-subtitle');
   subtitles.forEach(element => element.classList.add('changing'));
   setTimeout(() => {
     newYearWishIndex = (newYearWishIndex + 1) % newYearWishes.length;
